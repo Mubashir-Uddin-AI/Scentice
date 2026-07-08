@@ -1,0 +1,120 @@
+"""
+Scentice Pydantic Schemas
+Request/Response validation models with strict Pakistani localization rules.
+"""
+
+import re
+from typing import List, Optional
+from pydantic import BaseModel, Field, field_validator
+
+
+# ---------------------------------------------------------------------------
+# Perfume Schemas
+# ---------------------------------------------------------------------------
+
+class PerfumeResponse(BaseModel):
+    """Response model for perfume catalog items."""
+    id: int
+    name: str
+    scent_group: str
+    intensity: str
+    price_pkr: float
+    top_note: str
+    heart_note: str
+    base_note: str
+    image_url: str
+
+    class Config:
+        from_attributes = True
+
+
+# ---------------------------------------------------------------------------
+# Order Schemas
+# ---------------------------------------------------------------------------
+
+class OrderItemCreate(BaseModel):
+    """Single item in a checkout request."""
+    perfume_id: int = Field(..., gt=0)
+    qty: int = Field(..., gt=0, le=10)
+
+
+class OrderCreate(BaseModel):
+    """
+    Checkout request payload.
+    Frontend sends product IDs + quantities only.
+    Backend calculates all prices server-side.
+    """
+    customer_name: str = Field(..., min_length=2, max_length=100)
+    phone: str = Field(..., min_length=11, max_length=11)
+    province: str = Field(..., min_length=2, max_length=50)
+    city: str = Field(..., min_length=2, max_length=50)
+    address: str = Field(..., min_length=5, max_length=500)
+    payment_method: str = Field(..., pattern=r'^(COD|EasyPaisa|JazzCash|IBFT)$')
+    payment_txid: Optional[str] = Field(None, max_length=100)
+    items: List[OrderItemCreate] = Field(..., min_length=1)
+
+    @field_validator('phone')
+    @classmethod
+    def validate_pakistani_phone(cls, v):
+        """Strict Pakistani mobile number validation: 03XXXXXXXXX"""
+        if not re.match(r'^(03)[0-9]{9}$', v):
+            raise ValueError(
+                'Invalid Pakistani mobile number. Must be 11 digits starting with 03 (e.g., 03161744253)'
+            )
+        return v
+
+    @field_validator('items')
+    @classmethod
+    def validate_total_quantity(cls, v):
+        """Restrict total order volume to max 10 bottles per checkout."""
+        total_qty = sum(item.qty for item in v)
+        if total_qty > 10:
+            raise ValueError(
+                f'Maximum 10 bottles per order. You have {total_qty}.'
+            )
+        if total_qty < 1:
+            raise ValueError('Order must contain at least 1 item.')
+        return v
+
+    @field_validator('payment_txid')
+    @classmethod
+    def validate_txid_for_wallet(cls, v, info):
+        """TxID is required for EasyPaisa and JazzCash payments."""
+        payment_method = info.data.get('payment_method', '')
+        if payment_method in ('EasyPaisa', 'JazzCash') and not v:
+            raise ValueError(
+                f'Transaction ID (TxID) is required for {payment_method} payments'
+            )
+        return v
+
+
+class OrderItemResponse(BaseModel):
+    """Single item in an order response."""
+    perfume_id: int
+    perfume_name: str = ""
+    qty: int
+    unit_price: float
+
+    class Config:
+        from_attributes = True
+
+
+class OrderResponse(BaseModel):
+    """Response after successful order placement."""
+    order_ref: str
+    customer_name: str
+    total_payable: float
+    payment_method: str
+    status: str
+    items_count: int
+    message: str = "Order placed successfully! Save your reference number."
+
+
+class OrderVerifyResponse(BaseModel):
+    """Response for order status verification."""
+    order_ref: str
+    status: str
+    payment_method: str
+    total_payable: float
+    created_at: str
+    items_count: int

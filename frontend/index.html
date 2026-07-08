@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scentice — Pakistan's Premium Luxury Perfume House. Hand-crafted fragrances that tell your story. Eau de Parfum, Extrait, and signature scent collections. Free delivery across Pakistan.">
+    <meta name="keywords" content="Scentice, Pakistan perfume, luxury fragrance, Oud, Eau de Parfum, online perfume shop Pakistan, buy perfume online">
+    <meta name="author" content="Scentice">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0F0F0F">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Scentice — Every Scent Tells A Story">
+    <meta property="og:description" content="Pakistan's premium luxury perfume house. Discover your signature scent.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://scentice.pk">
+
+    <title>Scentice — Every Scent Tells A Story | Premium Perfumes Pakistan</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION BAR                                                     -->
+    <!-- ================================================================== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="nav-logo" id="nav-logo">
+                <span class="logo-s">S</span>centice
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#collection" class="nav-link">Collection</a></li>
+                <li><a href="#quiz-section" class="nav-link">Find Your Scent</a></li>
+                <li><a href="#story" class="nav-link">Our Story</a></li>
+                <li><a href="#track-order" class="nav-link">Track Order</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="cart-toggle" id="cart-toggle" aria-label="Open shopping cart">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 01-8 0"/>
+                    </svg>
+                    <span class="cart-badge" id="cart-badge">0</span>
+                </button>
+
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- HERO SECTION                                                        -->
+    <!-- ================================================================== -->
+    <section class="hero" id="hero">
+        <canvas class="hero-particles" id="hero-particles"></canvas>
+        <div class="hero-bg">
+            <img src="/static/images/hero_banner.png" alt="Scentice luxury perfume collection" loading="eager" width="1920" height="1080">
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <p class="hero-tagline animate-fade-up">E V E R Y &nbsp; S C E N T &nbsp; T E L L S &nbsp; A &nbsp; S T O R Y</p>
+            <h1 class="hero-title animate-fade-up delay-1">Discover Your<br><span class="gold-text">Signature Scent</span></h1>
+            <p class="hero-subtitle animate-fade-up delay-2">Hand-crafted luxury fragrances from Pakistan's finest perfume house.<br>Premium ingredients. Unforgettable impression.</p>
+            <div class="hero-actions animate-fade-up delay-3">
+                <a href="#collection" class="btn btn-primary">Explore Collection</a>
+                <a href="#quiz-section" class="btn btn-outline">Find Your Scent</a>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator animate-fade-up delay-4">
+            <span>Scroll to explore</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- COLLECTION SECTION                                                  -->
+    <!-- ================================================================== -->
+    <section class="collection" id="collection">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-tagline">THE COLLECTION</p>
+                <h2 class="section-title">Luxury Fragrances</h2>
+                <p class="section-subtitle">Each bottle is a journey. Crafted with the world's finest essential oils, designed for those who refuse to blend in.</p>
+            </div>
+
+            <!-- Scent Group Filters -->
+            <div class="filter-bar" id="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="Woody">Woody</button>
+                <button class="filter-btn" data-filter="Floral">Floral</button>
+                <button class="filter-btn" data-filter="Spicy">Spicy</button>
+                <button class="filter-btn" data-filter="Citrus">Citrus</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="product-grid" id="product-grid">
+                <!-- Dynamically populated by app.js -->
+                <div class="product-grid-loader" id="product-loader">
+                    <div class="loader-spinner"></div>
+                    <p>Loading fragrances...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCENT FINDER QUIZ SECTION                                           -->
+    <!-- ================================================================== -->
+    <section class="quiz-section" id="quiz-section">
+        <div class="quiz-bg">
+            <img src="/static/images/scent_quiz_bg.png" alt="Golden smoke background" loading="lazy" width="1024" height="1024">
+        </div>
+        <div class="quiz-overlay"></div>
+        <div class="container quiz-content">
+            <div class="section-header light">
+                <p class="section-tagline">DISCOVER</p>
+                <h2 class="section-title">Find Your Signature Scent</h2>
+                <p class="section-subtitle">Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.</p>
+            </div>
+            <button class="btn btn-primary btn-lg" id="start-quiz-btn">
+                <span>Start the Quiz</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- Quiz Modal -->
+    <div class="quiz-modal" id="quiz-modal">
+        <div class="quiz-modal-backdrop" id="quiz-modal-backdrop"></div>
+        <div class="quiz-modal-content">
+            <button class="quiz-close" id="quiz-close" aria-label="Close quiz">&times;</button>
+
+            <!-- Progress Bar -->
+            <div class="quiz-progress">
+                <div class="quiz-progress-bar" id="quiz-progress-bar" style="width: 33%"></div>
+            </div>
+            <p class="quiz-step-label" id="quiz-step-label">Step 1 of 3</p>
+
+            <!-- Step 1: Occasion -->
+            <div class="quiz-step active" id="quiz-step-1">
+                <h3 class="quiz-question">What's the occasion?</h3>
+                <p class="quiz-hint">How do you want to feel when wearing this fragrance?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-value="evening">
+                        <span class="quiz-option-icon">🌙</span>
+                        <span class="quiz-option-label">Evening Gala / Special Events</span>
+                        <span class="quiz-option-desc">Powerful, luxurious, head-turning</span>
+                    </button>
+                    <button class="quiz-option" data-value="office">
+                        <span class="quiz-option-icon">💼</span>
+                        <span class="quiz-option-label">Office / Professional Wear</span>
+                        <span class="quiz-option-desc">Refined, elegant, respected</span>
+                    </button>
+                    <button class="quiz-option" data-value="casual">
+                        <span class="quiz-option-icon">☀️</span>
+                        <span class="quiz-option-label">Casual Day / Fresh Outings</span>
+                        <span class="quiz-option-desc">Light, energizing, inviting</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Note Preferences -->
+            <div class="quiz-step" id="quiz-step-2">
+                <h3 class="quiz-question">What scent family attracts you?</h3>
+                <p class="quiz-hint">Trust your instinct — there's no wrong answer.</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-value="earthy">
+                        <span class="quiz-option-icon">🪵</span>
+                        <span class="quiz-option-label">Earthy &amp; Rich</span>
+                        <span class="quiz-option-desc">Oud, Sandalwood, Leather, Amber</span>
+                    </button>
+                    <button class="quiz-option" data-value="floral">
+                        <span class="quiz-option-icon">🌸</span>
+                        <span class="quiz-option-label">Floral &amp; Sweet</span>
+                        <span class="quiz-option-desc">Jasmine, Rose, Vanilla, Tuberose</span>
+                    </button>
+                    <button class="quiz-option" data-value="fresh">
+                        <span class="quiz-option-icon">🍋</span>
+                        <span class="quiz-option-label">Citrus &amp; Fresh</span>
+                        <span class="quiz-option-desc">Bergamot, Sea Salt, Lime, Mint</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Intensity -->
+            <div class="quiz-step" id="quiz-step-3">
+                <h3 class="quiz-question">How intense should it be?</h3>
+                <p class="quiz-hint">Choose your sillage — the trail you leave behind.</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-value="beast">
+                        <span class="quiz-option-icon">🔥</span>
+                        <span class="quiz-option-label">Beast Mode</span>
+                        <span class="quiz-option-desc">24+ hour longevity, heavy projection, fills every room</span>
+                    </button>
+                    <button class="quiz-option" data-value="moderate">
+                        <span class="quiz-option-icon">✨</span>
+                        <span class="quiz-option-label">Moderate Trail</span>
+                        <span class="quiz-option-desc">Subtle, clean, elegant — noticed up close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result -->
+            <div class="quiz-step" id="quiz-result">
+                <h3 class="quiz-question">Your Perfect Match</h3>
+                <div class="quiz-result-card" id="quiz-result-card">
+                    <!-- Populated by quiz.js -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- OUR STORY SECTION                                                   -->
+    <!-- ================================================================== -->
+    <section class="story-section" id="story">
+        <div class="container">
+            <div class="story-grid">
+                <div class="story-image reveal-left">
+                    <div class="story-image-frame">
+                        <img src="/static/images/gift_set.png" alt="Scentice gift set with branded packaging" loading="lazy" width="800" height="800">
+                    </div>
+                </div>
+                <div class="story-text reveal-right">
+                    <p class="section-tagline">OUR STORY</p>
+                    <h2 class="section-title">Every Scent<br>Tells A Story</h2>
+                    <p class="story-paragraph">Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.</p>
+                    <p class="story-paragraph">Each bottle is a testament to the art of perfumery. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.</p>
+                    <p class="story-paragraph">Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel.</p>
+                    <div class="story-stats">
+                        <div class="stat">
+                            <span class="stat-number">8</span>
+                            <span class="stat-label">Signature Scents</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">50<small>ml</small></span>
+                            <span class="stat-label">Premium Bottles</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">24<small>h+</small></span>
+                            <span class="stat-label">Lasting Power</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- COLLECTION LINEUP BANNER                                            -->
+    <!-- ================================================================== -->
+    <section class="lineup-section">
+        <div class="lineup-banner">
+            <img src="/static/images/collection_lineup.png" alt="Complete Scentice perfume collection lineup" loading="lazy" width="1920" height="600">
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ORDER TRACKING SECTION                                              -->
+    <!-- ================================================================== -->
+    <section class="track-section" id="track-order">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-tagline">ORDER STATUS</p>
+                <h2 class="section-title">Track Your Order</h2>
+                <p class="section-subtitle">Enter your order reference number to check the current status.</p>
+            </div>
+            <div class="track-form-container">
+                <form class="track-form" id="track-form">
+                    <div class="track-input-group">
+                        <input type="text" id="track-ref-input" class="track-input" placeholder="e.g. SCT-KHI-4F2A9B" maxlength="14" required>
+                        <button type="submit" class="btn btn-primary">Track</button>
+                    </div>
+                </form>
+                <div class="track-result" id="track-result" style="display: none;">
+                    <!-- Populated by checkout.js -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- ================================================================== -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#hero" class="footer-logo">
+                        <span class="logo-s">S</span>centice
+                    </a>
+                    <p class="footer-tagline">Every Scent Tells A Story</p>
+                    <p class="footer-desc">Pakistan's premium luxury perfume house. Hand-crafted fragrances designed for the bold and the elegant.</p>
+                </div>
+
+                <div class="footer-links-col">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#collection">Collection</a></li>
+                        <li><a href="#quiz-section">Find Your Scent</a></li>
+                        <li><a href="#story">Our Story</a></li>
+                        <li><a href="#track-order">Track Order</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links-col">
+                    <h4 class="footer-heading">Contact</h4>
+                    <ul class="footer-links">
+                        <li>
+                            <a href="https://wa.me/923161744253" target="_blank" rel="noopener noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                                WhatsApp: 0316-1744253
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://instagram.com/scentice.shop" target="_blank" rel="noopener noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                                @scentice.shop
+                            </a>
+                        </li>
+                        <li>
+                            <a href="tel:03161744253">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+                                Call: 0316-1744253
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="footer-links-col">
+                    <h4 class="footer-heading">Shipping</h4>
+                    <ul class="footer-links">
+                        <li>Free delivery on orders above Rs. 5,000</li>
+                        <li>Delivery across all Pakistan</li>
+                        <li>COD Available</li>
+                        <li>EasyPaisa &amp; JazzCash</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Scentice. All rights reserved. Made with ❤️ in Pakistan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================================================================== -->
+    <!-- CART DRAWER                                                         -->
+    <!-- ================================================================== -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
+        <div class="cart-drawer-panel">
+            <div class="cart-header">
+                <h3 class="cart-title">Your Cart</h3>
+                <button class="cart-close" id="cart-close" aria-label="Close cart">&times;</button>
+            </div>
+
+            <!-- Free Shipping Progress Bar -->
+            <div class="free-shipping-bar" id="free-shipping-bar">
+                <div class="shipping-progress">
+                    <div class="shipping-progress-fill" id="shipping-progress-fill" style="width: 0%"></div>
+                </div>
+                <p class="shipping-message" id="shipping-message">Add Rs. 5,000 to unlock <strong>Free Delivery</strong> 🚚</p>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+                <!-- Populated by cart.js -->
+                <div class="cart-empty" id="cart-empty">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 01-8 0"/>
+                    </svg>
+                    <p>Your cart is empty</p>
+                    <a href="#collection" class="btn btn-outline btn-sm" id="cart-empty-shop">Shop Now</a>
+                </div>
+            </div>
+
+            <div class="cart-footer" id="cart-footer" style="display: none;">
+                <div class="cart-summary">
+                    <div class="cart-summary-row">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">Rs. 0</span>
+                    </div>
+                    <div class="cart-summary-row">
+                        <span>Shipping</span>
+                        <span id="cart-shipping">Rs. 200</span>
+                    </div>
+                    <div class="cart-summary-row cart-total">
+                        <span>Total</span>
+                        <span id="cart-total">Rs. 0</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" id="checkout-btn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CHECKOUT MODAL                                                      -->
+    <!-- ================================================================== -->
+    <div class="checkout-modal" id="checkout-modal">
+        <div class="checkout-backdrop" id="checkout-backdrop"></div>
+        <div class="checkout-panel">
+            <div class="checkout-header">
+                <h3 class="checkout-title">Checkout</h3>
+                <button class="checkout-close" id="checkout-close" aria-label="Close checkout">&times;</button>
+            </div>
+
+            <form class="checkout-form" id="checkout-form">
+                <!-- Customer Info -->
+                <div class="form-section">
+                    <h4 class="form-section-title">Contact Details</h4>
+                    <div class="form-group">
+                        <label for="checkout-name">Full Name</label>
+                        <input type="text" id="checkout-name" class="form-input" placeholder="Muhammad Ahmed" required minlength="2" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-phone">Phone Number</label>
+                        <input type="tel" id="checkout-phone" class="form-input" placeholder="03XXXXXXXXX" required pattern="^(03)[0-9]{9}$" maxlength="11">
+                        <small class="form-hint">Pakistani mobile number (11 digits starting with 03)</small>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="form-section">
+                    <h4 class="form-section-title">Shipping Address</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="checkout-province">Province</label>
+                            <select id="checkout-province" class="form-select" required>
+                                <option value="">Select Province</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkout-city">City</label>
+                            <select id="checkout-city" class="form-select" required disabled>
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-address">Complete Address</label>
+                        <textarea id="checkout-address" class="form-textarea" placeholder="House #, Street, Area, Landmark..." required minlength="5" maxlength="500" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="form-section">
+                    <h4 class="form-section-title">Payment Method</h4>
+                    <div class="payment-options" id="payment-options">
+                        <label class="payment-option active">
+                            <input type="radio" name="payment_method" value="COD" checked>
+                            <div class="payment-option-content">
+                                <span class="payment-icon">💵</span>
+                                <div>
+                                    <span class="payment-label">Cash on Delivery</span>
+                                    <span class="payment-desc">Pay when your order arrives</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="EasyPaisa">
+                            <div class="payment-option-content">
+                                <span class="payment-icon">📱</span>
+                                <div>
+                                    <span class="payment-label">EasyPaisa</span>
+                                    <span class="payment-desc">Mobile wallet transfer</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="JazzCash">
+                            <div class="payment-option-content">
+                                <span class="payment-icon">📱</span>
+                                <div>
+                                    <span class="payment-label">JazzCash</span>
+                                    <span class="payment-desc">Mobile wallet transfer</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="IBFT">
+                            <div class="payment-option-content">
+                                <span class="payment-icon">🏦</span>
+                                <div>
+                                    <span class="payment-label">Bank Transfer (IBFT)</span>
+                                    <span class="payment-desc">Direct bank transfer</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Wallet Payment Details (shown for EasyPaisa/JazzCash) -->
+                    <div class="wallet-details" id="wallet-details" style="display: none;">
+                        <div class="wallet-info-card">
+                            <p class="wallet-instruction">Transfer the total amount to:</p>
+                            <div class="wallet-account">
+                                <strong>Account: <span id="wallet-account-name">Scentice</span></strong><br>
+                                <strong>Number: <span id="wallet-account-number">0316-1744253</span></strong>
+                            </div>
+                            <p class="wallet-instruction">Then enter your Transaction ID below:</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkout-txid">Transaction ID (TxID)</label>
+                            <input type="text" id="checkout-txid" class="form-input" placeholder="Enter your SMS Transaction ID" maxlength="100">
+                            <small class="form-hint">The unique ID you received via SMS after transfer</small>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer Details (shown for IBFT) -->
+                    <div class="bank-details" id="bank-details" style="display: none;">
+                        <div class="wallet-info-card">
+                            <p class="wallet-instruction">Transfer the total amount to:</p>
+                            <div class="wallet-account">
+                                <strong>Bank: Meezan Bank</strong><br>
+                                <strong>Account Title: Scentice</strong><br>
+                                <strong>IBAN: PK36MEZN0001234567890123</strong>
+                            </div>
+                            <p class="wallet-instruction">Order will be verified by admin after transfer confirmation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="form-section">
+                    <h4 class="form-section-title">Order Summary</h4>
+                    <div class="checkout-summary" id="checkout-summary">
+                        <!-- Populated by checkout.js -->
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg" id="place-order-btn">
+                    Place Order
+                </button>
+            </form>
+
+            <!-- Order Confirmation (shown after successful order) -->
+            <div class="order-confirmation" id="order-confirmation" style="display: none;">
+                <div class="confirmation-icon">✓</div>
+                <h3 class="confirmation-title">Order Placed Successfully!</h3>
+                <p class="confirmation-ref">Your Reference Number:</p>
+                <div class="confirmation-ref-number" id="confirmation-ref-number">SCT-KHI-XXXXXX</div>
+                <p class="confirmation-msg">Save this reference number to track your order. Our team will verify your order shortly.</p>
+                <button class="btn btn-primary" id="confirmation-done">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- TOAST CONTAINER                                                     -->
+    <!-- ================================================================== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ================================================================== -->
+    <!-- SCRIPTS                                                             -->
+    <!-- ================================================================== -->
+    <script src="/js/toast.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/cart.js"></script>
+    <script src="/js/quiz.js"></script>
+    <script src="/js/checkout.js"></script>
+
+</body>
+</html>
