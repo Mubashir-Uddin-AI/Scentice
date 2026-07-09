@@ -23,6 +23,8 @@ class PerfumeResponse(BaseModel):
     heart_note: str
     base_note: str
     image_url: str
+    image_url_2: Optional[str] = None
+    image_url_3: Optional[str] = None
     longevity_rating: int
     sillage_rating: int
     collection_id: Optional[int] = None

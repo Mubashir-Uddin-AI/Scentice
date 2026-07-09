@@ -22,7 +22,7 @@ except ImportError:
     print("[ERROR] 'requests' library not found. Please install it using 'pip install requests'")
     sys.exit(1)
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://127.0.0.1:8080"
 
 
 def run_xss_sanitization_test():
@@ -40,7 +40,7 @@ def run_xss_sanitization_test():
     }
 
     try:
-        res = requests.post(f"{BASE_URL}/api/orders", json=payload)
+        res = requests.post(f"{BASE_URL}/api/orders", json=payload, timeout=5)
         if res.status_code == 200:
             data = res.json()
             cleaned_name = data.get("customer_name", "")
@@ -79,7 +79,7 @@ def run_price_tampering_test():
     }
 
     try:
-        res = requests.post(f"{BASE_URL}/api/orders", json=payload)
+        res = requests.post(f"{BASE_URL}/api/orders", json=payload, timeout=5)
         if res.status_code == 200:
             data = res.json()
             total = data.get("total_payable", 0.0)
@@ -160,7 +160,7 @@ def run_rate_limiting_test():
     
     try:
         for i in range(65):
-            res = requests.get(f"{BASE_URL}/api/perfumes")
+            res = requests.get(f"{BASE_URL}/api/perfumes", timeout=5)
             if res.status_code == 429:
                 print(f"  - Request {i+1}: Received HTTP 429 Too Many Requests (Rate Limit Triggered)")
                 limit_triggered = True
@@ -185,7 +185,7 @@ if __name__ == "__main__":
     # Server needs to be running.
     # Let's check server status first
     try:
-        requests.get(BASE_URL)
+        requests.get(BASE_URL, timeout=5)
     except requests.exceptions.ConnectionError:
         print(f"[FATAL] Backend server is not running on {BASE_URL}. Please start it first before running security checks.")
         sys.exit(1)

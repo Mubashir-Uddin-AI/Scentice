@@ -347,10 +347,14 @@ const AdminPortal = (() => {
             document.getElementById('prod-longevity').value = perfume.longevity_rating;
             document.getElementById('prod-sillage').value = perfume.sillage_rating;
             document.getElementById('prod-image').value = perfume.image_url;
+            document.getElementById('prod-image-2').value = perfume.image_url_2 || '';
+            document.getElementById('prod-image-3').value = perfume.image_url_3 || '';
             document.getElementById('prod-collection').value = perfume.collection_id || '';
         } else {
             document.getElementById('product-modal-title').textContent = 'Add New Perfume';
             document.getElementById('product-id').value = '';
+            document.getElementById('prod-image-2').value = '';
+            document.getElementById('prod-image-3').value = '';
         }
 
         openAdminModal('modal-product');
@@ -778,6 +782,8 @@ const AdminPortal = (() => {
                     longevity_rating: parseInt(document.getElementById('prod-longevity').value),
                     sillage_rating: parseInt(document.getElementById('prod-sillage').value),
                     image_url: document.getElementById('prod-image').value,
+                    image_url_2: document.getElementById('prod-image-2').value || null,
+                    image_url_3: document.getElementById('prod-image-3').value || null,
                     collection_id: colVal === '' ? null : parseInt(colVal)
                 };
 

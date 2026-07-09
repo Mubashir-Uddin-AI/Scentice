@@ -101,6 +101,8 @@ class PerfumeAdminCreate(BaseModel):
     heart_note: str = Field(..., min_length=2, max_length=100)
     base_note: str = Field(..., min_length=2, max_length=100)
     image_url: str = Field(..., min_length=2)
+    image_url_2: Optional[str] = Field(None, min_length=2)
+    image_url_3: Optional[str] = Field(None, min_length=2)
     longevity_rating: int = Field(8, ge=1, le=10)
     sillage_rating: int = Field(8, ge=1, le=10)
     collection_id: Optional[int] = None
@@ -186,6 +188,8 @@ def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db)
         heart_note=sanitize_input(data.heart_note),
         base_note=sanitize_input(data.base_note),
         image_url=sanitize_input(data.image_url),
+        image_url_2=sanitize_input(data.image_url_2) if data.image_url_2 else None,
+        image_url_3=sanitize_input(data.image_url_3) if data.image_url_3 else None,
         longevity_rating=data.longevity_rating,
         sillage_rating=data.sillage_rating,
         collection_id=data.collection_id
@@ -214,6 +218,8 @@ def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depend
     perfume.heart_note = sanitize_input(data.heart_note)
     perfume.base_note = sanitize_input(data.base_note)
     perfume.image_url = sanitize_input(data.image_url)
+    perfume.image_url_2 = sanitize_input(data.image_url_2) if data.image_url_2 else None
+    perfume.image_url_3 = sanitize_input(data.image_url_3) if data.image_url_3 else None
     perfume.longevity_rating = data.longevity_rating
     perfume.sillage_rating = data.sillage_rating
     perfume.collection_id = data.collection_id

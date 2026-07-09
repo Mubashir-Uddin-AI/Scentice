@@ -327,6 +327,35 @@
     </section>
 
     <!-- ================================================================== -->
+    <!-- PRODUCT DETAILS FULL PAGE VIEW                                     -->
+    <!-- ================================================================== -->
+    <section class="product-page" id="product-page" style="display: none; padding: calc(var(--nav-height) + 2rem) 0 var(--space-3xl) 0;">
+        <div class="container">
+            <button class="btn btn-outline btn-sm back-to-catalog-btn" id="product-back-btn" style="margin-bottom: 2rem; display: inline-flex; align-items: center; gap: 8px; border-radius: 0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Return to Perfumery
+            </button>
+
+            <div class="product-page-grid">
+                <!-- Left Column: Photos Gallery -->
+                <div class="product-gallery">
+                    <div class="product-main-photo-wrapper">
+                        <img id="product-page-main-img" src="/static/images/hero_banner.png" alt="Perfume Preview">
+                    </div>
+                    <div class="product-photo-thumbnails" id="product-page-thumbnails">
+                        <!-- Clickable thumbnails populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Olfactory Info -->
+                <div class="product-info-block" id="product-page-info">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
     <!-- FOOTER                                                              -->
     <!-- ================================================================== -->
     <footer class="footer" id="footer">

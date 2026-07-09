@@ -6,19 +6,21 @@ GET /api/pages/{page_key} — Retrieves About/Contact/Policies contents.
 """
 
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from database import get_db
 from models import Perfume, Collection, PageContent, Review
 from schemas import PerfumeResponse, CollectionResponse, PageContentResponse, ReviewResponse, ReviewCreate
-from security import PROVINCE_CITY_MAP, sanitize_input
+from security import PROVINCE_CITY_MAP, sanitize_input, limiter
 
 router = APIRouter(prefix="/api", tags=["Perfumes"])
 
 
 @router.get("/perfumes", response_model=list[PerfumeResponse])
+@limiter.limit("30/minute")
 def get_perfumes(
+    request: Request,
     scent_group: Optional[str] = Query(None, description="Filter by scent group"),
     intensity: Optional[str] = Query(None, description="Filter by intensity"),
     collection_id: Optional[int] = Query(None, description="Filter by collection ID"),

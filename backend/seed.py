@@ -43,6 +43,8 @@ PERFUMES_DATA = [
         "heart_note": "Agarwood, Rose Absolute",
         "base_note": "Amber, Sandalwood, Musk",
         "image_url": "/static/images/aura_oud.png",
+        "image_url_2": "/static/images/warm_luxury_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 9,
         "sillage_rating": 8,
         "collection_name": "The Noir Series"
@@ -56,6 +58,8 @@ PERFUMES_DATA = [
         "heart_note": "Rose, Clove",
         "base_note": "Leather, Amber, Cashmeran",
         "image_url": "/static/images/millions.png",
+        "image_url_2": "/static/images/fresh_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 8,
         "sillage_rating": 9,
         "collection_name": "The Noir Series"
@@ -69,6 +73,8 @@ PERFUMES_DATA = [
         "heart_note": "Tuberose, Orchid",
         "base_note": "Vanilla, White Musk, Cedarwood",
         "image_url": "/static/images/sassy.png",
+        "image_url_2": "/static/images/floral_duo.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 7,
         "sillage_rating": 7,
         "collection_name": "The Floral Oasis"
@@ -82,6 +88,8 @@ PERFUMES_DATA = [
         "heart_note": "Jasmine, Lily of the Valley",
         "base_note": "Patchouli, Warm Musk, Benzoin",
         "image_url": "/static/images/flora.png",
+        "image_url_2": "/static/images/floral_duo.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 8,
         "sillage_rating": 7,
         "collection_name": "The Floral Oasis"
@@ -95,6 +103,8 @@ PERFUMES_DATA = [
         "heart_note": "Cardamom, Geranium",
         "base_note": "Vetiver, Tonka Bean, Driftwood",
         "image_url": "/static/images/destination.png",
+        "image_url_2": "/static/images/fresh_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 8,
         "sillage_rating": 8,
         "collection_name": "The Fresh Ascent"
@@ -108,6 +118,8 @@ PERFUMES_DATA = [
         "heart_note": "Cedarwood, Oakmoss",
         "base_note": "Sandalwood, Vetiver, White Amber",
         "image_url": "/static/images/signature.png",
+        "image_url_2": "/static/images/warm_luxury_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 8,
         "sillage_rating": 8,
         "collection_name": "The Fresh Ascent"
@@ -121,6 +133,8 @@ PERFUMES_DATA = [
         "heart_note": "Oud, Damask Rose, Iris",
         "base_note": "Amber Resin, Labdanum, Musk",
         "image_url": "/static/images/twin_gold.png",
+        "image_url_2": "/static/images/fresh_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 10,
         "sillage_rating": 9,
         "collection_name": "The Noir Series"
@@ -134,6 +148,8 @@ PERFUMES_DATA = [
         "heart_note": "Lavender, Aquatic Accord",
         "base_note": "Ambergris, Cedar, Blue Musk",
         "image_url": "/static/images/imagination.png",
+        "image_url_2": "/static/images/fresh_trio.png",
+        "image_url_3": "/static/images/gift_set.png",
         "longevity_rating": 7,
         "sillage_rating": 8,
         "collection_name": "The Fresh Ascent"

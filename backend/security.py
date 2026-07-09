@@ -9,8 +9,13 @@ import secrets
 import bleach
 from cryptography.fernet import Fernet
 from dotenv import load_dotenv
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 load_dotenv()
+
+# Initialize global rate limiter to prevent circular dependencies
+limiter = Limiter(key_func=get_remote_address, default_limits=["30/minute"])
 
 # ---------------------------------------------------------------------------
 # Encryption Engine

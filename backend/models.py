@@ -42,6 +42,8 @@ class Perfume(Base):
     heart_note = Column(String(100), nullable=False)
     base_note = Column(String(100), nullable=False)
     image_url = Column(Text, nullable=False)                # CDN link or local fallback
+    image_url_2 = Column(Text, nullable=True)              # Secondary photo
+    image_url_3 = Column(Text, nullable=True)              # Tertiary photo
     
     # Scent performance ratings (added for premium features)
     longevity_rating = Column(Integer, nullable=False, default=8)  # 1-10 scale
