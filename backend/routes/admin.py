@@ -1,0 +1,391 @@
+"""
+Scentice Admin API Routes
+Handles admin authentication and full CRUD operations on perfumes, collections, orders, reviews, and page content.
+"""
+
+import hmac
+import hashlib
+import time
+import os
+import base64
+import json
+from typing import Optional, List
+from decimal import Decimal
+from fastapi import APIRouter, Depends, HTTPException, Header, status
+from sqlalchemy.orm import Session
+from pydantic import BaseModel, Field
+
+from database import get_db
+from models import Perfume, Collection, Order, OrderItem, Review, PageContent
+from security import decrypt_pii, sanitize_input
+
+router = APIRouter(prefix="/api/admin", tags=["Admin"])
+
+SECRET_KEY = os.getenv("ADMIN_SECRET_KEY", "ScenticeSuperAdminSecretKey2026!").encode()
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "ScenticeAdmin2026!")
+
+# ---------------------------------------------------------------------------
+# Token Utilities
+# ---------------------------------------------------------------------------
+def generate_token(username: str) -> str:
+    # Token expires in 12 hours
+    expiry = int(time.time()) + 12 * 3600
+    payload = f"{username}:{expiry}"
+    sig = hmac.new(SECRET_KEY, payload.encode(), hashlib.sha256).digest()
+    sig_b64 = base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    token_raw = f"{payload}:{sig_b64}"
+    return base64.urlsafe_b64encode(token_raw.encode()).decode().rstrip("=")
+
+def verify_token(token_b64: str) -> bool:
+    try:
+        # Add padding back if missing
+        missing_padding = len(token_b64) % 4
+        if missing_padding:
+            token_b64 += '=' * (4 - missing_padding)
+        token_raw = base64.urlsafe_b64decode(token_b64.encode()).decode()
+        parts = token_raw.split(":")
+        if len(parts) != 3:
+            return False
+        username, expiry_str, sig_b64 = parts
+        expiry = int(expiry_str)
+        if time.time() > expiry:
+            return False
+        # Verify signature
+        payload = f"{username}:{expiry}"
+        expected_sig = hmac.new(SECRET_KEY, payload.encode(), hashlib.sha256).digest()
+        # Add padding for expected signature comparison
+        sig_padding = len(sig_b64) % 4
+        if sig_padding:
+            sig_b64 += '=' * (4 - sig_padding)
+        actual_sig = base64.urlsafe_b64decode(sig_b64.encode())
+        return hmac.compare_digest(expected_sig, actual_sig)
+    except Exception:
+        return False
+
+# ---------------------------------------------------------------------------
+# Security Dependency
+# ---------------------------------------------------------------------------
+def require_admin(authorization: Optional[str] = Header(None)):
+    """Authorize administrative requests using X-Admin-Token or Authorization Bearer header."""
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization header is required."
+        )
+    
+    token = authorization
+    if authorization.startswith("Bearer "):
+        token = authorization[7:]
+        
+    if not verify_token(token):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired or invalid token. Please log in again."
+        )
+    return True
+
+# ---------------------------------------------------------------------------
+# Schemas
+# ---------------------------------------------------------------------------
+class AdminLogin(BaseModel):
+    username: str
+    password: str
+
+class PerfumeAdminCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    scent_group: str = Field(..., min_length=2, max_length=50)
+    intensity: str = Field(..., min_length=2, max_length=50)
+    price_pkr: float = Field(..., gt=0)
+    top_note: str = Field(..., min_length=2, max_length=100)
+    heart_note: str = Field(..., min_length=2, max_length=100)
+    base_note: str = Field(..., min_length=2, max_length=100)
+    image_url: str = Field(..., min_length=2)
+    longevity_rating: int = Field(8, ge=1, le=10)
+    sillage_rating: int = Field(8, ge=1, le=10)
+    collection_id: Optional[int] = None
+
+class CollectionAdminCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    description: str = Field(..., min_length=2)
+    image_url: Optional[str] = None
+
+class PageContentUpdate(BaseModel):
+    title: str = Field(..., min_length=2, max_length=200)
+    content_json: str  # Validated as valid JSON in code
+
+class OrderStatusUpdate(BaseModel):
+    status: str = Field(..., pattern=r'^(Pending_Verify|Verified|Shipped|Delivered|Cancelled)$')
+
+# ---------------------------------------------------------------------------
+# Authentication endpoints
+# ---------------------------------------------------------------------------
+@router.post("/login")
+def login(login_data: AdminLogin):
+    """Authenticate admin credentials and issue a signed session token."""
+    username = sanitize_input(login_data.username)
+    password = login_data.password
+    
+    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+        token = generate_token(username)
+        return {"token": token, "message": "Authenticated successfully"}
+    
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid username or password"
+    )
+
+@router.get("/verify")
+def verify(authorized: bool = Depends(require_admin)):
+    """Check if the admin session token is valid."""
+    return {"status": "authorized"}
+
+# ---------------------------------------------------------------------------
+# Dashboard Analytics
+# ---------------------------------------------------------------------------
+@router.get("/dashboard")
+def get_dashboard_stats(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    """Retrieve overview metrics for the admin landing dashboard."""
+    total_perfumes = db.query(Perfume).count()
+    total_collections = db.query(Collection).count()
+    total_orders = db.query(Order).count()
+    pending_orders = db.query(Order).filter(Order.status == "Pending_Verify").count()
+    
+    completed_orders = db.query(Order).filter(Order.status == "Delivered").all()
+    total_sales = sum(float(order.total_payable) for order in completed_orders)
+    
+    return {
+        "perfumes_count": total_perfumes,
+        "collections_count": total_collections,
+        "orders_count": total_orders,
+        "pending_verifications": pending_orders,
+        "total_sales_pkr": total_sales
+    }
+
+# ---------------------------------------------------------------------------
+# Perfume CRUD
+# ---------------------------------------------------------------------------
+@router.get("/perfumes")
+def admin_list_perfumes(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    return db.query(Perfume).all()
+
+@router.post("/perfumes")
+def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    # Check if collection exists if id is provided
+    if data.collection_id:
+        collection = db.query(Collection).filter(Collection.id == data.collection_id).first()
+        if not collection:
+            raise HTTPException(status_code=404, detail="Collection not found")
+            
+    perfume = Perfume(
+        name=sanitize_input(data.name),
+        scent_group=sanitize_input(data.scent_group),
+        intensity=sanitize_input(data.intensity),
+        price_pkr=Decimal(str(data.price_pkr)),
+        top_note=sanitize_input(data.top_note),
+        heart_note=sanitize_input(data.heart_note),
+        base_note=sanitize_input(data.base_note),
+        image_url=sanitize_input(data.image_url),
+        longevity_rating=data.longevity_rating,
+        sillage_rating=data.sillage_rating,
+        collection_id=data.collection_id
+    )
+    db.add(perfume)
+    db.commit()
+    db.refresh(perfume)
+    return perfume
+
+@router.put("/perfumes/{id}")
+def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    perfume = db.query(Perfume).filter(Perfume.id == id).first()
+    if not perfume:
+        raise HTTPException(status_code=404, detail="Perfume not found")
+        
+    if data.collection_id:
+        collection = db.query(Collection).filter(Collection.id == data.collection_id).first()
+        if not collection:
+            raise HTTPException(status_code=404, detail="Collection not found")
+            
+    perfume.name = sanitize_input(data.name)
+    perfume.scent_group = sanitize_input(data.scent_group)
+    perfume.intensity = sanitize_input(data.intensity)
+    perfume.price_pkr = Decimal(str(data.price_pkr))
+    perfume.top_note = sanitize_input(data.top_note)
+    perfume.heart_note = sanitize_input(data.heart_note)
+    perfume.base_note = sanitize_input(data.base_note)
+    perfume.image_url = sanitize_input(data.image_url)
+    perfume.longevity_rating = data.longevity_rating
+    perfume.sillage_rating = data.sillage_rating
+    perfume.collection_id = data.collection_id
+    
+    db.commit()
+    db.refresh(perfume)
+    return perfume
+
+@router.delete("/perfumes/{id}")
+def admin_delete_perfume(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    perfume = db.query(Perfume).filter(Perfume.id == id).first()
+    if not perfume:
+        raise HTTPException(status_code=404, detail="Perfume not found")
+    db.delete(perfume)
+    db.commit()
+    return {"message": f"Successfully deleted perfume {id}"}
+
+# ---------------------------------------------------------------------------
+# Collection CRUD
+# ---------------------------------------------------------------------------
+@router.get("/collections")
+def admin_list_collections(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    return db.query(Collection).all()
+
+@router.post("/collections")
+def admin_create_collection(data: CollectionAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    name_sanitized = sanitize_input(data.name)
+    existing = db.query(Collection).filter(Collection.name == name_sanitized).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Collection with this name already exists")
+        
+    collection = Collection(
+        name=name_sanitized,
+        description=sanitize_input(data.description),
+        image_url=sanitize_input(data.image_url) if data.image_url else None
+    )
+    db.add(collection)
+    db.commit()
+    db.refresh(collection)
+    return collection
+
+@router.put("/collections/{id}")
+def admin_update_collection(id: int, data: CollectionAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    collection = db.query(Collection).filter(Collection.id == id).first()
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+        
+    collection.name = sanitize_input(data.name)
+    collection.description = sanitize_input(data.description)
+    collection.image_url = sanitize_input(data.image_url) if data.image_url else None
+    
+    db.commit()
+    db.refresh(collection)
+    return collection
+
+@router.delete("/collections/{id}")
+def admin_delete_collection(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    collection = db.query(Collection).filter(Collection.id == id).first()
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+        
+    # Unlink perfumes (set their collection_id to null)
+    db.query(Perfume).filter(Perfume.collection_id == id).update({"collection_id": None})
+    
+    db.delete(collection)
+    db.commit()
+    return {"message": f"Successfully deleted collection {id}"}
+
+# ---------------------------------------------------------------------------
+# Pages Content CRUD
+# ---------------------------------------------------------------------------
+@router.put("/pages/{page_key}")
+def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    page_key = sanitize_input(page_key)
+    if page_key not in ('about', 'contact', 'policies'):
+        raise HTTPException(status_code=400, detail="Invalid page key")
+        
+    # Validate content_json as valid JSON
+    try:
+        json.loads(data.content_json)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="content_json must be valid JSON")
+        
+    page = db.query(PageContent).filter(PageContent.page_key == page_key).first()
+    if not page:
+        page = PageContent(page_key=page_key, title=data.title, content_json=data.content_json)
+        db.add(page)
+    else:
+        page.title = sanitize_input(data.title)
+        page.content_json = data.content_json
+        
+    db.commit()
+    db.refresh(page)
+    return page
+
+# ---------------------------------------------------------------------------
+# Order Management (with PII Decryption)
+# ---------------------------------------------------------------------------
+@router.get("/orders")
+def admin_list_orders(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    """Retrieve all orders, fully decrypting encrypted customer phone and address data."""
+    orders = db.query(Order).order_by(Order.created_at.desc()).all()
+    
+    decrypted_orders = []
+    for order in orders:
+        try:
+            phone_decrypted = decrypt_pii(order.phone)
+        except Exception:
+            phone_decrypted = "[Decryption Failed]"
+            
+        try:
+            address_decrypted = decrypt_pii(order.address)
+        except Exception:
+            address_decrypted = "[Decryption Failed]"
+            
+        items = []
+        for item in order.items:
+            items.append({
+                "perfume_id": item.perfume_id,
+                "perfume_name": item.perfume.name if item.perfume else f"Unknown ({item.perfume_id})",
+                "qty": item.qty,
+                "unit_price": float(item.unit_price)
+            })
+            
+        decrypted_orders.append({
+            "id": order.id,
+            "order_ref": order.order_ref,
+            "customer_name": order.customer_name,
+            "phone": phone_decrypted,
+            "province": order.province,
+            "city": order.city,
+            "address": address_decrypted,
+            "payment_method": order.payment_method,
+            "payment_txid": order.payment_txid,
+            "total_payable": float(order.total_payable),
+            "status": order.status,
+            "created_at": order.created_at.isoformat() if order.created_at else "",
+            "items": items
+        })
+        
+    return decrypted_orders
+
+@router.put("/orders/{id}/status")
+def admin_update_order_status(id: int, data: OrderStatusUpdate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    order = db.query(Order).filter(Order.id == id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+        
+    order.status = data.status
+    db.commit()
+    db.refresh(order)
+    return {"message": f"Order status updated to {data.status}"}
+
+@router.delete("/orders/{id}")
+def admin_delete_order(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    order = db.query(Order).filter(Order.id == id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+        
+    db.delete(order)
+    db.commit()
+    return {"message": f"Successfully deleted order {id}"}
+
+# ---------------------------------------------------------------------------
+# Review Moderation
+# ---------------------------------------------------------------------------
+@router.delete("/reviews/{id}")
+def admin_delete_review(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    review = db.query(Review).filter(Review.id == id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    
+    db.delete(review)
+    db.commit()
+    return {"message": f"Successfully deleted review {id}"}

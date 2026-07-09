@@ -13,6 +13,22 @@ from sqlalchemy.sql import func
 from database import Base
 
 
+class Collection(Base):
+    """Olfactory Collection — groups related fragrances together."""
+    __tablename__ = "collections"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(100), unique=True, nullable=False)
+    description = Column(Text, nullable=False)
+    image_url = Column(Text, nullable=True)
+
+    # Relationships
+    perfumes = relationship("Perfume", back_populates="collection")
+
+    def __repr__(self):
+        return f"<Collection(id={self.id}, name='{self.name}')>"
+
+
 class Perfume(Base):
     """Product Repository — stores detailed attributes for every fragrance."""
     __tablename__ = "perfumes"
@@ -26,12 +42,50 @@ class Perfume(Base):
     heart_note = Column(String(100), nullable=False)
     base_note = Column(String(100), nullable=False)
     image_url = Column(Text, nullable=False)                # CDN link or local fallback
+    
+    # Scent performance ratings (added for premium features)
+    longevity_rating = Column(Integer, nullable=False, default=8)  # 1-10 scale
+    sillage_rating = Column(Integer, nullable=False, default=8)    # 1-10 scale
 
-    # Relationship to order_items
+    # Relationships
+    collection_id = Column(Integer, ForeignKey("collections.id"), nullable=True)
+    collection = relationship("Collection", back_populates="perfumes")
     order_items = relationship("OrderItem", back_populates="perfume")
+    reviews = relationship("Review", back_populates="perfume", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Perfume(id={self.id}, name='{self.name}', price={self.price_pkr})>"
+
+
+class Review(Base):
+    """Product Reviews — customer ratings and feedback for specific perfumes."""
+    __tablename__ = "reviews"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    perfume_id = Column(Integer, ForeignKey("perfumes.id"), nullable=False)
+    customer_name = Column(String(100), nullable=False)
+    rating = Column(Integer, nullable=False)                # 1-5 stars
+    comment = Column(Text, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+    # Relationships
+    perfume = relationship("Perfume", back_populates="reviews")
+
+    def __repr__(self):
+        return f"<Review(id={self.id}, perfume_id={self.perfume_id}, rating={self.rating})>"
+
+
+class PageContent(Base):
+    """Dynamic Page Content — stores editable content for About, Contact, Policies pages."""
+    __tablename__ = "page_contents"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    page_key = Column(String(50), unique=True, index=True, nullable=False)  # e.g., 'about', 'contact', 'policies'
+    title = Column(String(200), nullable=False)
+    content_json = Column(Text, nullable=False)             # JSON string of structured page content
+
+    def __repr__(self):
+        return f"<PageContent(key='{self.page_key}', title='{self.title}')>"
 
 
 class Order(Base):

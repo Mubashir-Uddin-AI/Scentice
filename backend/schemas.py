@@ -23,6 +23,57 @@ class PerfumeResponse(BaseModel):
     heart_note: str
     base_note: str
     image_url: str
+    longevity_rating: int
+    sillage_rating: int
+    collection_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CollectionResponse(BaseModel):
+    """Response model for collections."""
+    id: int
+    name: str
+    description: str
+    image_url: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class ReviewResponse(BaseModel):
+    """Response model for product reviews."""
+    id: int
+    perfume_id: int
+    customer_name: str
+    rating: int
+    comment: str
+    created_at: str
+
+    class Config:
+        from_attributes = True
+
+    @field_validator('created_at', mode='before')
+    @classmethod
+    def serialize_datetime(cls, v):
+        if hasattr(v, 'isoformat'):
+            return v.isoformat()
+        return str(v)
+
+
+class ReviewCreate(BaseModel):
+    """Schema for submitting a new product review."""
+    customer_name: str = Field(..., min_length=2, max_length=100)
+    rating: int = Field(..., ge=1, le=5)
+    comment: str = Field(..., min_length=5, max_length=1000)
+
+
+class PageContentResponse(BaseModel):
+    """Response model for page content settings."""
+    page_key: str
+    title: str
+    content_json: str
 
     class Config:
         from_attributes = True

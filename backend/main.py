@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from database import init_db
 from routes.perfumes import router as perfumes_router
 from routes.orders import router as orders_router
+from routes.admin import router as admin_router
 from seed import seed_database
 
 
@@ -140,6 +141,7 @@ async def security_headers_middleware(request: Request, call_next):
 # ---------------------------------------------------------------------------
 app.include_router(perfumes_router)
 app.include_router(orders_router)
+app.include_router(admin_router)
 
 
 # ---------------------------------------------------------------------------
@@ -172,6 +174,18 @@ async def serve_frontend():
     return JSONResponse(
         {"message": "Scentice API is running. Frontend not found."},
         status_code=200
+    )
+
+
+@app.get("/admin")
+async def serve_admin():
+    """Serve the administrative dashboard portal."""
+    admin_path = frontend_dir / "admin.html"
+    if admin_path.exists():
+        return FileResponse(str(admin_path), media_type="text/html")
+    return JSONResponse(
+        {"message": "Admin portal not found."},
+        status_code=404
     )
 
 
