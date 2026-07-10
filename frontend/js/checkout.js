@@ -1,5 +1,5 @@
 /**
- * Scentice — Checkout System
+ * Scentice — Checkout System (Stitch Style)
  * Pakistani localized checkout with cascading Province → City dropdowns,
  * COD / EasyPaisa / JazzCash / IBFT payment methods, and order tracking.
  */
@@ -7,6 +7,7 @@
 const Checkout = (() => {
     // DOM
     const modal = document.getElementById('checkout-modal');
+    const panel = document.getElementById('checkout-panel');
     const backdrop = document.getElementById('checkout-backdrop');
     const closeBtn = document.getElementById('checkout-close');
     const form = document.getElementById('checkout-form');
@@ -59,7 +60,7 @@ const Checkout = (() => {
 
         // Keyboard: Escape to close
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal?.classList.contains('active')) {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
                 close();
             }
         });
@@ -68,26 +69,45 @@ const Checkout = (() => {
     // ── Open / Close ─────────────────────────────────────────────────
     function open() {
         if (Cart.getItems().length === 0) {
-            Toast.error('Your cart is empty.');
+            Toast.error('Your bag is empty.');
             return;
         }
 
+        if (!modal) return;
         renderSummary();
         resetForm();
-        modal?.classList.add('active');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
         document.body.classList.add('modal-open');
+
+        // Trigger panel slide in
+        requestAnimationFrame(() => {
+            panel?.classList.remove('translate-x-full');
+            panel?.classList.add('translate-x-0');
+        });
     }
 
     function close() {
-        modal?.classList.remove('active');
+        if (!modal) return;
+        panel?.classList.remove('translate-x-0');
+        panel?.classList.add('translate-x-full');
         document.body.classList.remove('modal-open');
+
+        // Hide modal container after panel finishes sliding out
+        panel?.addEventListener('transitionend', function handler() {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            panel.removeEventListener('transitionend', handler);
+        });
     }
 
     function resetForm() {
-        form.style.display = 'block';
-        confirmationPanel.style.display = 'none';
-        placeOrderBtn.disabled = false;
-        placeOrderBtn.textContent = 'Place Order';
+        if (form) form.classList.remove('hidden');
+        if (confirmationPanel) confirmationPanel.classList.add('hidden');
+        if (placeOrderBtn) {
+            placeOrderBtn.disabled = false;
+            placeOrderBtn.textContent = 'Place Order';
+        }
     }
 
     // ── Load Province/City Data ──────────────────────────────────────
@@ -146,22 +166,32 @@ const Checkout = (() => {
         const method = e.target.value;
 
         // Highlight active payment option
-        document.querySelectorAll('.payment-option').forEach(opt => {
-            opt.classList.remove('active');
+        document.querySelectorAll('.checkout-pay-option').forEach(opt => {
+            opt.classList.remove('border-secondary', 'bg-secondary/5');
+            opt.classList.add('border-outline-variant/50');
         });
-        e.target.closest('.payment-option').classList.add('active');
+        
+        const label = e.target.closest('.checkout-pay-option');
+        if (label) {
+            label.classList.remove('border-outline-variant/50');
+            label.classList.add('border-secondary', 'bg-secondary/5');
+        }
 
         // Show/hide payment detail panels
-        walletDetails.style.display = (method === 'EasyPaisa' || method === 'JazzCash') ? 'block' : 'none';
-        bankDetails.style.display = method === 'IBFT' ? 'block' : 'none';
+        if (method === 'EasyPaisa' || method === 'JazzCash') {
+            walletDetails.classList.remove('hidden');
+        } else {
+            walletDetails.classList.add('hidden');
+        }
+        if (method === 'IBFT') {
+            bankDetails.classList.remove('hidden');
+        } else {
+            bankDetails.classList.add('hidden');
+        }
 
         // Update TxID requirement
         if (method === 'EasyPaisa' || method === 'JazzCash') {
             txidInput.required = true;
-            const walletAccountNumber = document.getElementById('wallet-account-number');
-            if (walletAccountNumber) {
-                walletAccountNumber.textContent = '0316-1744253';
-            }
         } else {
             txidInput.required = false;
             txidInput.value = '';
@@ -179,27 +209,25 @@ const Checkout = (() => {
 
         items.forEach(item => {
             html += `
-                <div class="checkout-item">
-                    <span class="checkout-item-name">${App.escapeHtml(item.name)} × ${item.qty}</span>
-                    <span class="checkout-item-total">Rs. ${App.formatPrice(item.price * item.qty)}</span>
+                <div class="flex justify-between items-center py-2 text-xs border-b border-outline-variant/10">
+                    <span class="text-on-surface truncate pr-4">${App.escapeHtml(item.name)} <span class="text-secondary font-semibold">× ${item.qty}</span></span>
+                    <span class="text-on-surface-variant flex-shrink-0">Rs. ${App.formatPrice(item.price * item.qty)}</span>
                 </div>
             `;
         });
 
         html += `
-            <div class="checkout-divider"></div>
-            <div class="checkout-item">
-                <span class="checkout-item-name">Subtotal</span>
-                <span class="checkout-item-total">Rs. ${App.formatPrice(subtotal)}</span>
+            <div class="flex justify-between py-2 text-xs mt-3">
+                <span class="text-outline uppercase">Subtotal</span>
+                <span class="text-on-surface-variant">Rs. ${App.formatPrice(subtotal)}</span>
             </div>
-            <div class="checkout-item">
-                <span class="checkout-item-name">Shipping</span>
-                <span class="checkout-item-total">${shipping === 0 ? 'FREE 🎉' : `Rs. ${App.formatPrice(shipping)}`}</span>
+            <div class="flex justify-between py-2 text-xs">
+                <span class="text-outline uppercase">Shipping</span>
+                <span class="text-on-surface-variant">${shipping === 0 ? 'FREE' : `Rs. ${App.formatPrice(shipping)}`}</span>
             </div>
-            <div class="checkout-divider"></div>
-            <div class="checkout-total-row">
-                <span>Total</span>
-                <span>Rs. ${App.formatPrice(total)}</span>
+            <div class="flex justify-between items-center border-t border-outline-variant/30 pt-3 mt-3">
+                <span class="font-serif text-base uppercase text-secondary">Total</span>
+                <span class="font-serif text-lg text-secondary">Rs. ${App.formatPrice(total)}</span>
             </div>
         `;
 
@@ -295,8 +323,8 @@ const Checkout = (() => {
             const result = await response.json();
 
             // Show confirmation
-            form.style.display = 'none';
-            confirmationPanel.style.display = 'block';
+            form.classList.add('hidden');
+            confirmationPanel.classList.remove('hidden');
             confirmationRef.textContent = result.order_ref;
 
             Toast.success('Order placed successfully!');
@@ -333,40 +361,42 @@ const Checkout = (() => {
             const data = await response.json();
 
             // Determine status badge class
-            let statusClass = 'pending';
-            if (data.status.includes('Verified')) statusClass = 'verified';
-            if (data.status.includes('Shipped')) statusClass = 'shipped';
-            if (data.status.includes('Delivered')) statusClass = 'delivered';
+            let statusBadgeColor = 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20';
+            if (data.status.includes('Verified')) statusBadgeColor = 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+            if (data.status.includes('Shipped')) statusBadgeColor = 'bg-blue-500/10 text-blue-500 border border-blue-500/20';
+            if (data.status.includes('Delivered')) statusBadgeColor = 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
 
-            trackResult.style.display = 'block';
+            trackResult.classList.remove('hidden');
             trackResult.innerHTML = `
-                <h4>Order ${App.escapeHtml(data.order_ref)}</h4>
-                <div class="track-detail">
-                    <span class="track-detail-label">Status</span>
-                    <span class="track-status-badge ${statusClass}">${App.escapeHtml(data.status)}</span>
-                </div>
-                <div class="track-detail">
-                    <span class="track-detail-label">Payment</span>
-                    <span class="track-detail-value">${App.escapeHtml(data.payment_method)}</span>
-                </div>
-                <div class="track-detail">
-                    <span class="track-detail-label">Total</span>
-                    <span class="track-detail-value">Rs. ${App.formatPrice(data.total_payable)}</span>
-                </div>
-                <div class="track-detail">
-                    <span class="track-detail-label">Items</span>
-                    <span class="track-detail-value">${data.items_count} bottle(s)</span>
-                </div>
-                <div class="track-detail">
-                    <span class="track-detail-label">Placed</span>
-                    <span class="track-detail-value">${data.created_at ? new Date(data.created_at).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
+                <h4 class="font-serif text-lg text-secondary mb-4 border-b border-outline-variant/30 pb-2">Order Reference: ${App.escapeHtml(data.order_ref)}</h4>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-outline uppercase">Status</span>
+                        <span class="px-3 py-1 font-semibold uppercase tracking-wider text-[10px] ${statusBadgeColor}">${App.escapeHtml(data.status)}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-outline uppercase">Payment</span>
+                        <span class="text-on-surface-variant">${App.escapeHtml(data.payment_method)}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-outline uppercase">Total</span>
+                        <span class="text-secondary font-semibold">Rs. ${App.formatPrice(data.total_payable)}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-outline uppercase">Items</span>
+                        <span class="text-on-surface-variant">${data.items_count} bottle(s)</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-outline uppercase">Placed</span>
+                        <span class="text-on-surface-variant">${data.created_at ? new Date(data.created_at).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
+                    </div>
                 </div>
             `;
 
         } catch (err) {
-            trackResult.style.display = 'block';
+            trackResult.classList.remove('hidden');
             trackResult.innerHTML = `
-                <p style="color: var(--error); text-align: center;">${App.escapeHtml(err.message)}</p>
+                <p class="text-error text-xs font-semibold uppercase tracking-wider text-center">${App.escapeHtml(err.message)}</p>
             `;
         }
     }

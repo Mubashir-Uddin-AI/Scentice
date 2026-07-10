@@ -6,6 +6,7 @@ AES-256 Fernet encryption for PII, input sanitization, and order reference gener
 import os
 import re
 import secrets
+import hashlib
 import bleach
 from cryptography.fernet import Fernet
 from dotenv import load_dotenv
@@ -26,7 +27,8 @@ _ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
 if not _ENCRYPTION_KEY:
     # Auto-generate for development — NEVER do this in production
     _ENCRYPTION_KEY = Fernet.generate_key().decode()
-    print(f"[WARNING] No ENCRYPTION_KEY found. Auto-generated for dev: {_ENCRYPTION_KEY}")
+    # [SECURITY] Never print the key — it would leak to logs/stdout
+    print("[WARNING] No ENCRYPTION_KEY found. Auto-generated for dev.")
     print("[WARNING] Set ENCRYPTION_KEY in .env for production!")
 
 _fernet = Fernet(_ENCRYPTION_KEY.encode() if isinstance(_ENCRYPTION_KEY, str) else _ENCRYPTION_KEY)
@@ -44,6 +46,38 @@ def decrypt_pii(ciphertext: str) -> str:
     if not ciphertext:
         return ""
     return _fernet.decrypt(ciphertext.encode("utf-8")).decode("utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Password Hashing (PBKDF2-SHA256 — no extra dependencies)
+# ---------------------------------------------------------------------------
+
+_HASH_ITERATIONS = 600_000  # OWASP 2023 recommendation for PBKDF2-SHA256
+
+
+def hash_password(password: str, salt: bytes | None = None) -> str:
+    """
+    Hash a password using PBKDF2-HMAC-SHA256.
+    Returns 'salt_hex:hash_hex' string for storage.
+    """
+    if salt is None:
+        salt = os.urandom(32)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, _HASH_ITERATIONS)
+    return f"{salt.hex()}:{dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """
+    Verify a plaintext password against a stored 'salt_hex:hash_hex' string.
+    Uses constant-time comparison to prevent timing attacks.
+    """
+    try:
+        salt_hex, hash_hex = stored_hash.split(":", 1)
+        salt = bytes.fromhex(salt_hex)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, _HASH_ITERATIONS)
+        return secrets.compare_digest(dk.hex(), hash_hex)
+    except (ValueError, TypeError):
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -89,10 +123,11 @@ def sanitize_dict(data: dict) -> dict:
 
 def generate_order_ref() -> str:
     """
-    Generate a unique order reference in the format: SCT-KHI-[6-char HEX]
-    Example: SCT-KHI-4F2A9B
+    Generate a unique order reference in the format: SCT-KHI-[10-char HEX]
+    Example: SCT-KHI-4F2A9B7C1E
+    Entropy: 5 bytes = 1,099,511,627,776 possible values (vs 16M before).
     """
-    hex_part = secrets.token_hex(3).upper()  # 6 hex characters
+    hex_part = secrets.token_hex(5).upper()  # 10 hex characters
     return f"SCT-KHI-{hex_part}"
 
 

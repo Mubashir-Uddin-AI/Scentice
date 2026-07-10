@@ -11,26 +11,54 @@ import base64
 import json
 from typing import Optional, List
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Request, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
 from database import get_db
 from models import Perfume, Collection, Order, OrderItem, Review, PageContent
-from security import decrypt_pii, sanitize_input
+from security import decrypt_pii, sanitize_input, verify_password, limiter
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
-SECRET_KEY = os.getenv("ADMIN_SECRET_KEY", "ScenticeSuperAdminSecretKey2026!").encode()
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "ScenticeAdmin2026!")
+# ---------------------------------------------------------------------------
+# Credential Loading — crash loudly if missing in production
+# ---------------------------------------------------------------------------
+_secret_key_raw = os.getenv("ADMIN_SECRET_KEY")
+_admin_username = os.getenv("ADMIN_USERNAME")
+_admin_password_hash = os.getenv("ADMIN_PASSWORD_HASH")
+
+if not _secret_key_raw:
+    raise RuntimeError(
+        "[SECURITY] ADMIN_SECRET_KEY is missing from environment. "
+        "Set it in .env before starting the server."
+    )
+
+if not _admin_username:
+    raise RuntimeError(
+        "[SECURITY] ADMIN_USERNAME is missing from environment. "
+        "Set it in .env before starting the server."
+    )
+
+if not _admin_password_hash:
+    raise RuntimeError(
+        "[SECURITY] ADMIN_PASSWORD_HASH is missing from environment. "
+        "Generate one with: python -c \"from security import hash_password; print(hash_password('your_password'))\" "
+        "and set ADMIN_PASSWORD_HASH in .env."
+    )
+
+SECRET_KEY = _secret_key_raw.encode()
+ADMIN_USERNAME = _admin_username
+ADMIN_PASSWORD_HASH = _admin_password_hash
 
 # ---------------------------------------------------------------------------
 # Token Utilities
 # ---------------------------------------------------------------------------
+# Token validity: 2 hours (reduced from 12h for tighter session control)
+TOKEN_EXPIRY_SECONDS = 2 * 3600
+
 def generate_token(username: str) -> str:
-    # Token expires in 12 hours
-    expiry = int(time.time()) + 12 * 3600
+    expiry = int(time.time()) + TOKEN_EXPIRY_SECONDS
     payload = f"{username}:{expiry}"
     sig = hmac.new(SECRET_KEY, payload.encode(), hashlib.sha256).digest()
     sig_b64 = base64.urlsafe_b64encode(sig).decode().rstrip("=")
@@ -123,12 +151,13 @@ class OrderStatusUpdate(BaseModel):
 # Authentication endpoints
 # ---------------------------------------------------------------------------
 @router.post("/login")
-def login(login_data: AdminLogin):
+@limiter.limit("5/minute")
+def login(login_data: AdminLogin, request: Request):
     """Authenticate admin credentials and issue a signed session token."""
     username = sanitize_input(login_data.username)
     password = login_data.password
     
-    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+    if username == ADMIN_USERNAME and verify_password(password, ADMIN_PASSWORD_HASH):
         token = generate_token(username)
         return {"token": token, "message": "Authenticated successfully"}
     

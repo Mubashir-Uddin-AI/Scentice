@@ -1,5 +1,5 @@
 /**
- * Scentice — Shopping Cart System
+ * Scentice — Shopping Cart System (Stitch Style)
  * Sliding drawer, localStorage persistence, free shipping progress bar,
  * quantity management, and cart badge updates.
  */
@@ -15,6 +15,7 @@ const Cart = (() => {
 
     // DOM
     const drawer = document.getElementById('cart-drawer');
+    const panel = document.getElementById('cart-drawer-panel');
     const backdrop = document.getElementById('cart-drawer-backdrop');
     const closeBtn = document.getElementById('cart-close');
     const toggleBtn = document.getElementById('cart-toggle');
@@ -53,7 +54,7 @@ const Cart = (() => {
 
         // Keyboard: Escape to close
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && drawer?.classList.contains('open')) {
+            if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
                 close();
             }
         });
@@ -61,13 +62,28 @@ const Cart = (() => {
 
     // ── Open / Close Drawer ──────────────────────────────────────────
     function open() {
-        drawer?.classList.add('open');
+        if (!drawer) return;
+        drawer.classList.remove('hidden');
         document.body.classList.add('modal-open');
+        
+        // Trigger slide-in transition
+        requestAnimationFrame(() => {
+            panel?.classList.remove('translate-x-full');
+            panel?.classList.add('translate-x-0');
+        });
     }
 
     function close() {
-        drawer?.classList.remove('open');
+        if (!drawer) return;
+        panel?.classList.remove('translate-x-0');
+        panel?.classList.add('translate-x-full');
         document.body.classList.remove('modal-open');
+        
+        // Hide modal container after transition finishes
+        panel?.addEventListener('transitionend', function handler() {
+            drawer.classList.add('hidden');
+            panel.removeEventListener('transitionend', handler);
+        });
     }
 
     // ── Add Item ─────────────────────────────────────────────────────
@@ -98,7 +114,7 @@ const Cart = (() => {
         saveToStorage();
         renderCart();
         bumpBadge();
-        Toast.success(`${product.name} added to cart`);
+        Toast.success(`${product.name} added to bag`);
 
         // Auto-open drawer on first add
         if (items.length === 1) {
@@ -135,7 +151,7 @@ const Cart = (() => {
         items = items.filter(i => i.id !== productId);
         saveToStorage();
         renderCart();
-        if (item) Toast.info(`${item.name} removed from cart`);
+        if (item) Toast.info(`${item.name} removed from bag`);
     }
 
     // ── Clear Cart ───────────────────────────────────────────────────
@@ -151,40 +167,50 @@ const Cart = (() => {
 
         if (items.length === 0) {
             // Show empty state
-            cartEmpty.style.display = 'flex';
-            cartFooter.style.display = 'none';
+            if (cartEmpty) cartEmpty.style.display = 'flex';
+            if (cartFooter) cartFooter.style.display = 'none';
 
             // Remove item elements
-            cartItems.querySelectorAll('.cart-item').forEach(el => el.remove());
+            cartItems?.querySelectorAll('.cart-item-row').forEach(el => el.remove());
             return;
         }
 
         // Hide empty state, show footer
-        cartEmpty.style.display = 'none';
-        cartFooter.style.display = 'block';
+        if (cartEmpty) cartEmpty.style.display = 'none';
+        if (cartFooter) cartFooter.style.display = 'block';
 
         // Remove existing items
-        cartItems.querySelectorAll('.cart-item').forEach(el => el.remove());
+        cartItems?.querySelectorAll('.cart-item-row').forEach(el => el.remove());
 
         // Render each item
         items.forEach(item => {
             const el = document.createElement('div');
-            el.className = 'cart-item';
+            el.className = 'cart-item-row flex gap-4 py-4 border-b border-outline-variant/20 animate-slide-up';
             el.innerHTML = `
-                <div class="cart-item-image">
-                    <img src="${App.escapeHtml(item.image)}" alt="${App.escapeHtml(item.name)}" width="72" height="90" loading="lazy">
+                <!-- Sharp Image Frame -->
+                <div class="w-16 h-20 overflow-hidden luxury-border flex-shrink-0 bg-surface-container-low">
+                    <img src="${App.escapeHtml(item.image)}" alt="${App.escapeHtml(item.name)}" class="w-full h-full object-cover" width="72" height="90" loading="lazy">
                 </div>
-                <div class="cart-item-details">
-                    <h4 class="cart-item-name">${App.escapeHtml(item.name)}</h4>
-                    <p class="cart-item-scent">${App.escapeHtml(item.scent_group)}</p>
-                    <span class="cart-item-price">Rs. ${App.formatPrice(item.price * item.qty)}</span>
-                    <div class="cart-item-actions">
-                        <button class="qty-btn qty-minus" data-id="${item.id}" aria-label="Decrease quantity">−</button>
-                        <span class="cart-item-qty">${item.qty}</span>
-                        <button class="qty-btn qty-plus" data-id="${item.id}" aria-label="Increase quantity">+</button>
-                        <button class="cart-item-remove" data-id="${item.id}" aria-label="Remove ${App.escapeHtml(item.name)}">Remove</button>
+                
+                <!-- Details -->
+                <div class="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-serif text-sm text-on-surface truncate">${App.escapeHtml(item.name)}</h4>
+                        <p class="text-[9px] font-semibold tracking-widest text-outline uppercase mt-0.5">${App.escapeHtml(item.scent_group)}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <!-- Qty Selector -->
+                        <div class="flex items-center space-x-2">
+                            <button class="qty-btn qty-minus w-6 h-6 border border-outline-variant/35 text-xs text-on-surface-variant hover:border-secondary hover:text-secondary duration-200 flex items-center justify-center" data-id="${item.id}" aria-label="Decrease quantity">−</button>
+                            <span class="text-xs font-semibold px-1 min-w-[14px] text-center">${item.qty}</span>
+                            <button class="qty-btn qty-plus w-6 h-6 border border-outline-variant/35 text-xs text-on-surface-variant hover:border-secondary hover:text-secondary duration-200 flex items-center justify-center" data-id="${item.id}" aria-label="Increase quantity">+</button>
+                        </div>
+                        <span class="text-xs font-semibold text-secondary">Rs. ${App.formatPrice(item.price * item.qty)}</span>
                     </div>
                 </div>
+                
+                <!-- Close cross to remove -->
+                <button class="cart-item-remove self-start text-on-surface-variant hover:text-error transition-colors text-lg font-light leading-none" data-id="${item.id}" aria-label="Remove ${App.escapeHtml(item.name)}">&times;</button>
             `;
 
             // Quantity buttons
@@ -200,9 +226,9 @@ const Cart = (() => {
         const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
         const total = subtotal + shipping;
 
-        subtotalEl.textContent = `Rs. ${App.formatPrice(subtotal)}`;
-        shippingEl.textContent = shipping === 0 ? 'FREE 🎉' : `Rs. ${App.formatPrice(shipping)}`;
-        totalEl.textContent = `Rs. ${App.formatPrice(total)}`;
+        if (subtotalEl) subtotalEl.textContent = `Rs. ${App.formatPrice(subtotal)}`;
+        if (shippingEl) shippingEl.textContent = shipping === 0 ? 'FREE 🎉' : `Rs. ${App.formatPrice(shipping)}`;
+        if (totalEl) totalEl.textContent = `Rs. ${App.formatPrice(total)}`;
 
         // Update free shipping progress bar
         updateShippingBar(subtotal);
@@ -210,6 +236,8 @@ const Cart = (() => {
 
     // ── Free Shipping Progress Bar ───────────────────────────────────
     function updateShippingBar(subtotal) {
+        if (!shippingFill || !shippingMessage) return;
+        
         const progress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
         shippingFill.style.width = `${progress}%`;
 
@@ -223,15 +251,18 @@ const Cart = (() => {
 
     // ── Badge ────────────────────────────────────────────────────────
     function updateBadge() {
+        if (!badge) return;
         const count = getTotalQuantity();
         badge.textContent = count;
-        badge.style.display = count > 0 ? 'flex' : 'none';
+        badge.style.transform = count > 0 ? 'scale(1)' : 'scale(0)';
     }
 
     function bumpBadge() {
-        badge.classList.remove('bump');
+        if (!badge) return;
+        badge.classList.remove('scale-110');
         void badge.offsetWidth; // Force reflow
-        badge.classList.add('bump');
+        badge.classList.add('scale-110');
+        setTimeout(() => badge.classList.remove('scale-110'), 200);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────

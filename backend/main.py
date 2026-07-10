@@ -55,13 +55,22 @@ async def lifespan(app: FastAPI):
 
 
 # ---------------------------------------------------------------------------
-# FastAPI App
+# Environment Detection
+# ---------------------------------------------------------------------------
+IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
+
+
+# ---------------------------------------------------------------------------
+# FastAPI App — disable docs/OpenAPI in production to hide API surface
 # ---------------------------------------------------------------------------
 app = FastAPI(
     title="Scentice API",
     description="Premium Pakistani Perfume E-Commerce Backend",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
 
 # Attach rate limiter
@@ -89,18 +98,34 @@ app.add_middleware(
 
 
 # ---------------------------------------------------------------------------
+# Request Body Size Limit Middleware (1 MB max)
+# ---------------------------------------------------------------------------
+MAX_BODY_SIZE = 1 * 1024 * 1024  # 1 MB
+
+@app.middleware("http")
+async def limit_request_body(request: Request, call_next):
+    """Reject requests with bodies exceeding the size limit to prevent memory exhaustion."""
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > MAX_BODY_SIZE:
+        return JSONResponse(
+            status_code=413,
+            content={"detail": "Request body too large. Maximum size is 1 MB."}
+        )
+    return await call_next(request)
+
+
+# ---------------------------------------------------------------------------
 # Security Headers Middleware
 # ---------------------------------------------------------------------------
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     """Append strict security headers to every response."""
-    start_time = time.time()
     response = await call_next(request)
 
     # Content-Security-Policy — blocks unauthorized scripts/styles/media
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https://res.cloudinary.com; "
@@ -113,8 +138,8 @@ async def security_headers_middleware(request: Request, call_next):
     # Prevent Clickjacking
     response.headers["X-Frame-Options"] = "DENY"
 
-    # Force HTTPS
-    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    # Force HTTPS (with preload directive for HSTS lists)
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
 
     # Prevent MIME type sniffing
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -122,18 +147,20 @@ async def security_headers_middleware(request: Request, call_next):
     # Referrer Policy
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
-    # Permissions Policy — disable sensitive browser features
+    # Permissions Policy — disable sensitive browser features + FLoC opt-out
     response.headers["Permissions-Policy"] = (
-        "camera=(), microphone=(), geolocation=(), payment=()"
+        "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()"
     )
 
-    # Server timing (strip server info)
-    response.headers["X-Powered-By"] = ""
-    response.headers["Server"] = "Scentice"
+    # Cache-Control — prevent caching of API responses containing sensitive data
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+        response.headers["Pragma"] = "no-cache"
 
-    # Request timing for monitoring
-    process_time = time.time() - start_time
-    response.headers["X-Process-Time"] = str(round(process_time, 4))
+    # Strip server identification headers entirely
+    if "X-Powered-By" in response.headers:
+        del response.headers["X-Powered-By"]
+    response.headers["Server"] = "Scentice"
 
     return response
 
@@ -205,9 +232,13 @@ async def favicon():
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     import uvicorn
+
+    # Bind to localhost-only in development to prevent network exposure
+    host = "0.0.0.0" if IS_PRODUCTION else "127.0.0.1"
+
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
+        host=host,
         port=8080,
         reload=False,
         log_level="info"

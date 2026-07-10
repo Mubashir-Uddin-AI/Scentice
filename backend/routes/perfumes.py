@@ -69,7 +69,8 @@ def get_perfume_reviews(id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/perfumes/{id}/reviews", response_model=ReviewResponse)
-def create_perfume_review(id: int, review_data: ReviewCreate, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def create_perfume_review(id: int, review_data: ReviewCreate, request: Request, db: Session = Depends(get_db)):
     """Submit a new review for a specific perfume."""
     perfume = db.query(Perfume).filter(Perfume.id == id).first()
     if not perfume:

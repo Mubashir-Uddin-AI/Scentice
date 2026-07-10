@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html class="dark" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Scentice — Pakistan's Premium Luxury Perfume House. Hand-crafted fragrances that tell your story. Eau de Parfum, Extrait, and signature scent collections. Free delivery across Pakistan.">
+    <meta name="description" content="Scentice — Pakistan's Premium Luxury Perfume House. Hand-crafted fragrances that tell your story. Dark minimalist noir aesthetic, deep matte black with gold accents. Free delivery on orders above Rs. 5,000.">
     <meta name="keywords" content="Scentice, Pakistan perfume, luxury fragrance, Oud, Eau de Parfum, online perfume shop Pakistan, buy perfume online">
     <meta name="author" content="Scentice">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0F0F0F">
+    <meta name="theme-color" content="#121414">
 
     <!-- Open Graph -->
     <meta property="og:title" content="Scentice — Every Scent Tells A Story">
@@ -15,148 +15,162 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://scentice.pk">
 
-    <title>Scentice — Every Scent Tells A Story | Premium Perfumes Pakistan</title>
+    <title>SCENTICE | Every Scent Tells A Story | Premium Perfumes Pakistan</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Stylesheet -->
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#121414",
+                        surface: "#121414",
+                        "surface-container": "#1f2020",
+                        "surface-container-high": "#292a2a",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-lowest": "#0d0e0f",
+                        "on-surface": "#e3e2e2",
+                        "on-surface-variant": "#c4c7c7",
+                        primary: "#c9c6c5",
+                        secondary: "#e9c349", // Stitch Luxury Gold
+                        "on-secondary": "#3c2f00",
+                        "secondary-container": "#af8d11",
+                        "on-secondary-container": "#342800",
+                        outline: "#8e9192",
+                        "outline-variant": "#444748",
+                        error: "#ffb4ab",
+                        "error-container": "#93000a",
+                        success: "#2ecc71"
+                    },
+                    spacing: {
+                        "margin-mobile": "20px",
+                        "margin-desktop": "80px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "section-gap": "120px",
+                        "container-max": "1440px"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Playfair Display", "Georgia", "serif"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="bg-background text-on-background selection:bg-secondary selection:text-on-secondary-container custom-scrollbar overflow-x-hidden font-sans">
 
     <!-- ================================================================== -->
     <!-- NAVIGATION BAR                                                     -->
     <!-- ================================================================== -->
-    <nav class="navbar" id="navbar">
-        <div class="nav-container">
-            <a href="#hero" class="nav-logo" id="nav-logo">
-                <span class="logo-s">S</span>centice
-            </a>
+    <header class="bg-surface border-b border-outline-variant/30 sticky top-0 z-[60] h-20 transition-all duration-300 navbar-scrolled" id="navbar">
+        <div class="flex justify-between items-center w-full px-4 md:px-margin-desktop h-full max-w-container-max mx-auto">
+            <a href="#hero" class="font-serif text-2xl md:text-3xl text-secondary tracking-[0.3em] uppercase">SCENTICE</a>
+            
+            <nav class="hidden md:flex items-center space-x-10">
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#collection">Collection</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#quiz-section">Find Your Scent</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#story">Our Story</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#track-order">Track Order</a>
+            </nav>
 
-            <ul class="nav-links" id="nav-links">
-                <li><a href="#collections-section" class="nav-link">Collections</a></li>
-                <li><a href="#collection" class="nav-link">Fragrances</a></li>
-                <li><a href="#quiz-section" class="nav-link">Scent Finder</a></li>
-                <li><a href="#story" class="nav-link">Our Story</a></li>
-                <li><a href="#faq-section" class="nav-link">FAQ</a></li>
-                <li><a href="#track-order" class="nav-link">Track Order</a></li>
-            </ul>
-
-            <div class="nav-actions">
-                <button class="cart-toggle" id="cart-toggle" aria-label="Open shopping cart">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <path d="M16 10a4 4 0 01-8 0"/>
-                    </svg>
-                    <span class="cart-badge" id="cart-badge">0</span>
+            <div class="flex items-center space-x-6 text-secondary">
+                <button class="cart-toggle relative flex items-center justify-center p-2 hover:scale-105 duration-200" id="cart-toggle" aria-label="Open shopping bag">
+                    <span class="material-symbols-outlined scale-110">shopping_bag</span>
+                    <span class="absolute -top-1 -right-1 min-w-[16px] h-[16px] rounded-full bg-secondary text-background font-bold text-[9px] flex items-center justify-center transition-transform duration-300" id="cart-badge">0</span>
                 </button>
 
-                <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <button class="mobile-menu-toggle flex md:hidden flex-col justify-center space-y-1.5 p-2" id="mobile-menu-toggle" aria-label="Toggle menu">
+                    <span class="block w-6 h-0.5 bg-secondary transition-transform duration-300"></span>
+                    <span class="block w-6 h-0.5 bg-secondary transition-opacity duration-300"></span>
+                    <span class="block w-6 h-0.5 bg-secondary transition-transform duration-300"></span>
                 </button>
             </div>
         </div>
-    </nav>
+
+        <!-- Mobile Navigation Menu -->
+        <div class="md:hidden fixed top-20 left-0 w-full bg-surface border-b border-outline-variant/30 hidden" id="mobile-nav-menu">
+            <nav class="flex flex-col space-y-5 px-6 py-6 bg-surface-container-lowest">
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#collection">Collection</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#quiz-section">Find Your Scent</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#story">Our Story</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#track-order">Track Order</a>
+            </nav>
+        </div>
+    </header>
 
     <!-- ================================================================== -->
     <!-- HERO SECTION                                                        -->
     <!-- ================================================================== -->
-    <section class="hero" id="hero">
-        <canvas class="hero-particles" id="hero-particles"></canvas>
-        <div class="hero-bg">
-            <img src="/static/images/hero_banner.png" alt="Scentice luxury perfume collection" loading="eager" width="1920" height="1080">
+    <section class="relative min-height-screen flex items-center justify-center overflow-hidden" id="hero" style="min-height: 100vh;">
+        <canvas class="absolute top-0 left-0 w-full h-full z-[3] pointer-events-none" id="hero-particles"></canvas>
+        <div class="absolute top-0 left-0 w-full h-full z-[1]">
+            <img class="w-full h-full object-cover object-center" src="/static/images/hero_banner.png" alt="Scentice luxury perfume collection" loading="eager" width="1920" height="1080">
         </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <p class="hero-tagline animate-fade-up">E V E R Y &nbsp; S C E N T &nbsp; T E L L S &nbsp; A &nbsp; S T O R Y</p>
-            <h1 class="hero-title animate-fade-up delay-1">Discover Your<br><span class="gold-text">Signature Scent</span></h1>
-            <p class="hero-subtitle animate-fade-up delay-2">Hand-crafted luxury fragrances from Pakistan's finest perfume house.<br>Premium ingredients. Unforgettable impression.</p>
-            <div class="hero-actions animate-fade-up delay-3">
-                <a href="#collection" class="btn btn-primary">Explore Collection</a>
-                <a href="#quiz-section" class="btn btn-outline">Find Your Scent</a>
+        <div class="absolute top-0 left-0 w-full h-full z-[2] bg-gradient-to-b from-background/30 via-background/60 to-background"></div>
+        
+        <div class="relative z-[4] text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
+            <p class="font-semibold text-[10px] tracking-[0.4em] text-secondary uppercase mb-6 animate-fade-up">Every Scent Tells A Story</p>
+            <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-light text-on-background mb-8 leading-tight animate-fade-up delay-1">
+                Discover Your<br>
+                <span class="text-secondary font-medium tracking-wide">Signature Scent</span>
+            </h1>
+            <p class="text-on-surface-variant max-w-xl text-sm sm:text-base leading-relaxed mb-10 animate-fade-up delay-2">
+                Hand-crafted luxury fragrances from Pakistan's finest perfume house. Engineered with premium ingredients for an unforgettable impression.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center w-full max-w-md animate-fade-up delay-3">
+                <a href="#collection" class="btn-primary-stitch w-full sm:w-auto uppercase tracking-[0.15em] text-center">Explore Collection</a>
+                <a href="#quiz-section" class="btn-secondary-stitch w-full sm:w-auto uppercase tracking-[0.15em] text-center">Find Your Scent</a>
             </div>
         </div>
-        <div class="hero-scroll-indicator animate-fade-up delay-4">
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-[4] text-center text-outline text-[10px] tracking-widest uppercase animate-fade-up delay-4 flex flex-col items-center">
             <span>Scroll to explore</span>
-            <div class="scroll-arrow"></div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- COLLECTIONS SECTION                                                -->
-    <!-- ================================================================== -->
-    <section class="collections-section" id="collections-section">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-tagline">OLFACTORY SERIES</p>
-                <h2 class="section-title">The Collections</h2>
-                <p class="section-subtitle">Explore curated sensory stories, bottled in limited batches for the discerning individual.</p>
-            </div>
-            <div class="collections-grid" id="collections-grid">
-                <!-- Dynamically populated from /api/collections -->
-                <div class="product-grid-loader">
-                    <div class="loader-spinner"></div>
-                    <p>Loading collections...</p>
-                </div>
-            </div>
+            <div class="w-[1px] h-10 bg-gradient-to-b from-secondary to-transparent mt-2 anim-scroll-pulse"></div>
         </div>
     </section>
 
     <!-- ================================================================== -->
     <!-- COLLECTION SECTION                                                  -->
     <!-- ================================================================== -->
-    <section class="collection" id="collection">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-tagline">THE COLLECTION</p>
-                <h2 class="section-title">Luxury Fragrances</h2>
-                <p class="section-subtitle">Each bottle is a journey. Crafted with the world's finest essential oils, designed for those who refuse to blend in.</p>
-            </div>
+    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-24 md:py-32" id="collection">
+        <div class="text-center mb-16 max-w-2xl mx-auto">
+            <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">THE COLLECTION</p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Luxury Fragrances</h2>
+            <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed">
+                Each bottle is a physical artifact. Crafted with the world's finest essential oils, designed for those who refuse to blend in.
+            </p>
+        </div>
 
-            <!-- Scent Group Filters -->
-            <div class="filter-bar-container">
-                <div class="filter-bar" id="filter-bar">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="Woody">Woody</button>
-                    <button class="filter-btn" data-filter="Floral">Floral</button>
-                    <button class="filter-btn" data-filter="Spicy">Spicy</button>
-                    <button class="filter-btn" data-filter="Citrus">Citrus</button>
-                </div>
-                
-                <!-- Search & Sort Bar -->
-                <div class="search-sort-bar">
-                    <div class="search-box">
-                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" id="catalog-search" placeholder="Search fragrances or notes...">
-                    </div>
-                    <div class="sort-box">
-                        <label for="catalog-sort">Sort:</label>
-                        <select id="catalog-sort" class="sort-select">
-                            <option value="featured">Featured</option>
-                            <option value="price-low">Price: Low to High</option>
-                            <option value="price-high">Price: High to Low</option>
-                            <option value="alpha-az">Name: A to Z</option>
-                            <option value="longevity">Longevity (Highest)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+        <!-- Scent Group Filters -->
+        <div class="flex flex-wrap justify-center gap-3 mb-16" id="filter-bar">
+            <button class="filter-btn-stitch active" data-filter="all">All</button>
+            <button class="filter-btn-stitch" data-filter="Woody">Woody</button>
+            <button class="filter-btn-stitch" data-filter="Floral">Floral</button>
+            <button class="filter-btn-stitch" data-filter="Spicy">Spicy</button>
+            <button class="filter-btn-stitch" data-filter="Citrus">Citrus</button>
+        </div>
 
-            <!-- Product Grid -->
-            <div class="product-grid" id="product-grid">
-                <!-- Dynamically populated by app.js -->
-                <div class="product-grid-loader" id="product-loader">
-                    <div class="loader-spinner"></div>
-                    <p>Loading fragrances...</p>
-                </div>
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12" id="product-grid">
+            <div class="col-span-full text-center py-20 text-on-surface-variant" id="product-loader">
+                <div class="w-10 h-10 border-2 border-secondary/20 border-t-secondary rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="font-semibold text-xs tracking-[0.1em] uppercase">Loading Fragrances...</p>
             </div>
         </div>
     </section>
@@ -164,104 +178,120 @@
     <!-- ================================================================== -->
     <!-- SCENT FINDER QUIZ SECTION                                           -->
     <!-- ================================================================== -->
-    <section class="quiz-section" id="quiz-section">
-        <div class="quiz-bg">
-            <img src="/static/images/scent_quiz_bg.png" alt="Golden smoke background" loading="lazy" width="1024" height="1024">
+    <section class="relative py-28 md:py-36 overflow-hidden" id="quiz-section">
+        <div class="absolute top-0 left-0 w-full h-full z-[1]">
+            <img class="w-full h-full object-cover" src="/static/images/scent_quiz_bg.png" alt="Golden smoke background" loading="lazy" width="1024" height="1024">
         </div>
-        <div class="quiz-overlay"></div>
-        <div class="container quiz-content">
-            <div class="section-header light">
-                <p class="section-tagline">DISCOVER</p>
-                <h2 class="section-title">Find Your Signature Scent</h2>
-                <p class="section-subtitle">Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.</p>
-            </div>
-            <button class="btn btn-primary btn-lg" id="start-quiz-btn">
+        <div class="absolute top-0 left-0 w-full h-full z-[2] bg-background/80"></div>
+        <div class="relative z-[3] max-w-container-max mx-auto px-4 text-center">
+            <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">DISCOVER</p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6 text-on-background">Find Your Signature Scent</h2>
+            <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-10">
+                Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.
+            </p>
+            <button class="btn-primary-stitch px-10 py-5 inline-flex items-center gap-3" id="start-quiz-btn">
                 <span>Start the Quiz</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <span class="material-symbols-outlined scale-90">arrow_right_alt</span>
             </button>
         </div>
     </section>
 
     <!-- Quiz Modal -->
-    <div class="quiz-modal" id="quiz-modal">
-        <div class="quiz-modal-backdrop" id="quiz-modal-backdrop"></div>
-        <div class="quiz-modal-content">
-            <button class="quiz-close" id="quiz-close" aria-label="Close quiz">&times;</button>
+    <div class="fixed inset-0 z-[100] items-center justify-center hidden" id="quiz-modal">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" id="quiz-modal-backdrop"></div>
+        <div class="relative w-[90%] max-w-[560px] max-h-[90vh] overflow-y-auto bg-surface-container-low border border-secondary/20 p-6 md:p-10 z-[101] shadow-2xl animate-slide-up">
+            <button class="absolute top-6 right-6 text-2xl text-on-surface-variant hover:text-secondary duration-200" id="quiz-close" aria-label="Close quiz">&times;</button>
 
             <!-- Progress Bar -->
-            <div class="quiz-progress">
-                <div class="quiz-progress-bar" id="quiz-progress-bar" style="width: 33%"></div>
+            <div class="h-[2px] bg-secondary/10 w-full mb-2 overflow-hidden">
+                <div class="h-full bg-secondary transition-all duration-300" id="quiz-progress-bar" style="width: 33%"></div>
             </div>
-            <p class="quiz-step-label" id="quiz-step-label">Step 1 of 3</p>
+            <p class="text-[10px] font-semibold tracking-[0.1em] text-outline text-center uppercase mb-8" id="quiz-step-label">Step 1 of 3</p>
 
             <!-- Step 1: Occasion -->
             <div class="quiz-step active" id="quiz-step-1">
-                <h3 class="quiz-question">What's the occasion?</h3>
-                <p class="quiz-hint">How do you want to feel when wearing this fragrance?</p>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-value="evening">
-                        <span class="quiz-option-icon">🌙</span>
-                        <span class="quiz-option-label">Evening Gala / Special Events</span>
-                        <span class="quiz-option-desc">Powerful, luxurious, head-turning</span>
+                <h3 class="font-serif text-2xl text-center mb-2">What's the occasion?</h3>
+                <p class="text-xs text-on-surface-variant text-center mb-8">How do you want to feel when wearing this fragrance?</p>
+                <div class="flex flex-col gap-4">
+                    <button class="quiz-option-stitch text-left" data-value="evening">
+                        <span class="text-xl">🌙</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Evening Gala / Special Events</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Powerful, luxurious, head-turning</span>
+                        </div>
                     </button>
-                    <button class="quiz-option" data-value="office">
-                        <span class="quiz-option-icon">💼</span>
-                        <span class="quiz-option-label">Office / Professional Wear</span>
-                        <span class="quiz-option-desc">Refined, elegant, respected</span>
+                    <button class="quiz-option-stitch text-left" data-value="office">
+                        <span class="text-xl">💼</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Office / Professional Wear</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Refined, elegant, respected</span>
+                        </div>
                     </button>
-                    <button class="quiz-option" data-value="casual">
-                        <span class="quiz-option-icon">☀️</span>
-                        <span class="quiz-option-label">Casual Day / Fresh Outings</span>
-                        <span class="quiz-option-desc">Light, energizing, inviting</span>
+                    <button class="quiz-option-stitch text-left" data-value="casual">
+                        <span class="text-xl">☀️</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Casual Day / Fresh Outings</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Light, energizing, inviting</span>
+                        </div>
                     </button>
                 </div>
             </div>
 
             <!-- Step 2: Note Preferences -->
             <div class="quiz-step" id="quiz-step-2">
-                <h3 class="quiz-question">What scent family attracts you?</h3>
-                <p class="quiz-hint">Trust your instinct — there's no wrong answer.</p>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-value="earthy">
-                        <span class="quiz-option-icon">🪵</span>
-                        <span class="quiz-option-label">Earthy &amp; Rich</span>
-                        <span class="quiz-option-desc">Oud, Sandalwood, Leather, Amber</span>
+                <h3 class="font-serif text-2xl text-center mb-2">What scent family attracts you?</h3>
+                <p class="text-xs text-on-surface-variant text-center mb-8">Trust your instinct — there's no wrong answer.</p>
+                <div class="flex flex-col gap-4">
+                    <button class="quiz-option-stitch text-left" data-value="earthy">
+                        <span class="text-xl">🪵</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Earthy &amp; Rich</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Oud, Sandalwood, Leather, Amber</span>
+                        </div>
                     </button>
-                    <button class="quiz-option" data-value="floral">
-                        <span class="quiz-option-icon">🌸</span>
-                        <span class="quiz-option-label">Floral &amp; Sweet</span>
-                        <span class="quiz-option-desc">Jasmine, Rose, Vanilla, Tuberose</span>
+                    <button class="quiz-option-stitch text-left" data-value="floral">
+                        <span class="text-xl">🌸</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Floral &amp; Sweet</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Jasmine, Rose, Vanilla, Tuberose</span>
+                        </div>
                     </button>
-                    <button class="quiz-option" data-value="fresh">
-                        <span class="quiz-option-icon">🍋</span>
-                        <span class="quiz-option-label">Citrus &amp; Fresh</span>
-                        <span class="quiz-option-desc">Bergamot, Sea Salt, Lime, Mint</span>
+                    <button class="quiz-option-stitch text-left" data-value="fresh">
+                        <span class="text-xl">🍋</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Citrus &amp; Fresh</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Bergamot, Sea Salt, Lime, Mint</span>
+                        </div>
                     </button>
                 </div>
             </div>
 
             <!-- Step 3: Intensity -->
             <div class="quiz-step" id="quiz-step-3">
-                <h3 class="quiz-question">How intense should it be?</h3>
-                <p class="quiz-hint">Choose your sillage — the trail you leave behind.</p>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-value="beast">
-                        <span class="quiz-option-icon">🔥</span>
-                        <span class="quiz-option-label">Beast Mode</span>
-                        <span class="quiz-option-desc">24+ hour longevity, heavy projection, fills every room</span>
+                <h3 class="font-serif text-2xl text-center mb-2">How intense should it be?</h3>
+                <p class="text-xs text-on-surface-variant text-center mb-8">Choose your sillage — the trail you leave behind.</p>
+                <div class="flex flex-col gap-4">
+                    <button class="quiz-option-stitch text-left" data-value="beast">
+                        <span class="text-xl">🔥</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Beast Mode</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">24+ hour longevity, heavy projection, fills every room</span>
+                        </div>
                     </button>
-                    <button class="quiz-option" data-value="moderate">
-                        <span class="quiz-option-icon">✨</span>
-                        <span class="quiz-option-label">Moderate Trail</span>
-                        <span class="quiz-option-desc">Subtle, clean, elegant — noticed up close</span>
+                    <button class="quiz-option-stitch text-left" data-value="moderate">
+                        <span class="text-xl">✨</span>
+                        <div>
+                            <span class="block font-semibold text-sm">Moderate Trail</span>
+                            <span class="block text-xs text-on-surface-variant mt-1">Subtle, clean, elegant — noticed up close</span>
+                        </div>
                     </button>
                 </div>
             </div>
 
             <!-- Result -->
             <div class="quiz-step" id="quiz-result">
-                <h3 class="quiz-question">Your Perfect Match</h3>
-                <div class="quiz-result-card" id="quiz-result-card">
+                <h3 class="font-serif text-2xl text-center mb-4">Your Perfect Match</h3>
+                <div class="bg-surface border border-secondary/20 p-6 text-center" id="quiz-result-card">
                     <!-- Populated by quiz.js -->
                 </div>
             </div>
@@ -271,22 +301,40 @@
     <!-- ================================================================== -->
     <!-- OUR STORY SECTION                                                   -->
     <!-- ================================================================== -->
-    <section class="story-section" id="story">
-        <div class="container">
-            <div class="story-grid">
-                <div class="story-image reveal-left">
-                    <div class="story-image-frame">
-                        <img src="/static/images/gift_set.png" alt="Scentice gift set with branded packaging" loading="lazy" width="800" height="800">
-                    </div>
+    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-24 md:py-32" id="story">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div class="lg:col-span-6 reveal-left">
+                <div class="relative overflow-hidden border border-secondary/20 bg-surface-container-low p-2">
+                    <img class="w-full h-auto object-cover" src="/static/images/gift_set.png" alt="Scentice gift set with branded packaging" loading="lazy" width="800" height="800">
                 </div>
-                <div class="story-text reveal-right" id="story-content-area">
-                    <p class="section-tagline">OUR STORY</p>
-                    <h2 class="section-title" id="story-display-title">Every Scent Tells A Story</h2>
-                    <div id="story-paragraphs">
-                        <p class="story-paragraph">Loading our brand story...</p>
+            </div>
+            
+            <div class="lg:col-span-6 flex flex-col justify-center reveal-right">
+                <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">OUR STORY</p>
+                <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Every Scent Tells A Story</h2>
+                
+                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-6">
+                    Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.
+                </p>
+                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-6">
+                    Each bottle is a physical artifact. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.
+                </p>
+                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-8">
+                    Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel.
+                </p>
+
+                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-outline-variant/30">
+                    <div>
+                        <span class="font-serif text-3xl md:text-4xl text-secondary block">8</span>
+                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Signature Scents</span>
                     </div>
-                    <div class="story-stats" id="story-stats-grid">
-                        <!-- Loaded dynamically -->
+                    <div>
+                        <span class="font-serif text-3xl md:text-4xl text-secondary block">50<small class="text-xs uppercase">ml</small></span>
+                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Premium Bottles</span>
+                    </div>
+                    <div>
+                        <span class="font-serif text-3xl md:text-4xl text-secondary block">24<small class="text-xs uppercase">h+</small></span>
+                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Lasting Power</span>
                     </div>
                 </div>
             </div>
@@ -296,60 +344,32 @@
     <!-- ================================================================== -->
     <!-- COLLECTION LINEUP BANNER                                            -->
     <!-- ================================================================== -->
-    <section class="lineup-section">
-        <div class="lineup-banner">
-            <img src="/static/images/collection_lineup.png" alt="Complete Scentice perfume collection lineup" loading="lazy" width="1920" height="600">
+    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop pb-24">
+        <div class="border border-secondary/15 overflow-hidden">
+            <img class="w-full h-auto" src="/static/images/collection_lineup.png" alt="Complete Scentice perfume collection lineup" loading="lazy" width="1920" height="600">
         </div>
     </section>
 
     <!-- ================================================================== -->
     <!-- ORDER TRACKING SECTION                                              -->
     <!-- ================================================================== -->
-    <section class="track-section" id="track-order">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-tagline">ORDER STATUS</p>
-                <h2 class="section-title">Track Your Order</h2>
-                <p class="section-subtitle">Enter your order reference number to check the current status.</p>
+    <section class="bg-surface-container-low py-24 md:py-32" id="track-order">
+        <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">ORDER STATUS</p>
+                <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Track Your Order</h2>
+                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed">
+                    Enter your order reference number to check the current verification or delivery status.
+                </p>
             </div>
-            <div class="track-form-container">
-                <form class="track-form" id="track-form">
-                    <div class="track-input-group">
-                        <input type="text" id="track-ref-input" class="track-input" placeholder="e.g. SCT-KHI-4F2A9B" maxlength="14" required>
-                        <button type="submit" class="btn btn-primary">Track</button>
-                    </div>
+            
+            <div class="max-w-lg mx-auto">
+                <form class="flex flex-col sm:flex-row gap-3 w-full" id="track-form">
+                    <input type="text" id="track-ref-input" class="flex-1 bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-6 py-4 uppercase text-xs tracking-wider outline-none rounded-none" placeholder="e.g. SCT-KHI-4F2A9B7C1E" maxlength="30" required>
+                    <button type="submit" class="btn-primary-stitch sm:w-auto w-full tracking-[0.2em] uppercase">Track</button>
                 </form>
-                <div class="track-result" id="track-result" style="display: none;">
+                <div class="mt-8 border border-secondary/20 p-6 bg-background hidden" id="track-result">
                     <!-- Populated by checkout.js -->
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- PRODUCT DETAILS FULL PAGE VIEW                                     -->
-    <!-- ================================================================== -->
-    <section class="product-page" id="product-page" style="display: none; padding: calc(var(--nav-height) + 2rem) 0 var(--space-3xl) 0;">
-        <div class="container">
-            <button class="btn btn-outline btn-sm back-to-catalog-btn" id="product-back-btn" style="margin-bottom: 2rem; display: inline-flex; align-items: center; gap: 8px; border-radius: 0;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                Return to Perfumery
-            </button>
-
-            <div class="product-page-grid">
-                <!-- Left Column: Photos Gallery -->
-                <div class="product-gallery">
-                    <div class="product-main-photo-wrapper">
-                        <img id="product-page-main-img" src="/static/images/hero_banner.png" alt="Perfume Preview">
-                    </div>
-                    <div class="product-photo-thumbnails" id="product-page-thumbnails">
-                        <!-- Clickable thumbnails populated dynamically -->
-                    </div>
-                </div>
-
-                <!-- Right Column: Olfactory Info -->
-                <div class="product-info-block" id="product-page-info">
-                    <!-- Populated dynamically by app.js -->
                 </div>
             </div>
         </div>
@@ -358,63 +378,58 @@
     <!-- ================================================================== -->
     <!-- FOOTER                                                              -->
     <!-- ================================================================== -->
-    <footer class="footer" id="footer">
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="#hero" class="footer-logo">
-                        <span class="logo-s">S</span>centice
-                    </a>
-                    <p class="footer-tagline">Every Scent Tells A Story</p>
-                    <p class="footer-desc">Pakistan's premium luxury perfume house. Hand-crafted fragrances designed for the bold and the elegant.</p>
+    <footer class="bg-surface-container-lowest border-t border-outline-variant/20 py-16 md:py-24">
+        <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-outline-variant/20">
+                <div class="md:col-span-5">
+                    <a href="#hero" class="font-serif text-3xl text-secondary tracking-[0.3em] uppercase block mb-4">SCENTICE</a>
+                    <p class="font-semibold text-[10px] tracking-[0.15em] text-secondary uppercase mb-6">Every Scent Tells A Story</p>
+                    <p class="text-on-surface-variant text-xs sm:text-sm leading-relaxed max-w-sm">
+                        Pakistan's premium luxury perfume house. Hand-crafted fragrances designed for the bold, the elegant, and the discerning.
+                    </p>
                 </div>
 
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Quick Links</h4>
-                    <ul class="footer-links">
-                        <li><a href="#collection">Collection</a></li>
-                        <li><a href="#quiz-section">Find Your Scent</a></li>
-                        <li><a href="#story">Our Story</a></li>
-                        <li><a href="#track-order">Track Order</a></li>
-                    </ul>
+                <div class="md:col-span-2 space-y-4">
+                    <h4 class="font-serif text-lg text-secondary">Quick Links</h4>
+                    <nav class="flex flex-col space-y-3">
+                        <a href="#collection" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Collection</a>
+                        <a href="#quiz-section" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Find Scent</a>
+                        <a href="#story" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Our Story</a>
+                        <a href="#track-order" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Track Order</a>
+                    </nav>
                 </div>
 
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Contact</h4>
-                    <ul class="footer-links">
-                        <li>
-                            <a href="https://wa.me/923161744253" target="_blank" rel="noopener noreferrer">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                                WhatsApp: 0316-1744253
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://instagram.com/scentice.shop" target="_blank" rel="noopener noreferrer">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                                @scentice.shop
-                            </a>
-                        </li>
-                        <li>
-                            <a href="tel:03161744253">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-                                Call: 0316-1744253
-                            </a>
-                        </li>
-                    </ul>
+                <div class="md:col-span-3 space-y-4">
+                    <h4 class="font-serif text-lg text-secondary">Boutique &amp; Contact</h4>
+                    <nav class="flex flex-col space-y-3">
+                        <a href="https://wa.me/923161744253" target="_blank" rel="noopener noreferrer" class="text-xs text-on-surface-variant hover:text-secondary duration-200 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">phone_iphone</span>
+                            <span>WhatsApp: 0316-1744253</span>
+                        </a>
+                        <a href="https://instagram.com/scentice.shop" target="_blank" rel="noopener noreferrer" class="text-xs text-on-surface-variant hover:text-secondary duration-200 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">photo_camera</span>
+                            <span>Instagram: @scentice.shop</span>
+                        </a>
+                        <a href="tel:03161744253" class="text-xs text-on-surface-variant hover:text-secondary duration-200 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">call</span>
+                            <span>Call: 0316-1744253</span>
+                        </a>
+                    </nav>
                 </div>
 
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Store Policies</h4>
-                    <ul class="footer-links">
-                        <li><a href="#" class="policy-trigger" data-tab="shipping-policy">Shipping Policy</a></li>
-                        <li><a href="#" class="policy-trigger" data-tab="return-policy">Exchange & Return</a></li>
-                        <li><a href="#" class="policy-trigger" data-tab="privacy-policy">Privacy & Security</a></li>
+                <div class="md:col-span-2 space-y-4">
+                    <h4 class="font-serif text-lg text-secondary">Shipping info</h4>
+                    <ul class="flex flex-col space-y-3 text-xs text-on-surface-variant">
+                        <li>Complimentary Shipping on all orders above Rs. 5,000</li>
+                        <li>Standard Shipping Rs. 200</li>
+                        <li>All Pakistan Coverage</li>
                     </ul>
                 </div>
             </div>
 
-            <div class="footer-bottom">
-                <p>&copy; 2026 Scentice. All rights reserved. Made with ❤️ in Pakistan.</p>
+            <div class="flex flex-col sm:flex-row justify-between items-center pt-8 text-[10px] font-semibold tracking-widest text-outline uppercase">
+                <p>&copy; 2026 SCENTICE PERFUMES. ALL RIGHTS RESERVED.</p>
+                <p class="mt-4 sm:mt-0">CRAFTED FOR THE DISCERNING IN PAKISTAN</p>
             </div>
         </div>
     </footer>
@@ -422,51 +437,48 @@
     <!-- ================================================================== -->
     <!-- CART DRAWER                                                         -->
     <!-- ================================================================== -->
-    <div class="cart-drawer" id="cart-drawer">
-        <div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
-        <div class="cart-drawer-panel">
-            <div class="cart-header">
-                <h3 class="cart-title">Your Cart</h3>
-                <button class="cart-close" id="cart-close" aria-label="Close cart">&times;</button>
+    <div class="fixed inset-0 z-[150] hidden" id="cart-drawer">
+        <div class="absolute inset-0 bg-black/70 duration-300" id="cart-drawer-backdrop"></div>
+        <div class="absolute top-0 right-0 w-full max-w-[420px] h-full bg-surface-container-low border-l border-secondary/20 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" id="cart-drawer-panel">
+            <div class="flex justify-between items-center px-6 py-6 border-b border-outline-variant/30">
+                <h3 class="font-serif text-xl">Shopping Bag</h3>
+                <button class="text-2xl text-on-surface-variant hover:text-secondary duration-200" id="cart-close" aria-label="Close cart">&times;</button>
             </div>
 
             <!-- Free Shipping Progress Bar -->
-            <div class="free-shipping-bar" id="free-shipping-bar">
-                <div class="shipping-progress">
-                    <div class="shipping-progress-fill" id="shipping-progress-fill" style="width: 0%"></div>
+            <div class="px-6 py-4 border-b border-outline-variant/30 bg-surface-container-lowest" id="free-shipping-bar">
+                <div class="h-1 bg-secondary/10 w-full overflow-hidden mb-2">
+                    <div class="h-full bg-secondary transition-all duration-300" id="shipping-progress-fill" style="width: 0%"></div>
                 </div>
-                <p class="shipping-message" id="shipping-message">Add Rs. 5,000 to unlock <strong>Free Delivery</strong> 🚚</p>
+                <p class="text-[10px] font-semibold tracking-wider text-on-surface-variant text-center uppercase" id="shipping-message">Add Rs. 5,000 to unlock free shipping</p>
             </div>
 
-            <div class="cart-items" id="cart-items">
-                <!-- Populated by cart.js -->
-                <div class="cart-empty" id="cart-empty">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <path d="M16 10a4 4 0 01-8 0"/>
-                    </svg>
-                    <p>Your cart is empty</p>
-                    <a href="#collection" class="btn btn-outline btn-sm" id="cart-empty-shop">Shop Now</a>
+            <!-- Cart Items -->
+            <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4" id="cart-items">
+                <div class="flex flex-col items-center justify-center h-full text-center text-on-surface-variant" id="cart-empty">
+                    <span class="material-symbols-outlined text-4xl mb-4 text-outline">shopping_bag</span>
+                    <p class="text-xs font-semibold tracking-wider uppercase mb-6">Your bag is empty</p>
+                    <a href="#collection" class="btn-secondary-stitch text-xs uppercase" id="cart-empty-shop">Shop Now</a>
                 </div>
             </div>
 
-            <div class="cart-footer" id="cart-footer" style="display: none;">
-                <div class="cart-summary">
-                    <div class="cart-summary-row">
+            <!-- Cart Footer -->
+            <div class="px-6 py-6 border-t border-outline-variant/30 bg-surface-container-lowest hidden" id="cart-footer">
+                <div class="space-y-3 mb-6">
+                    <div class="flex justify-between text-xs text-on-surface-variant">
                         <span>Subtotal</span>
                         <span id="cart-subtotal">Rs. 0</span>
                     </div>
-                    <div class="cart-summary-row">
+                    <div class="flex justify-between text-xs text-on-surface-variant">
                         <span>Shipping</span>
                         <span id="cart-shipping">Rs. 200</span>
                     </div>
-                    <div class="cart-summary-row cart-total">
-                        <span>Total</span>
-                        <span id="cart-total">Rs. 0</span>
+                    <div class="flex justify-between font-serif text-lg border-t border-outline-variant/30 pt-3">
+                        <span>Total Payable</span>
+                        <span class="text-secondary" id="cart-total">Rs. 0</span>
                     </div>
                 </div>
-                <button class="btn btn-primary btn-full" id="checkout-btn">Proceed to Checkout</button>
+                <button class="btn-primary-stitch w-full uppercase tracking-[0.2em]" id="checkout-btn">Proceed to Checkout</button>
             </div>
         </div>
     </div>
@@ -474,264 +486,147 @@
     <!-- ================================================================== -->
     <!-- CHECKOUT MODAL                                                      -->
     <!-- ================================================================== -->
-    <div class="checkout-modal" id="checkout-modal">
-        <div class="checkout-backdrop" id="checkout-backdrop"></div>
-        <div class="checkout-panel">
-            <div class="checkout-header">
-                <h3 class="checkout-title">Checkout</h3>
-                <button class="checkout-close" id="checkout-close" aria-label="Close checkout">&times;</button>
+    <div class="fixed inset-0 z-[200] hidden" id="checkout-modal">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" id="checkout-backdrop"></div>
+        <div class="absolute top-0 right-0 w-full max-w-[580px] h-full bg-surface-container-low border-l border-secondary/20 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" id="checkout-panel">
+            <div class="flex justify-between items-center px-6 py-6 border-b border-outline-variant/30">
+                <h3 class="font-serif text-xl">Checkout Details</h3>
+                <button class="text-2xl text-on-surface-variant hover:text-secondary duration-200" id="checkout-close" aria-label="Close checkout">&times;</button>
             </div>
 
-            <form class="checkout-form" id="checkout-form">
+            <form class="flex-1 overflow-y-auto px-6 py-6 space-y-8" id="checkout-form">
                 <!-- Customer Info -->
-                <div class="form-section">
-                    <h4 class="form-section-title">Contact Details</h4>
-                    <div class="form-group">
-                        <label for="checkout-name">Full Name</label>
-                        <input type="text" id="checkout-name" class="form-input" placeholder="Muhammad Ahmed" required minlength="2" maxlength="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="checkout-phone">Phone Number</label>
-                        <input type="tel" id="checkout-phone" class="form-input" placeholder="03XXXXXXXXX" required pattern="^(03)[0-9]{9}$" maxlength="11">
-                        <small class="form-hint">Pakistani mobile number (11 digits starting with 03)</small>
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">1. Personal Information</h4>
+                    <div class="space-y-4">
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-name">Full Name</label>
+                            <input type="text" id="checkout-name" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" placeholder="e.g. Muhammad Ahmed" required minlength="2" maxlength="100">
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-phone">Phone Number</label>
+                            <input type="tel" id="checkout-phone" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" placeholder="e.g. 03001234567" required pattern="^(03)[0-9]{9}$" maxlength="11">
+                            <small class="text-[9px] text-outline">Pakistani mobile number (11 digits starting with 03)</small>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Shipping Address -->
-                <div class="form-section">
-                    <h4 class="form-section-title">Shipping Address</h4>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="checkout-province">Province</label>
-                            <select id="checkout-province" class="form-select" required>
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">2. Delivery Address</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-province">Province</label>
+                            <select id="checkout-province" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" required>
                                 <option value="">Select Province</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label for="checkout-city">City</label>
-                            <select id="checkout-city" class="form-select" required disabled>
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-city">City</label>
+                            <select id="checkout-city" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" required disabled>
                                 <option value="">Select City</option>
                             </select>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="checkout-address">Complete Address</label>
-                        <textarea id="checkout-address" class="form-textarea" placeholder="House #, Street, Area, Landmark..." required minlength="5" maxlength="500" rows="3"></textarea>
+                    <div class="flex flex-col space-y-2">
+                        <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-address">Complete Address</label>
+                        <textarea id="checkout-address" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full resize-y min-h-[80px]" placeholder="House #, Street, Area, Landmark..." required minlength="5" maxlength="500"></textarea>
                     </div>
                 </div>
 
                 <!-- Payment Method -->
-                <div class="form-section">
-                    <h4 class="form-section-title">Payment Method</h4>
-                    <div class="payment-options" id="payment-options">
-                        <label class="payment-option active">
-                            <input type="radio" name="payment_method" value="COD" checked>
-                            <div class="payment-option-content">
-                                <span class="payment-icon">💵</span>
-                                <div>
-                                    <span class="payment-label">Cash on Delivery</span>
-                                    <span class="payment-desc">Pay when your order arrives</span>
-                                </div>
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">3. Payment Method</h4>
+                    <div class="flex flex-col gap-3" id="payment-options">
+                        <label class="checkout-pay-option active flex items-center gap-4 border border-outline-variant/50 px-4 py-3 cursor-pointer hover:border-secondary">
+                            <input type="radio" name="payment_method" value="COD" class="text-secondary focus:ring-secondary border-outline-variant" checked>
+                            <div>
+                                <span class="block font-semibold text-sm">Cash on Delivery</span>
+                                <span class="block text-xs text-on-surface-variant">Pay when courier arrives</span>
                             </div>
                         </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="EasyPaisa">
-                            <div class="payment-option-content">
-                                <span class="payment-icon">📱</span>
-                                <div>
-                                    <span class="payment-label">EasyPaisa</span>
-                                    <span class="payment-desc">Mobile wallet transfer</span>
-                                </div>
+                        <label class="checkout-pay-option flex items-center gap-4 border border-outline-variant/50 px-4 py-3 cursor-pointer hover:border-secondary">
+                            <input type="radio" name="payment_method" value="EasyPaisa" class="text-secondary focus:ring-secondary border-outline-variant">
+                            <div>
+                                <span class="block font-semibold text-sm">EasyPaisa Transfer</span>
+                                <span class="block text-xs text-on-surface-variant">Send to wallet &amp; enter TxID</span>
                             </div>
                         </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="JazzCash">
-                            <div class="payment-option-content">
-                                <span class="payment-icon">📱</span>
-                                <div>
-                                    <span class="payment-label">JazzCash</span>
-                                    <span class="payment-desc">Mobile wallet transfer</span>
-                                </div>
+                        <label class="checkout-pay-option flex items-center gap-4 border border-outline-variant/50 px-4 py-3 cursor-pointer hover:border-secondary">
+                            <input type="radio" name="payment_method" value="JazzCash" class="text-secondary focus:ring-secondary border-outline-variant">
+                            <div>
+                                <span class="block font-semibold text-sm">JazzCash Transfer</span>
+                                <span class="block text-xs text-on-surface-variant">Send to wallet &amp; enter TxID</span>
                             </div>
                         </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="IBFT">
-                            <div class="payment-option-content">
-                                <span class="payment-icon">🏦</span>
-                                <div>
-                                    <span class="payment-label">Bank Transfer (IBFT)</span>
-                                    <span class="payment-desc">Direct bank transfer</span>
-                                </div>
+                        <label class="checkout-pay-option flex items-center gap-4 border border-outline-variant/50 px-4 py-3 cursor-pointer hover:border-secondary">
+                            <input type="radio" name="payment_method" value="IBFT" class="text-secondary focus:ring-secondary border-outline-variant">
+                            <div>
+                                <span class="block font-semibold text-sm">Direct Bank Transfer (IBFT)</span>
+                                <span class="block text-xs text-on-surface-variant">Transfer directly to Meezan Bank</span>
                             </div>
                         </label>
                     </div>
 
-                    <!-- Wallet Payment Details (shown for EasyPaisa/JazzCash) -->
-                    <div class="wallet-details" id="wallet-details" style="display: none;">
-                        <div class="wallet-info-card">
-                            <p class="wallet-instruction">Transfer the total amount to:</p>
-                            <div class="wallet-account">
-                                <strong>Account: <span id="wallet-account-name">Scentice</span></strong><br>
-                                <strong>Number: <span id="wallet-account-number">0316-1744253</span></strong>
-                            </div>
-                            <p class="wallet-instruction">Then enter your Transaction ID below:</p>
+                    <!-- Wallet payment verification details -->
+                    <div class="border border-secondary/20 p-4 bg-background space-y-4 hidden" id="wallet-details">
+                        <p class="text-xs text-on-surface-variant">Please send the exact total amount to our wallet account:</p>
+                        <div class="bg-surface-container-lowest p-3 border border-outline-variant/30 text-xs leading-relaxed">
+                            <strong>Account Name:</strong> Scentice<br>
+                            <strong>Account Number:</strong> 0316-1744253
                         </div>
-                        <div class="form-group">
-                            <label for="checkout-txid">Transaction ID (TxID)</label>
-                            <input type="text" id="checkout-txid" class="form-input" placeholder="Enter your SMS Transaction ID" maxlength="100">
-                            <small class="form-hint">The unique ID you received via SMS after transfer</small>
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-txid">Transaction ID (TxID)</label>
+                            <input type="text" id="checkout-txid" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" placeholder="e.g. 3737 / 8558 verification key" maxlength="100">
+                            <small class="text-[9px] text-outline">The transaction ID received via SMS from 3737 or 8558</small>
                         </div>
                     </div>
 
-                    <!-- Bank Transfer Details (shown for IBFT) -->
-                    <div class="bank-details" id="bank-details" style="display: none;">
-                        <div class="wallet-info-card">
-                            <p class="wallet-instruction">Transfer the total amount to:</p>
-                            <div class="wallet-account">
-                                <strong>Bank: Meezan Bank</strong><br>
-                                <strong>Account Title: Scentice</strong><br>
-                                <strong>IBAN: PK36MEZN0001234567890123</strong>
-                            </div>
-                            <p class="wallet-instruction">Order will be verified by admin after transfer confirmation.</p>
+                    <!-- Bank details -->
+                    <div class="border border-secondary/20 p-4 bg-background space-y-4 hidden" id="bank-details">
+                        <p class="text-xs text-on-surface-variant">Transfer the total order amount to our bank account:</p>
+                        <div class="bg-surface-container-lowest p-3 border border-outline-variant/30 text-xs leading-relaxed">
+                            <strong>Bank Name:</strong> Meezan Bank<br>
+                            <strong>Account Title:</strong> Scentice<br>
+                            <strong>IBAN Number:</strong> PK36MEZN0001234567890123
                         </div>
+                        <p class="text-[9px] text-outline">Note: Orders will be approved after the bank transfer is confirmed by our admin team.</p>
                     </div>
                 </div>
 
-                <!-- Order Summary -->
-                <div class="form-section">
-                    <h4 class="form-section-title">Order Summary</h4>
-                    <div class="checkout-summary" id="checkout-summary">
+                <!-- Summary -->
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">4. Order Summary</h4>
+                    <div class="bg-background border border-outline-variant/30 p-4 space-y-2" id="checkout-summary">
                         <!-- Populated by checkout.js -->
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-full btn-lg" id="place-order-btn">
+                <button type="submit" class="btn-primary-stitch w-full uppercase tracking-[0.2em] py-5 font-semibold" id="place-order-btn">
                     Place Order
                 </button>
             </form>
 
             <!-- Order Confirmation (shown after successful order) -->
-            <div class="order-confirmation" id="order-confirmation" style="display: none;">
-                <div class="confirmation-icon">✓</div>
-                <h3 class="confirmation-title">Order Placed Successfully!</h3>
-                <p class="confirmation-ref">Your Reference Number:</p>
-                <div class="confirmation-ref-number" id="confirmation-ref-number">SCT-KHI-XXXXXX</div>
-                <p class="confirmation-msg">Save this reference number to track your order. Our team will verify your order shortly.</p>
-                <button class="btn btn-primary" id="confirmation-done">Continue Shopping</button>
+            <div class="flex-1 overflow-y-auto px-6 py-20 text-center space-y-8 hidden" id="order-confirmation">
+                <div class="w-16 h-16 rounded-full border-2 border-success/30 border-t-success flex items-center justify-center mx-auto text-success text-2xl font-bold">✓</div>
+                <h3 class="font-serif text-3xl">Order Placed Successfully!</h3>
+                <div>
+                    <p class="text-xs text-on-surface-variant mb-2">Your Order Reference Number:</p>
+                    <div class="bg-secondary/10 border border-secondary/30 py-4 font-mono font-bold text-lg tracking-widest text-secondary" id="confirmation-ref-number">SCT-KHI-XXXXXX</div>
+                </div>
+                <p class="text-xs text-on-surface-variant max-w-sm mx-auto leading-relaxed">
+                    Our team will verify the details shortly. If you chose Cash on Delivery, we will contact you for voice verification. Please save your reference number.
+                </p>
+                <button class="btn-primary-stitch uppercase tracking-[0.2em]" id="confirmation-done">Continue Boutique Shopping</button>
             </div>
         </div>
     </div>
-
-    <!-- ================================================================== -->
-    <!-- PRODUCT DETAIL DRAWER                                              -->
-    <!-- ================================================================== -->
-    <div class="product-drawer" id="product-drawer">
-        <div class="product-drawer-backdrop" id="product-drawer-backdrop"></div>
-        <div class="product-drawer-panel">
-            <div class="product-drawer-header">
-                <h3 class="drawer-title" id="drawer-product-name">Fragrance Details</h3>
-                <button class="product-drawer-close" id="product-drawer-close" aria-label="Close product details">&times;</button>
-            </div>
-            <div class="product-drawer-body" id="product-drawer-body">
-                <!-- Populated dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- ================================================================== -->
-    <!-- POLICIES MODAL                                                     -->
-    <!-- ================================================================== -->
-    <div class="policies-modal" id="policies-modal">
-        <div class="policies-backdrop" id="policies-backdrop"></div>
-        <div class="policies-panel">
-            <div class="policies-header">
-                <h3 class="policies-title">Scentice Information & Policies</h3>
-                <button class="policies-close" id="policies-close" aria-label="Close modal">&times;</button>
-            </div>
-            <div class="policies-body">
-                <div class="policies-tabs">
-                    <button class="policy-tab active" data-tab="shipping-policy">Shipping Policy</button>
-                    <button class="policy-tab" data-tab="return-policy">Exchange & Return</button>
-                    <button class="policy-tab" data-tab="privacy-policy">Privacy & Security</button>
-                </div>
-                <div class="policies-tab-content">
-                    <div class="tab-panel active" id="shipping-policy">
-                        <h4 id="shipping-title">Shipping Policy</h4>
-                        <p id="shipping-content">Loading shipping policy...</p>
-                    </div>
-                    <div class="tab-panel" id="return-policy">
-                        <h4 id="returns-title">Exchange & Return Policy</h4>
-                        <p id="returns-content">Loading return policy...</p>
-                    </div>
-                    <div class="tab-panel" id="privacy-policy">
-                        <h4 id="privacy-title">Privacy & Security Policy</h4>
-                        <p id="privacy-content">Loading privacy policy...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================================================================== -->
-    <!-- FAQ SECTION                                                        -->
-    <!-- ================================================================== -->
-    <section class="faq-section" id="faq-section">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-tagline">QUESTIONS & ANSWERS</p>
-                <h2 class="section-title">Frequently Asked Questions</h2>
-                <p class="section-subtitle">Everything you need to know about our luxury fragrances, payment channels, and courier deliveries.</p>
-            </div>
-            <div class="faq-accordion" id="faq-accordion">
-                <div class="faq-item">
-                    <button class="faq-question">What is the longevity of Scentice perfumes?</button>
-                    <div class="faq-answer">
-                        <div class="faq-answer-content">
-                            Our fragrances are blended at high concentrations (Eau de Parfum at 20-25% and Extrait de Parfum at 30-35% oil concentration). This ensures an average longevity of 8-12 hours on skin and up to 24-48 hours on clothing, depending on the scent family (woody/oud scents typically last longer than fresh citrus ones).
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">How do you verify EasyPaisa or JazzCash transactions?</button>
-                    <div class="faq-answer">
-                        <div class="faq-answer-content">
-                            When you select mobile wallet payment, you transfer the amount using your wallet app and enter the unique SMS Transaction ID (TxID). Our team audits the TxID against Scentice's bank ledgers in real-time. Once validated, your order status is marked as 'Verified' and sent for packing.
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">How much does shipping cost and how long does it take?</button>
-                    <div class="faq-answer">
-                        <div class="faq-answer-content">
-                            We charge a flat rate of Rs. 200 for orders below Rs. 5,000. Orders above Rs. 5,000 unlock free delivery across Pakistan. Delivery typically takes 2-4 working days for major cities like Karachi, Lahore, and Islamabad/Rawalpindi, and 3-6 days for other regions.
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">Can I test the fragrances before buying?</button>
-                    <div class="faq-answer">
-                        <div class="faq-answer-content">
-                            We recommend utilizing our custom Scent Finder Quiz to discover your perfect olfactory match. We are also preparing discovery travel atomizers for purchase soon so you can experience the dry-down before committing to a full bottle.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- FLOATING WHATSAPP BUTTON                                           -->
-    <!-- ================================================================== -->
-    <a href="https://wa.me/923161744253?text=Hi%20Scentice%2C%20I%27d%20like%20to%20inquire%20about%20your%20luxury%20perfumes." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with Scentice on WhatsApp">
-        <svg class="whatsapp-icon" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-        </svg>
-    </a>
 
     <!-- ================================================================== -->
     <!-- TOAST CONTAINER                                                     -->
     <!-- ================================================================== -->
-    <div class="toast-container" id="toast-container"></div>
+    <div class="fixed bottom-6 right-6 z-[300] flex flex-col-reverse gap-3 pointer-events-none" id="toast-container"></div>
 
     <!-- ================================================================== -->
     <!-- SCRIPTS                                                             -->
@@ -741,7 +636,6 @@
     <script src="/js/cart.js"></script>
     <script src="/js/quiz.js"></script>
     <script src="/js/checkout.js"></script>
-    <script src="/js/pages.js"></script>
 
 </body>
 </html>

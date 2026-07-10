@@ -1,5 +1,5 @@
 /**
- * Scentice — Scent Finder Quiz
+ * Scentice — Scent Finder Quiz (Stitch Style)
  * 3-step animated modal with client-side matching algorithm.
  * Recommends the best perfume based on user preferences.
  */
@@ -19,7 +19,6 @@ const Quiz = (() => {
     const resultCard = document.getElementById('quiz-result-card');
 
     // ── Matching Rules ───────────────────────────────────────────────
-    // Maps quiz answers to perfume attributes for scoring
     const matchingRules = {
         occasion: {
             evening: { scent_groups: ['Woody', 'Spicy'], weight: 3 },
@@ -44,13 +43,13 @@ const Quiz = (() => {
         modalBackdrop?.addEventListener('click', close);
 
         // Option click handlers
-        document.querySelectorAll('.quiz-option').forEach(option => {
+        document.querySelectorAll('.quiz-option-stitch').forEach(option => {
             option.addEventListener('click', handleOptionClick);
         });
 
         // Keyboard: Escape to close
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal?.classList.contains('active')) {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
                 close();
             }
         });
@@ -59,12 +58,18 @@ const Quiz = (() => {
     // ── Open / Close ─────────────────────────────────────────────────
     function open() {
         resetQuiz();
-        modal?.classList.add('active');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
         document.body.classList.add('modal-open');
     }
 
     function close() {
-        modal?.classList.remove('active');
+        if (modal) {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
         document.body.classList.remove('modal-open');
     }
 
@@ -74,9 +79,9 @@ const Quiz = (() => {
         updateUI();
 
         // Deselect all options
-        document.querySelectorAll('.quiz-option').forEach(opt => {
-            opt.style.borderColor = '';
-            opt.style.background = '';
+        document.querySelectorAll('.quiz-option-stitch').forEach(opt => {
+            opt.classList.remove('bg-secondary/10', 'border-secondary');
+            opt.classList.add('bg-white/2', 'border-secondary/12');
         });
     }
 
@@ -94,13 +99,13 @@ const Quiz = (() => {
         }
 
         // Visual feedback: highlight selected
-        const siblings = option.parentElement.querySelectorAll('.quiz-option');
+        const siblings = option.parentElement.querySelectorAll('.quiz-option-stitch');
         siblings.forEach(s => {
-            s.style.borderColor = 'rgba(212, 175, 55, 0.1)';
-            s.style.background = 'rgba(255, 255, 255, 0.03)';
+            s.classList.remove('bg-secondary/10', 'border-secondary');
+            s.classList.add('bg-white/2', 'border-secondary/12');
         });
-        option.style.borderColor = 'rgba(212, 175, 55, 0.6)';
-        option.style.background = 'rgba(212, 175, 55, 0.1)';
+        option.classList.remove('bg-white/2', 'border-secondary/12');
+        option.classList.add('bg-secondary/10', 'border-secondary');
 
         // Advance after a brief delay for UX
         setTimeout(() => {
@@ -117,20 +122,22 @@ const Quiz = (() => {
     function updateUI() {
         // Update progress bar
         const progress = currentStep <= 3 ? (currentStep / 3) * 100 : 100;
-        progressBar.style.width = `${progress}%`;
-        stepLabel.textContent = currentStep <= 3 ? `Step ${currentStep} of 3` : 'Your Match';
+        if (progressBar) progressBar.style.width = `${progress}%`;
+        if (stepLabel) stepLabel.textContent = currentStep <= 3 ? `Step ${currentStep} of 3` : 'Your Match';
 
         // Show/hide steps
         for (let i = 1; i <= 3; i++) {
             const step = document.getElementById(`quiz-step-${i}`);
             if (step) {
                 step.classList.toggle('active', i === currentStep);
+                step.classList.toggle('hidden', i !== currentStep);
             }
         }
 
         const result = document.getElementById('quiz-result');
         if (result) {
             result.classList.toggle('active', currentStep > 3);
+            result.classList.toggle('hidden', currentStep <= 3);
         }
     }
 
@@ -141,7 +148,9 @@ const Quiz = (() => {
 
         const perfumes = App.getAllPerfumes();
         if (perfumes.length === 0) {
-            resultCard.innerHTML = `<p>Unable to find a match. Please try again.</p>`;
+            if (resultCard) {
+                resultCard.innerHTML = `<p class="text-xs text-on-surface-variant font-semibold uppercase tracking-wider">Unable to find a match. Please try again.</p>`;
+            }
             return;
         }
 
@@ -196,29 +205,50 @@ const Quiz = (() => {
 
     // ── Render Result Card ───────────────────────────────────────────
     function renderResultCard(perfume) {
+        if (!resultCard) return;
+        
         resultCard.innerHTML = `
-            <img src="${App.escapeHtml(perfume.image_url)}"
-                 alt="${App.escapeHtml(perfume.name)}"
-                 width="200" height="250" loading="lazy">
-            <h4 class="quiz-result-name">${App.escapeHtml(perfume.name)}</h4>
-            <p class="quiz-result-group">${App.escapeHtml(perfume.scent_group)} · ${App.escapeHtml(perfume.intensity)}</p>
-            <p class="quiz-result-notes">
-                <strong>Top:</strong> ${App.escapeHtml(perfume.top_note)}<br>
-                <strong>Heart:</strong> ${App.escapeHtml(perfume.heart_note)}<br>
-                <strong>Base:</strong> ${App.escapeHtml(perfume.base_note)}
-            </p>
-            <p class="quiz-result-price">Rs. ${App.formatPrice(perfume.price_pkr)}</p>
-            <button class="btn btn-primary" id="quiz-add-to-cart"
-                    data-id="${perfume.id}"
-                    data-name="${App.escapeHtml(perfume.name)}"
-                    data-price="${perfume.price_pkr}"
-                    data-image="${App.escapeHtml(perfume.image_url)}"
-                    data-scent="${App.escapeHtml(perfume.scent_group)}">
-                Add to Cart
-            </button>
-            <button class="btn btn-outline btn-sm" id="quiz-retry" style="margin-top: 12px;">
-                Try Again
-            </button>
+            <!-- Recommended Image -->
+            <div class="w-44 h-56 overflow-hidden luxury-border mx-auto mb-6 bg-surface-container-low">
+                <img src="${App.escapeHtml(perfume.image_url)}"
+                     alt="${App.escapeHtml(perfume.name)}"
+                     class="w-full h-full object-cover" loading="lazy">
+            </div>
+            
+            <h4 class="font-serif text-2xl text-on-surface mb-1">${App.escapeHtml(perfume.name)}</h4>
+            <p class="text-[9px] font-semibold tracking-widest text-secondary uppercase mb-4">${App.escapeHtml(perfume.scent_group)} · ${App.escapeHtml(perfume.intensity)}</p>
+            
+            <!-- Scent detail rows -->
+            <div class="max-w-[280px] mx-auto text-left space-y-2 border-t border-outline-variant/30 pt-4 mb-6">
+                <div class="flex justify-between text-[10px] tracking-wide">
+                    <span class="text-secondary font-semibold uppercase">Top Note</span>
+                    <span class="text-on-surface-variant text-right truncate max-w-[170px]" title="${App.escapeHtml(perfume.top_note)}">${App.escapeHtml(perfume.top_note)}</span>
+                </div>
+                <div class="flex justify-between text-[10px] tracking-wide">
+                    <span class="text-secondary font-semibold uppercase">Heart Note</span>
+                    <span class="text-on-surface-variant text-right truncate max-w-[170px]" title="${App.escapeHtml(perfume.heart_note)}">${App.escapeHtml(perfume.heart_note)}</span>
+                </div>
+                <div class="flex justify-between text-[10px] tracking-wide">
+                    <span class="text-secondary font-semibold uppercase">Base Note</span>
+                    <span class="text-on-surface-variant text-right truncate max-w-[170px]" title="${App.escapeHtml(perfume.base_note)}">${App.escapeHtml(perfume.base_note)}</span>
+                </div>
+            </div>
+            
+            <p class="font-serif text-xl text-secondary mb-6">Rs. ${App.formatPrice(perfume.price_pkr)}</p>
+            
+            <div class="flex flex-col gap-3">
+                <button class="btn-primary-stitch w-full py-4 text-[10px] tracking-[0.2em] font-semibold" id="quiz-add-to-cart"
+                        data-id="${perfume.id}"
+                        data-name="${App.escapeHtml(perfume.name)}"
+                        data-price="${perfume.price_pkr}"
+                        data-image="${App.escapeHtml(perfume.image_url)}"
+                        data-scent="${App.escapeHtml(perfume.scent_group)}">
+                    Add to Bag
+                </button>
+                <button class="btn-secondary-stitch w-full py-4 text-[10px] tracking-[0.2em] font-semibold" id="quiz-retry">
+                    Try Again
+                </button>
+            </div>
         `;
 
         // Add to cart from quiz result
