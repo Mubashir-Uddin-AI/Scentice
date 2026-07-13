@@ -16,7 +16,11 @@ from slowapi.util import get_remote_address
 load_dotenv()
 
 # Initialize global rate limiter to prevent circular dependencies
-limiter = Limiter(key_func=get_remote_address, default_limits=["30/minute"])
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=["30/minute"],
+    enabled=os.getenv("SCENTICE_ENV") != "testing"
+)
 
 # ---------------------------------------------------------------------------
 # Encryption Engine
@@ -91,6 +95,10 @@ def sanitize_input(text: str) -> str:
     """
     if not text:
         return ""
+    # Strip script tags and their content
+    text = re.sub(r'<script\b[^>]*>([\s\S]*?)<\/script>', '', text, flags=re.IGNORECASE)
+    # Strip iframe tags and their content
+    text = re.sub(r'<iframe\b[^>]*>([\s\S]*?)<\/iframe>', '', text, flags=re.IGNORECASE)
     # Strip all HTML tags
     cleaned = bleach.clean(text, tags=[], attributes={}, strip=True)
     # Remove any remaining script-like patterns

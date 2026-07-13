@@ -46,9 +46,12 @@ from security import limiter
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database and seed data on startup."""
-    print("[Scentice] Initializing database...")
-    init_db()
-    seed_database()
+    if os.getenv("SCENTICE_ENV") == "testing":
+        print("[Scentice] Skipping database initialization and seeding (testing mode)")
+    else:
+        print("[Scentice] Initializing database...")
+        init_db()
+        seed_database()
     print("[Scentice] Server ready at http://localhost:8000")
     yield
     print("[Scentice] Shutting down...")
@@ -104,14 +107,38 @@ MAX_BODY_SIZE = 1 * 1024 * 1024  # 1 MB
 
 @app.middleware("http")
 async def limit_request_body(request: Request, call_next):
-    """Reject requests with bodies exceeding the size limit to prevent memory exhaustion."""
     content_length = request.headers.get("content-length")
     if content_length and int(content_length) > MAX_BODY_SIZE:
         return JSONResponse(
             status_code=413,
             content={"detail": "Request body too large. Maximum size is 1 MB."}
         )
-    return await call_next(request)
+    
+    original_receive = request._receive
+    bytes_received = 0
+
+    async def new_receive():
+        nonlocal bytes_received
+        message = await original_receive()
+        if message["type"] == "http.request":
+            body = message.get("body", b"")
+            bytes_received += len(body)
+            if bytes_received > MAX_BODY_SIZE:
+                raise ValueError("Request body too large")
+        return message
+
+    request._receive = new_receive
+    
+    try:
+        response = await call_next(request)
+        return response
+    except ValueError as e:
+        if str(e) == "Request body too large":
+            return JSONResponse(
+                status_code=413,
+                content={"detail": "Request body too large. Maximum size is 1 MB."}
+            )
+        raise
 
 
 # ---------------------------------------------------------------------------

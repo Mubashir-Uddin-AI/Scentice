@@ -81,7 +81,7 @@ const Quiz = (() => {
         // Deselect all options
         document.querySelectorAll('.quiz-option-stitch').forEach(opt => {
             opt.classList.remove('bg-secondary/10', 'border-secondary');
-            opt.classList.add('bg-white/2', 'border-secondary/12');
+            opt.classList.add('bg-surface-container-low', 'border-secondary/20');
         });
     }
 
@@ -102,9 +102,9 @@ const Quiz = (() => {
         const siblings = option.parentElement.querySelectorAll('.quiz-option-stitch');
         siblings.forEach(s => {
             s.classList.remove('bg-secondary/10', 'border-secondary');
-            s.classList.add('bg-white/2', 'border-secondary/12');
+            s.classList.add('bg-surface-container-low', 'border-secondary/20');
         });
-        option.classList.remove('bg-white/2', 'border-secondary/12');
+        option.classList.remove('bg-surface-container-low', 'border-secondary/20');
         option.classList.add('bg-secondary/10', 'border-secondary');
 
         // Advance after a brief delay for UX

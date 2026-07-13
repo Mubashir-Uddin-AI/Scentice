@@ -1,5 +1,5 @@
 /* ===================================================================
-   SCENTICE — Stitch Luxury Noir CSS Additions
+   SCENTICE — Stitch Warm Luxury CSS Additions
    Complements Tailwind CSS for custom components and animations.
    =================================================================== */
 
@@ -12,31 +12,31 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-    background: #0d0e0f;
+    background: #F5F2EB;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e9c349;
+    background: #D4AF37;
     border-radius: 0px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #af8d11;
+    background: #C5A028;
 }
 
 /* ------------------------------------------------------------------ */
 /* Fine Borders & Shadows                                              */
 /* ------------------------------------------------------------------ */
 .luxury-border {
-    border: 1px solid rgba(233, 195, 73, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.2);
 }
 
 .luxury-border-active {
-    border: 1px solid rgba(233, 195, 73, 1);
+    border: 1px solid rgba(212, 175, 55, 1);
 }
 
 .noir-shadow {
-    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 20px 50px -15px rgba(28, 25, 23, 0.1);
 }
 
 /* ------------------------------------------------------------------ */
@@ -51,16 +51,16 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.2em;
-    background: #e9c349;
-    color: #121414;
+    background: #D4AF37;
+    color: #1C1917;
     border-radius: 0px;
     transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-primary-stitch:hover {
-    filter: brightness(1.1);
+    filter: brightness(1.05);
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(233, 195, 73, 0.15);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
 }
 
 .btn-primary-stitch:active {
@@ -77,20 +77,20 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.2em;
-    border: 1px solid rgba(233, 195, 73, 0.3);
-    color: #e9c349;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #D4AF37;
     background: transparent;
     border-radius: 0px;
     transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-secondary-stitch:hover {
-    border-color: #e9c349;
-    background: rgba(233, 195, 73, 0.05);
+    border-color: #D4AF37;
+    background: rgba(212, 175, 55, 0.05);
 }
 
 .btn-secondary-stitch:active {
-    background: rgba(233, 195, 73, 0.1);
+    background: rgba(212, 175, 55, 0.1);
 }
 
 .filter-btn-stitch {
@@ -99,21 +99,21 @@
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #c4c7c7;
+    color: #44403C;
     background: transparent;
-    border: 1px solid rgba(142, 145, 146, 0.2);
+    border: 1px solid rgba(142, 138, 133, 0.2);
     border-radius: 0px;
     transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .filter-btn-stitch:hover {
-    color: #e3e2e2;
-    border-color: rgba(233, 195, 73, 0.3);
+    color: #1C1917;
+    border-color: rgba(212, 175, 55, 0.4);
 }
 
 .filter-btn-stitch.active {
-    color: #121414;
-    background: #e9c349;
+    color: #1C1917;
+    background: #D4AF37;
     border-color: transparent;
 }
 
@@ -122,16 +122,16 @@
     align-items: center;
     gap: 1.5rem;
     padding: 1.25rem 1.5rem;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(233, 195, 73, 0.12);
+    background: rgba(28, 25, 23, 0.02);
+    border: 1px solid rgba(212, 175, 55, 0.15);
     border-radius: 0px;
     transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
     width: 100%;
 }
 
 .quiz-option-stitch:hover {
-    background: rgba(233, 195, 73, 0.05);
-    border-color: rgba(233, 195, 73, 0.4);
+    background: rgba(212, 175, 55, 0.05);
+    border-color: rgba(212, 175, 55, 0.4);
     transform: translateX(4px);
 }
 
@@ -196,7 +196,7 @@ html {
 }
 
 .navbar-scrolled {
-    background: rgba(18, 20, 20, 0.95);
+    background: rgba(250, 248, 245, 0.95);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
 }

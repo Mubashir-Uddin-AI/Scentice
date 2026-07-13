@@ -13,10 +13,35 @@
     
     <style>
         :root {
-            --admin-bg-sidebar: #090909;
-            --admin-bg-content: #0e0e0e;
-            --admin-border: rgba(212, 175, 55, 0.15);
-            --admin-active: rgba(212, 175, 55, 0.08);
+            --admin-bg-sidebar: #F5F2EB; /* Cashmere Cream */
+            --admin-bg-content: #FAF8F5; /* Warm Ivory */
+            --admin-border: rgba(212, 175, 55, 0.2);
+            --admin-active: rgba(212, 175, 55, 0.1);
+            
+            /* Scentice Dior Theme Palette mapping */
+            --pearl: #1C1917; /* Deep Espresso Brown */
+            --muted: #6B6661; /* Warm Taupe */
+            --black: #FFFFFF; /* Crisp Pearl White */
+            --black-light: #FFFFFF; /* White Cards */
+            --gold: #D4AF37; /* Soft Champagne Gold */
+            --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F5F2EB 100%);
+            --error: #B91C1C;
+            --success: #15803D;
+            
+            /* Stitch Design Tokens */
+            --space-sm: 8px;
+            --space-md: 12px;
+            --space-lg: 16px;
+            --space-xl: 20px;
+            --space-2xl: 24px;
+            --space-3xl: 32px;
+            --border-radius: 0px;
+            --border-radius-lg: 0px;
+            --transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-gold: 0 10px 30px -10px rgba(212, 175, 55, 0.15);
+            --shadow-lg: 0 20px 40px -15px rgba(28, 25, 23, 0.15);
+            --font-heading: 'Playfair Display', 'Georgia', serif;
+            --font-body: 'Inter', 'Plus Jakarta Sans', sans-serif;
         }
 
         body {
@@ -24,6 +49,58 @@
             color: var(--pearl);
             font-family: var(--font-body);
             overflow: auto;
+        }
+
+        /* ── Button Styles ────────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: 12px 24px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid transparent;
+            font-family: var(--font-body);
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #FAF8F5; /* Warm Ivory text */
+            border-color: var(--gold);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .btn-primary:active {
+            filter: brightness(0.95);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.75rem;
         }
 
         /* ── Login Form ────────────────────────────────────────────────── */
@@ -79,7 +156,7 @@
         .form-input {
             width: 100%;
             height: 44px;
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--black);
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);
@@ -219,7 +296,7 @@
         }
 
         .admin-table th {
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(212, 175, 55, 0.04);
             padding: 16px 20px;
             color: var(--muted);
             font-weight: 600;
@@ -231,7 +308,7 @@
 
         .admin-table td {
             padding: 16px 20px;
-            border-bottom: 1px solid rgba(249, 246, 240, 0.05);
+            border-bottom: 1px solid rgba(28, 25, 23, 0.05);
             color: var(--pearl);
         }
 
@@ -305,7 +382,7 @@
         .admin-modal-backdrop {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(28, 25, 23, 0.4);
             backdrop-filter: blur(4px);
         }
 
@@ -364,11 +441,11 @@
         }
 
         .order-items-summary {
-            background: rgba(0, 0, 0, 0.2);
+            background: var(--admin-bg-sidebar);
             padding: var(--space-md);
             border-radius: var(--border-radius);
             margin-bottom: var(--space-xl);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--admin-border);
         }
 
         .order-item-row {
@@ -379,7 +456,7 @@
         }
 
         .order-item-row:not(:last-child) {
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+            border-bottom: 1px dashed rgba(28, 25, 23, 0.1);
         }
 
         /* Dynamic Pages Forms */
@@ -402,7 +479,7 @@
 
         .form-textarea {
             width: 100%;
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--black);
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);
@@ -419,7 +496,7 @@
         .form-select {
             width: 100%;
             height: 44px;
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--black);
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);

@@ -13,7 +13,7 @@ from models import Perfume, Order, OrderItem
 from schemas import OrderCreate, OrderResponse, OrderVerifyResponse
 from security import (
     encrypt_pii, sanitize_input, generate_order_ref,
-    validate_phone, validate_province_city
+    validate_phone, validate_province_city, limiter
 )
 
 router = APIRouter(prefix="/api", tags=["Orders"])
@@ -24,6 +24,7 @@ FREE_SHIPPING_THRESHOLD = Decimal("5000.00")
 
 
 @router.post("/orders", response_model=OrderResponse)
+@limiter.limit("5/minute")
 def create_order(
     order_data: OrderCreate,
     request: Request,
@@ -159,7 +160,8 @@ def create_order(
 
 
 @router.get("/orders/verify/{reference_id}", response_model=OrderVerifyResponse)
-def verify_order(reference_id: str, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def verify_order(reference_id: str, request: Request, db: Session = Depends(get_db)):
     """
     Look up an order by its reference ID.
     Allows users and admin to check order verification or delivery status.
@@ -185,7 +187,8 @@ def verify_order(reference_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/shipping-info")
-def get_shipping_info():
+@limiter.limit("20/minute")
+def get_shipping_info(request: Request):
     """Return shipping fee and free shipping threshold."""
     return {
         "shipping_fee": float(SHIPPING_FEE),

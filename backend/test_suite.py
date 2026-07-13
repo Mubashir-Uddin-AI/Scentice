@@ -12,6 +12,11 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 
+# Set environment variables for isolated testing before importing database components
+os.environ["DATABASE_URL"] = "sqlite:///./scentice_test.db"
+os.environ["ENCRYPTION_KEY"] = "fS4J9_0hYV-8fS-1G_S4J9_0hYV-8fS-1G_S4J9_0hY="
+os.environ["SCENTICE_ENV"] = "testing"
+
 # Add backend directory to path
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -33,24 +38,32 @@ class ScenticeTestSuite(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        """Configure test database and initialize TestClient."""
-        # Use an in-memory SQLite database for isolated testing
-        os.environ["DATABASE_URL"] = "sqlite:///:memory:"
-        os.environ["ENCRYPTION_KEY"] = "fS4J9_0hYV-8fS-1G_S4J9_0hYV-8fS-1G_S4J9_0hY="  # Valid Fernet key
-        
-        # Initialize client
         cls.client = TestClient(app)
+        engine.dispose()
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
+
+    @classmethod
+    def tearDownClass(cls):
+        import os
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if os.path.exists("scentice_test.db"):
+            try:
+                os.remove("scentice_test.db")
+            except Exception:
+                pass
 
     def setUp(self):
-        """Re-create tables and seed data for each test."""
-        Base.metadata.create_all(bind=engine)
         self.db = SessionLocal()
+        self.db.query(OrderItem).delete()
+        self.db.query(Order).delete()
+        self.db.query(Perfume).delete()
+        self.db.commit()
         self.seed_test_data()
 
     def tearDown(self):
-        """Drop all tables after test."""
         self.db.close()
-        Base.metadata.drop_all(bind=engine)
 
     def seed_test_data(self):
         """Seed a clean catalog for testing."""
@@ -126,14 +139,14 @@ class ScenticeTestSuite(unittest.TestCase):
             "city": "Karachi",
             "address": "Apartment 4B, Phase 6, DHA",
             "payment_method": "COD",
-            "items": [{"perfume_id": 1, "qty": 2}]
+             "items": [{"perfume_id": 1, "qty": 1}]
         }
         response = self.client.post("/api/orders", json=payload)
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("order_ref", data)
         self.assertEqual(data["status"], "Pending_Verify")
-        self.assertEqual(data["total_payable"], 7200.00)  # (3500 * 2) + 200 shipping
+        self.assertEqual(data["total_payable"], 3700.00)  # 3500 + 200 shipping
 
     def test_successful_checkout_wallet_with_txid(self):
         """Test successful checkout using EasyPaisa with a transaction ID."""
@@ -146,7 +159,6 @@ class ScenticeTestSuite(unittest.TestCase):
             "payment_method": "EasyPaisa",
             "payment_txid": "TXN987654321",
             "items": [
-                {"perfume_id": 1, "qty": 1},
                 {"perfume_id": 2, "qty": 1}
             ]
         }
@@ -154,7 +166,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("order_ref", data)
-        self.assertEqual(data["total_payable"], 6500.00)  # 3500 + 2800 + 200 shipping
+        self.assertEqual(data["total_payable"], 3000.00)  # 2800 + 200 shipping
 
     def test_checkout_invalid_phone(self):
         """Test checkout failure with an invalid Pakistani phone number."""
@@ -210,7 +222,7 @@ class ScenticeTestSuite(unittest.TestCase):
             "city": "Lahore",
             "address": "Model Town",
             "payment_method": "COD",
-            "items": [{"perfume_id": 1, "qty": 11}]  // Exceeds 10
+            "items": [{"perfume_id": 1, "qty": 6}, {"perfume_id": 2, "qty": 5}]  # Exceeds 10 (total 11)
         }
         response = self.client.post("/api/orders", json=payload)
         self.assertEqual(response.status_code, 422)
@@ -285,6 +297,55 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertIn("Strict-Transport-Security", headers)
         self.assertIn("Content-Security-Policy", headers)
         self.assertEqual(headers.get("Server"), "Scentice")
+
+    def test_get_shipping_info(self):
+        """Test retrieving the shipping configuration (shipping fee and threshold)."""
+        response = self.client.get("/api/shipping-info")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data.get("shipping_fee"), 200.0)
+        self.assertEqual(data.get("free_shipping_threshold"), 5000.0)
+        self.assertEqual(data.get("currency"), "PKR")
+
+    def test_verify_order_status(self):
+        """Test verifying order status using a valid generated reference."""
+        # First, place a checkout
+        payload = {
+            "customer_name": "Muhammad Ahmed",
+            "phone": "03001234567",
+            "province": "Sindh",
+            "city": "Karachi",
+            "address": "Apartment 4B, Phase 6, DHA",
+            "payment_method": "COD",
+            "items": [{"perfume_id": 1, "qty": 1}]
+        }
+        checkout_response = self.client.post("/api/orders", json=payload)
+        self.assertEqual(checkout_response.status_code, 200)
+        checkout_data = checkout_response.json()
+        order_ref = checkout_data["order_ref"]
+
+        # Now, verify this order reference
+        verify_response = self.client.get(f"/api/orders/verify/{order_ref}")
+        self.assertEqual(verify_response.status_code, 200)
+        verify_data = verify_response.json()
+        self.assertEqual(verify_data["order_ref"], order_ref)
+        self.assertEqual(verify_data["status"], "Pending_Verify")
+        self.assertEqual(verify_data["payment_method"], "COD")
+        self.assertEqual(verify_data["total_payable"], 3700.00)
+        self.assertEqual(verify_data["items_count"], 1)
+
+        # Try verifying a non-existent reference
+        invalid_response = self.client.get("/api/orders/verify/INVALID-REF-999")
+        self.assertEqual(invalid_response.status_code, 404)
+        self.assertIn("Order not found", invalid_response.json()["detail"])
+
+    def test_request_body_size_limit_exceeded(self):
+        """Test that sending a request body exceeding 1 MB triggers 413 Entity Too Large."""
+        # 1.1 MB of junk data
+        large_junk = "X" * (1100 * 1024)
+        response = self.client.post("/api/orders", content=large_junk)
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("Request body too large", response.json()["detail"])
 
 
 if __name__ == "__main__":

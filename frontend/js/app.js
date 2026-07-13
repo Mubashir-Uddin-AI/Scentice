@@ -310,7 +310,7 @@ const App = (() => {
 
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(233, 195, 73, ${p.opacity * (p.life / 200)})`;
+                ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity * (p.life / 200)})`;
                 ctx.fill();
             });
 

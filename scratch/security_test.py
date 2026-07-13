@@ -104,12 +104,11 @@ def run_db_encryption_audit():
     """Directly inspect database file to confirm phone and address are stored as encrypted ciphertext."""
     print("\n[TEST 3] Cryptographic AES-256 PII Database Encryption")
     
-    # Python main.py is run from the workspace root (C:\Users\mubas\Desktop\Scentice),
-    # meaning scentice.db is created at the workspace root.
-    db_path = Path(__file__).parent.parent / "scentice.db"
+    # Search for backend/scentice.db first, falling back to scentice.db at the root.
+    db_path = Path(__file__).parent.parent / "backend" / "scentice.db"
     if not db_path.exists():
-        # Fallback to backend/scentice.db
-        db_path = Path(__file__).parent.parent / "backend" / "scentice.db"
+        # Fallback to scentice.db at the root
+        db_path = Path(__file__).parent.parent / "scentice.db"
         
     if not db_path.exists():
         print(f"  [ERROR] Database file not found at {db_path}")
