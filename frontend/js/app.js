@@ -10,23 +10,40 @@ const App = (() => {
     let activeFilter = 'all';
 
     // DOM Elements
-    const productGrid = document.getElementById('product-grid');
-    const productLoader = document.getElementById('product-loader');
-    const filterBar = document.getElementById('filter-bar');
-    const navbar = document.getElementById('navbar');
-    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-    const mobileNavMenu = document.getElementById('mobile-nav-menu');
-    const heroCanvas = document.getElementById('hero-particles');
+    let productGrid = null;
+    let productLoader = null;
+    let filterBar = null;
+    let navbar = null;
+    let mobileMenuToggle = null;
+    let mobileNavMenu = null;
+    let heroCanvas = null;
+    let initializedStatic = false;
 
     // ── Init ──────────────────────────────────────────────────────────
     function init() {
+        productGrid = document.getElementById('product-grid');
+        productLoader = document.getElementById('product-loader');
+        filterBar = document.getElementById('filter-bar');
+        navbar = document.getElementById('navbar');
+        mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        mobileNavMenu = document.getElementById('mobile-nav-menu');
+        heroCanvas = document.getElementById('hero-particles');
+
+        if (!initializedStatic) {
+            setupNavbar();
+            setupMobileMenu();
+            setupScrollAnimations();
+            setupSmoothScroll();
+            initializedStatic = true;
+        }
+
+        if (!productGrid) {
+            return;
+        }
+
         fetchPerfumes();
-        setupNavbar();
         setupFilters();
-        setupMobileMenu();
-        setupScrollAnimations();
         initHeroParticles();
-        setupSmoothScroll();
     }
 
     // ── Fetch Perfume Catalog ────────────────────────────────────────
@@ -135,6 +152,12 @@ const App = (() => {
                 Add to Bag
             </button>
         `;
+
+        // Card click handler for details redirection
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+            window.location.href = `/product?id=${perfume.id}`;
+        });
 
         // Add to cart click handler
         const addBtn = card.querySelector('.add-to-cart-btn');

@@ -13,18 +13,19 @@
     
     <style>
         :root {
-            --admin-bg-sidebar: #F5F2EB; /* Cashmere Cream */
+            --admin-bg-sidebar: rgba(245, 242, 235, 0.85); /* Translucent Cashmere Cream */
             --admin-bg-content: #FAF8F5; /* Warm Ivory */
-            --admin-border: rgba(212, 175, 55, 0.2);
-            --admin-active: rgba(212, 175, 55, 0.1);
+            --admin-border: rgba(212, 175, 55, 0.18); /* Soft Champagne Gold Line */
+            --admin-active: rgba(212, 175, 55, 0.08); /* Selected Gold Glow */
             
             /* Scentice Dior Theme Palette mapping */
             --pearl: #1C1917; /* Deep Espresso Brown */
-            --muted: #6B6661; /* Warm Taupe */
+            --muted: #7E7873; /* Warm Taupe */
             --black: #FFFFFF; /* Crisp Pearl White */
             --black-light: #FFFFFF; /* White Cards */
             --gold: #D4AF37; /* Soft Champagne Gold */
-            --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F5F2EB 100%);
+            --gold-light: rgba(212, 175, 55, 0.05);
+            --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #AA8C2C 100%);
             --error: #B91C1C;
             --success: #15803D;
             
@@ -35,11 +36,12 @@
             --space-xl: 20px;
             --space-2xl: 24px;
             --space-3xl: 32px;
-            --border-radius: 0px;
-            --border-radius-lg: 0px;
-            --transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-            --shadow-gold: 0 10px 30px -10px rgba(212, 175, 55, 0.15);
-            --shadow-lg: 0 20px 40px -15px rgba(28, 25, 23, 0.15);
+            --border-radius: 8px; /* Rounded soft corners */
+            --border-radius-lg: 16px; /* Elegant large cards */
+            --transition: 400ms cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth ease-out */
+            --shadow-premium: 0 10px 30px rgba(28, 25, 23, 0.04);
+            --shadow-gold: 0 15px 40px -10px rgba(212, 175, 55, 0.15);
+            --shadow-glow: 0 0 0 3px rgba(212, 175, 55, 0.12);
             --font-heading: 'Playfair Display', 'Georgia', serif;
             --font-body: 'Inter', 'Plus Jakarta Sans', sans-serif;
         }
@@ -49,6 +51,23 @@
             color: var(--pearl);
             font-family: var(--font-body);
             overflow: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Scrollbars ───────────────────────────────────────────────── */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--admin-bg-content);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
         }
 
         /* ── Button Styles ────────────────────────────────────────────── */
@@ -57,10 +76,10 @@
             align-items: center;
             justify-content: center;
             gap: var(--space-sm);
-            padding: 12px 24px;
-            font-size: 0.8rem;
+            padding: 14px 28px;
+            font-size: 0.75rem;
             font-weight: 600;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.2em;
             text-transform: uppercase;
             border-radius: var(--border-radius);
             cursor: pointer;
@@ -73,15 +92,17 @@
             background: var(--gold);
             color: #FAF8F5; /* Warm Ivory text */
             border-color: var(--gold);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
         }
 
         .btn-primary:hover {
-            filter: brightness(1.05);
+            filter: brightness(1.03);
+            transform: translateY(-2px);
             box-shadow: var(--shadow-gold);
         }
 
         .btn-primary:active {
-            filter: brightness(0.95);
+            transform: translateY(1px);
         }
 
         .btn-outline {
@@ -92,6 +113,7 @@
 
         .btn-outline:hover {
             background: rgba(212, 175, 55, 0.05);
+            transform: translateY(-2px);
         }
 
         .btn-full {
@@ -99,15 +121,16 @@
         }
 
         .btn-sm {
-            padding: 8px 16px;
-            font-size: 0.75rem;
+            padding: 10px 20px;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
         }
 
         /* ── Login Form ────────────────────────────────────────────────── */
         .login-wrapper {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: var(--black);
+            background: radial-gradient(circle at center, #FFFFFF 0%, #FAF8F5 100%);
             z-index: 10000;
             display: flex;
             align-items: center;
@@ -117,56 +140,62 @@
 
         .login-card {
             background: var(--black-light);
-            border: 1px solid var(--gold);
+            border: 1px solid var(--admin-border);
             border-radius: var(--border-radius-lg);
             padding: var(--space-3xl);
             width: 440px;
             max-width: 100%;
-            box-shadow: var(--shadow-gold);
+            box-shadow: 0 25px 60px -15px rgba(28, 25, 23, 0.1);
             text-align: center;
+            transition: transform var(--transition);
         }
 
         .login-logo {
             font-family: var(--font-heading);
-            font-size: 2.2rem;
-            margin-bottom: var(--space-lg);
+            font-size: 2.6rem;
+            margin-bottom: var(--space-md);
             color: var(--pearl);
+            letter-spacing: 0.05em;
         }
 
         .login-subtitle {
             color: var(--muted);
-            font-size: 0.9rem;
-            margin-bottom: var(--space-2xl);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            margin-bottom: var(--space-3xl);
         }
 
         .form-group {
-            margin-bottom: var(--space-xl);
+            margin-bottom: var(--space-2xl);
             text-align: left;
         }
 
         .form-group label {
             display: block;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
             color: var(--muted);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .form-input {
             width: 100%;
-            height: 44px;
-            background: var(--black);
+            height: 48px;
+            background: #FFFFFF;
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);
-            padding: 0 var(--space-md);
+            padding: 0 var(--space-lg);
             outline: none;
-            transition: border-color var(--transition);
+            transition: all var(--transition);
+            font-size: 0.9rem;
         }
 
         .form-input:focus {
             border-color: var(--gold);
+            box-shadow: var(--shadow-glow);
         }
 
         /* ── Main Dashboard Layout ──────────────────────────────────────── */
@@ -176,60 +205,75 @@
         }
 
         .sidebar {
-            width: 260px;
+            width: 280px;
             background: var(--admin-bg-sidebar);
             border-right: 1px solid var(--admin-border);
-            padding: var(--space-2xl) var(--space-lg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: var(--space-3xl) var(--space-xl);
             display: flex;
             flex-direction: column;
             gap: var(--space-3xl);
             position: fixed;
             top: 0; bottom: 0; left: 0;
             z-index: 100;
+            box-shadow: 5px 0 30px rgba(28, 25, 23, 0.02);
         }
 
         .sidebar-brand {
             font-family: var(--font-heading);
-            font-size: 1.8rem;
-            padding-left: var(--space-md);
+            font-size: 2.2rem;
+            color: var(--pearl);
+            padding-left: var(--space-sm);
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--admin-border);
+            padding-bottom: var(--space-lg);
         }
 
         .sidebar-menu {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: var(--space-sm);
+            gap: var(--space-md);
         }
 
         .menu-item button {
             width: 100%;
-            padding: 14px 18px;
+            padding: 16px 20px;
             text-align: left;
             border-radius: var(--border-radius);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
             gap: var(--space-md);
             color: var(--muted);
             transition: all var(--transition);
+            border: 1px solid transparent;
+            cursor: pointer;
+            background: transparent;
         }
 
         .menu-item button:hover {
             color: var(--pearl);
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.15);
+            padding-left: 24px;
         }
 
         .menu-item.active button {
             color: var(--gold);
             background: var(--admin-active);
+            border-color: var(--admin-border);
             font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--gold);
+            padding-left: 24px;
         }
 
         .main-content {
             flex: 1;
-            margin-left: 260px;
-            padding: var(--space-3xl);
+            margin-left: 280px;
+            padding: var(--space-3xl) var(--space-2xl);
             background: var(--admin-bg-content);
             overflow-y: auto;
         }
@@ -245,99 +289,113 @@
 
         .content-title {
             font-family: var(--font-heading);
-            font-size: 2.2rem;
+            font-size: 2.4rem;
             color: var(--pearl);
+            letter-spacing: 0.02em;
         }
 
         .admin-card-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: var(--space-xl);
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-2xl);
             margin-bottom: var(--space-3xl);
         }
 
         .admin-card {
-            background: var(--black-light);
-            border: 1px solid var(--admin-border);
+            background: #FFFFFF;
+            border: 1px solid rgba(212, 175, 55, 0.15);
             border-radius: var(--border-radius-lg);
-            padding: var(--space-xl);
+            padding: var(--space-2xl);
             display: flex;
             flex-direction: column;
-            gap: var(--space-sm);
+            gap: var(--space-md);
+            box-shadow: var(--shadow-premium);
+            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-gold);
+            border-color: var(--gold);
         }
 
         .admin-card-title {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
             color: var(--muted);
+            font-weight: 600;
         }
 
         .admin-card-value {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 700;
             color: var(--gold);
+            font-family: var(--font-heading);
         }
 
         /* ── Tables & Forms ────────────────────────────────────────────── */
         .table-container {
-            background: var(--black-light);
-            border: 1px solid var(--admin-border);
+            background: #FFFFFF;
+            border: 1px solid rgba(212, 175, 55, 0.12);
             border-radius: var(--border-radius-lg);
             overflow-x: auto;
             margin-bottom: var(--space-3xl);
+            box-shadow: var(--shadow-premium);
         }
 
         .admin-table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
         }
 
         .admin-table th {
-            background: rgba(212, 175, 55, 0.04);
-            padding: 16px 20px;
-            color: var(--muted);
+            background: rgba(212, 175, 55, 0.03);
+            padding: 18px 24px;
+            color: var(--pearl);
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
             border-bottom: 1px solid var(--admin-border);
         }
 
         .admin-table td {
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(28, 25, 23, 0.05);
+            padding: 18px 24px;
+            border-bottom: 1px solid rgba(28, 25, 23, 0.04);
             color: var(--pearl);
         }
 
         .admin-table tr:hover td {
-            background: rgba(255, 255, 255, 0.01);
+            background: rgba(245, 242, 235, 0.15);
         }
 
         .badge {
             display: inline-block;
-            padding: 4px 8px;
-            font-size: 0.75rem;
+            padding: 6px 12px;
+            font-size: 0.7rem;
             font-weight: 700;
-            border-radius: 4px;
+            border-radius: 20px; /* Rounded pill style */
             text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        .badge-pending { background: rgba(231, 76, 60, 0.15); color: #E74C3C; }
-        .badge-verified { background: rgba(52, 152, 219, 0.15); color: #3498DB; }
-        .badge-shipped { background: rgba(241, 196, 15, 0.15); color: #F1C40F; }
-        .badge-delivered { background: rgba(46, 204, 113, 0.15); color: #2ECC71; }
-        .badge-cancelled { background: rgba(127, 140, 141, 0.15); color: #95A5A6; }
+        .badge-pending { background: rgba(231, 76, 60, 0.1); color: #E74C3C; }
+        .badge-verified { background: rgba(52, 152, 219, 0.1); color: #3498DB; }
+        .badge-shipped { background: rgba(241, 196, 15, 0.1); color: #F1C40F; }
+        .badge-delivered { background: rgba(46, 204, 113, 0.1); color: #2ECC71; }
+        .badge-cancelled { background: rgba(127, 140, 141, 0.1); color: #95A5A6; }
 
         .btn-action {
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            border-radius: var(--border-radius);
             font-weight: 600;
             cursor: pointer;
             transition: all var(--transition);
+            background: transparent;
         }
 
         .btn-action-edit {
@@ -347,112 +405,134 @@
 
         .btn-action-edit:hover {
             background: var(--gold);
-            color: var(--black);
+            color: #FAF8F5;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.15);
+            transform: translateY(-1px);
         }
 
         .btn-action-delete {
             border: 1px solid var(--error);
             color: var(--error);
-            margin-left: 6px;
         }
 
         .btn-action-delete:hover {
             background: var(--error);
-            color: var(--pearl);
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(185, 28, 28, 0.15);
+            transform: translateY(-1px);
         }
 
-        /* ── Modals & Drawers ──────────────────────────────────────────── */
+        /* ── Modals & Drawers ───────────────────────────────────────────── */
         .admin-modal {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(28, 25, 23, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 1000;
             display: flex;
             align-items: center;
             justify-content: center;
-            visibility: hidden;
             opacity: 0;
-            transition: all var(--transition);
+            pointer-events: none;
+            transition: opacity var(--transition);
         }
 
         .admin-modal.active {
-            visibility: visible;
             opacity: 1;
+            pointer-events: auto;
         }
 
-        .admin-modal-backdrop {
+        .drawer-panel {
+            background: #FFFFFF;
+            width: 580px;
+            max-width: 100%;
+            height: 100%;
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(28, 25, 23, 0.4);
-            backdrop-filter: blur(4px);
+            top: 0; right: 0;
+            box-shadow: -10px 0 40px rgba(28, 25, 23, 0.15);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform var(--transition);
+            border-left: 1px solid var(--admin-border);
         }
 
-        .admin-modal-panel {
-            background: var(--black-light);
-            border: 1px solid var(--gold);
-            border-radius: var(--border-radius-lg);
-            width: 620px;
-            max-width: 90%;
-            padding: var(--space-2xl);
-            position: relative;
-            z-index: 2;
-            box-shadow: var(--shadow-lg);
-            max-height: 90vh;
-            overflow-y: auto;
+        .admin-modal.active .drawer-panel {
+            transform: translateX(0);
         }
 
-        .admin-modal-header {
+        .drawer-header {
+            padding: var(--space-2xl) var(--space-3xl);
+            border-bottom: 1px solid var(--admin-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--admin-border);
-            padding-bottom: var(--space-md);
-            margin-bottom: var(--space-xl);
+            background: rgba(245, 242, 235, 0.2);
         }
 
-        .admin-modal-close {
-            font-size: 1.8rem;
-            color: var(--muted);
-            cursor: pointer;
-        }
-
-        .admin-modal-close:hover {
-            color: var(--gold);
-        }
-
-        /* Order Details */
-        .order-details-block {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-lg);
-            margin-bottom: var(--space-xl);
-        }
-
-        .detail-item span {
-            display: block;
-            font-size: 0.75rem;
-            color: var(--muted);
-            text-transform: uppercase;
-            margin-bottom: 2px;
-        }
-
-        .detail-item strong {
-            font-size: 0.95rem;
+        .drawer-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
             color: var(--pearl);
         }
 
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3xl);
+        }
+
+        .drawer-footer {
+            padding: var(--space-2xl) var(--space-3xl);
+            border-top: 1px solid var(--admin-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-md);
+            background: rgba(245, 242, 235, 0.1);
+        }
+
+        /* ── Detail Fields ──────────────────────────────────────────────── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-3xl);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(28, 25, 23, 0.05);
+            padding-bottom: var(--space-md);
+            font-size: 0.9rem;
+        }
+
+        .detail-row span {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .detail-row strong {
+            color: var(--pearl);
+            font-weight: 600;
+            max-width: 60%;
+            text-align: right;
+        }
+
         .order-items-summary {
-            background: var(--admin-bg-sidebar);
-            padding: var(--space-md);
+            border: 1px solid rgba(212, 175, 55, 0.12);
             border-radius: var(--border-radius);
-            margin-bottom: var(--space-xl);
-            border: 1px solid var(--admin-border);
+            padding: var(--space-xl);
+            background: rgba(245, 242, 235, 0.15);
+            margin-bottom: var(--space-3xl);
         }
 
         .order-item-row {
             display: flex;
             justify-content: space-between;
             font-size: 0.875rem;
-            padding: 6px 0;
+            padding: 8px 0;
         }
 
         .order-item-row:not(:last-child) {
@@ -461,11 +541,12 @@
 
         /* Dynamic Pages Forms */
         .page-content-editor {
-            background: var(--black-light);
-            border: 1px solid var(--admin-border);
+            background: #FFFFFF;
+            border: 1px solid rgba(212, 175, 55, 0.15);
             border-radius: var(--border-radius-lg);
-            padding: var(--space-2xl);
-            margin-top: var(--space-xl);
+            padding: var(--space-3xl);
+            margin-top: var(--space-2xl);
+            box-shadow: var(--shadow-premium);
         }
 
         .form-row {
@@ -479,24 +560,25 @@
 
         .form-textarea {
             width: 100%;
-            background: var(--black);
+            background: #FFFFFF;
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);
-            padding: var(--space-md);
+            padding: var(--space-md) var(--space-lg);
             outline: none;
             font-family: inherit;
             resize: vertical;
+            transition: all var(--transition);
+            min-height: 100px;
         }
 
         .form-textarea:focus {
             border-color: var(--gold);
+            box-shadow: var(--shadow-glow);
         }
 
         .form-select {
             width: 100%;
-            height: 44px;
-            background: var(--black);
             border: 1px solid var(--admin-border);
             border-radius: var(--border-radius);
             color: var(--pearl);
@@ -541,27 +623,27 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <span class="logo-s" style="font-size: 2.2rem; font-weight: 600; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">S</span>centice Admin
+                <span class="logo-s" style="font-size: 2.2rem; font-weight: 600; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">S</span>centice
             </div>
             
             <ul class="sidebar-menu">
                 <li class="menu-item active" data-tab="dashboard">
-                    <button>📊 Dashboard</button>
+                    <button>Dashboard</button>
                 </li>
                 <li class="menu-item" data-tab="orders">
-                    <button>📦 Orders Management</button>
+                    <button>Orders Management</button>
                 </li>
                 <li class="menu-item" data-tab="products">
-                    <button>🧪 Fragrance Products</button>
+                    <button>Fragrance Products</button>
                 </li>
                 <li class="menu-item" data-tab="collections">
-                    <button>🗂️ Series Collections</button>
+                    <button>Series Collections</button>
                 </li>
                 <li class="menu-item" data-tab="content">
-                    <button>✏️ Page Content</button>
+                    <button>Page Content</button>
                 </li>
                 <li class="menu-item" id="admin-logout-btn" style="margin-top: 100px;">
-                    <button style="color: var(--error);">🚪 Logout</button>
+                    <button style="color: var(--error);">Logout</button>
                 </li>
             </ul>
         </aside>
@@ -675,35 +757,69 @@
                 </div>
             </section>
 
-            <!-- 5. PAGE CONTENT EDIT VIEW -->
+            <!-- 5. PAGE CONTENT EDIT VIEW (VISUAL LAYOUT CONFIGURATOR) -->
             <section class="tab-view" id="view-content" style="display: none;">
                 <div class="content-header">
-                    <h2 class="content-title">Page Content Settings</h2>
+                    <h2 class="content-title">Visual Layout Configurator</h2>
                 </div>
                 
-                <div class="form-group" style="max-width: 300px;">
-                    <label for="select-page-key">Select Page to Manage</label>
-                    <select id="select-page-key" class="form-select">
-                        <option value="">-- Select Section --</option>
-                        <option value="about">About Page (Story & Stats)</option>
-                        <option value="contact">Contact Details (Timings & Map)</option>
-                        <option value="policies">Store Policies (Shipping & Returns)</option>
-                    </select>
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group" style="max-width: 300px;">
+                        <label for="select-page-key">Select Route to Manage</label>
+                        <select id="select-page-key" class="form-select">
+                            <option value="">-- Select Route --</option>
+                            <option value="/">Home (/)</option>
+                            <option value="/about">About (/about)</option>
+                            <option value="/contact">Contact (/contact)</option>
+                            <option value="/policies">Policies (/policies)</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="page-content-editor" id="page-content-editor" style="display: none;">
-                    <h3 id="editor-heading" style="font-family: var(--font-heading); font-size:1.4rem; color:var(--gold); margin-bottom:20px;">Edit About Page</h3>
+                    <h3 id="editor-heading" style="font-family: var(--font-heading); font-size:1.4rem; color:var(--gold); margin-bottom:20px;">Edit Layout</h3>
                     <form id="editor-form">
-                        <div class="form-group">
-                            <label for="editor-title">Page Header Title</label>
-                            <input type="text" id="editor-title" class="form-input" required>
+                        <!-- Page Metadata -->
+                        <div style="border: 1px solid var(--admin-border); padding: 20px; margin-bottom: 30px;">
+                            <h4 style="font-family: var(--font-heading); font-size:1.1rem; color:var(--gold); margin-bottom:15px;">Page Metadata</h4>
+                            <div class="form-group">
+                                <label for="editor-title">Page Title</label>
+                                <input type="text" id="editor-title" class="form-input" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editor-seo-desc">SEO Description</label>
+                                    <input type="text" id="editor-seo-desc" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editor-seo-keys">SEO Keywords</label>
+                                    <input type="text" id="editor-seo-keys" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+                                <input type="checkbox" id="editor-published" style="width:20px; height:20px; cursor:pointer;" checked>
+                                <label for="editor-published" style="margin-bottom:0; cursor:pointer; font-weight:600;">Published</label>
+                            </div>
+                        </div>
+
+                        <!-- Active Components Section -->
+                        <div style="border: 1px solid var(--admin-border); padding: 20px; margin-bottom: 30px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                                <h4 style="font-family: var(--font-heading); font-size:1.1rem; color:var(--gold);">Active Page Components</h4>
+                                <div style="display:flex; gap:10px; align-items:center;">
+                                    <select id="select-add-component" class="form-select" style="height:36px; padding:0 8px; font-size:12px; width:180px;">
+                                        <option value="">-- Choose Component --</option>
+                                    </select>
+                                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-comp-to-page" style="padding:8px 16px;">+ Add</button>
+                                </div>
+                            </div>
+                            
+                            <div id="editor-dynamic-fields" style="display:flex; flex-direction:column; gap:20px;">
+                                <!-- Injected dynamically based on active components -->
+                            </div>
                         </div>
                         
-                        <div id="editor-dynamic-fields">
-                            <!-- Injected dynamically based on selected page -->
-                        </div>
-                        
-                        <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save Page Changes</button>
+                        <button type="submit" class="btn btn-primary btn-full">Save and Persist Layout Changes</button>
                     </form>
                 </div>
             </section>

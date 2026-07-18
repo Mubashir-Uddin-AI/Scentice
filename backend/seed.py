@@ -7,7 +7,10 @@ Re-initializes tables to ensure all new columns exist.
 import json
 from decimal import Decimal
 from database import SessionLocal, engine, Base
-from models import Perfume, Collection, Review, PageContent
+from models import (
+    Perfume, Collection, Review, PageContent,
+    Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
+)
 
 # ---------------------------------------------------------------------------
 # Initial Collections
@@ -244,6 +247,364 @@ PAGES_DATA = [
     }
 ]
 
+COMPONENTS_REGISTRY_DATA = [
+    {
+        "name": "HERO",
+        "description": "Hero section with background image, title, tagline, and call-to-action buttons.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Hero Section",
+            "type": "object",
+            "properties": {
+                "tagline": { "type": "string", "title": "Tagline Accent Text", "default": "Every Scent Tells A Story" },
+                "title": { "type": "string", "title": "Main Heading Title", "default": "Discover Your Signature Scent" },
+                "subtitle": { "type": "string", "title": "Description Paragraph", "default": "Hand-crafted luxury fragrances." },
+                "image_url": { "type": "string", "title": "Background Image URL", "default": "/static/images/hero_banner.png" },
+                "show_particles": { "type": "boolean", "title": "Enable Gold Floating Particles", "default": True },
+                "primary_btn_label": { "type": "string", "title": "Primary Button Label", "default": "Explore Collection" },
+                "primary_btn_link": { "type": "string", "title": "Primary Button Link", "default": "#collection" },
+                "secondary_btn_label": { "type": "string", "title": "Secondary Button Label", "default": "Find Your Scent" },
+                "secondary_btn_link": { "type": "string", "title": "Secondary Button Link", "default": "#quiz-section" }
+            },
+            "required": ["title", "image_url"]
+        })
+    },
+    {
+        "name": "GRID",
+        "description": "Olfactory Grid section displaying a collection or list of perfumes.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Olfactory Grid Section",
+            "type": "object",
+            "properties": {
+                "tagline": { "type": "string", "title": "Grid Section Tagline", "default": "THE COLLECTION" },
+                "title": { "type": "string", "title": "Grid Section Heading", "default": "Luxury Fragrances" },
+                "description": { "type": "string", "title": "Introductory Text", "default": "Each bottle is a physical artifact." },
+                "data_source": { "type": "string", "title": "Dynamic Data Model", "enum": ["perfumes", "collections"], "default": "perfumes" },
+                "show_filters": { "type": "boolean", "title": "Render Scent Family Filters", "default": True },
+                "max_items": { "type": "integer", "title": "Maximum Quantity to Display", "default": 8 }
+            },
+            "required": ["title", "data_source"]
+        })
+    },
+    {
+        "name": "BANNER",
+        "description": "Full-width image banner showcasing marketing or collections.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Full-Width Showcase Banner",
+            "type": "object",
+            "properties": {
+                "image_url": { "type": "string", "title": "Image Asset URL", "default": "/static/images/collection_lineup.png" },
+                "alt_text": { "type": "string", "title": "Accessibility Alt Text", "default": "Scentice collection lineup" },
+                "link_url": { "type": "string", "title": "Redirect Target Link (Optional)", "default": "" },
+                "height_class": { "type": "string", "title": "Height Constraint Class", "enum": ["h-auto", "h-64", "h-80", "h-96"], "default": "h-auto" }
+            },
+            "required": ["image_url"]
+        })
+    },
+    {
+        "name": "QUIZ",
+        "description": "Scent Finder Quiz teaser section.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Scent Finder Quiz",
+            "type": "object",
+            "properties": {
+                "title": { "type": "string", "title": "Section Title", "default": "Find Your Signature Scent" },
+                "subtitle": { "type": "string", "title": "Section Subtitle", "default": "Answer 3 simple questions and we'll match you with your perfect fragrance." },
+                "button_label": { "type": "string", "title": "Button Label", "default": "Start the Quiz" }
+            },
+            "required": ["title", "button_label"]
+        })
+    },
+    {
+        "name": "STORY",
+        "description": "Story section describing brand history and features stats.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Story Section",
+            "type": "object",
+            "properties": {
+                "story_title": { "type": "string", "title": "Story Title", "default": "Every Scent Tells A Story" },
+                "paragraphs": {
+                    "type": "array",
+                    "title": "Story Paragraphs",
+                    "items": { "type": "string" },
+                    "default": [
+                        "Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.",
+                        "Each bottle is a testament to the art of perfumery. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.",
+                        "Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel."
+                    ]
+                },
+                "stats": {
+                    "type": "array",
+                    "title": "Statistics",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": { "type": "string", "title": "Number/Value" },
+                            "label": { "type": "string", "title": "Label" }
+                        },
+                        "required": ["number", "label"]
+                    },
+                    "default": [
+                        {"number": "8", "label": "Signature Scents"},
+                        {"number": "50ml", "label": "Premium Bottles"},
+                        {"number": "24h+", "label": "Lasting Power"}
+                    ]
+                },
+                "founder_message": { "type": "string", "title": "Founder Message", "default": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship." }
+            },
+            "required": ["story_title", "founder_message"]
+        })
+    },
+    {
+        "name": "CONTACT",
+        "description": "Timings, map embed iframe, and links for phone, whatsapp, instagram, and email.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Contact Section",
+            "type": "object",
+            "properties": {
+                "phone": { "type": "string", "title": "Phone", "default": "0316-1744253" },
+                "whatsapp": { "type": "string", "title": "WhatsApp Link", "default": "923161744253" },
+                "instagram": { "type": "string", "title": "Instagram Username", "default": "scentice.shop" },
+                "email": { "type": "string", "title": "Email Address", "default": "support@scentice.pk" },
+                "address": { "type": "string", "title": "Physical Address", "default": "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan" },
+                "timings": { "type": "string", "title": "Operating Timings", "default": "Mon - Sat: 11:00 AM - 09:00 PM" },
+                "map_embed": { "type": "string", "title": "Google Map Embed Iframe URL", "default": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5544772186835!2d74.3487!3d31.5126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzQ1LjQiTiA3NMKwMjAnNTUuMyJF!5e0!3m2!1sen!2spk!4v1620000000000!5m2!1sen!2spk" }
+            },
+            "required": ["phone", "whatsapp", "address", "timings", "map_embed"]
+        })
+    },
+    {
+        "name": "POLICIES",
+        "description": "Renders interactive policy tabs for shipping, returns, and privacy policies.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Policies Section",
+            "type": "object",
+            "properties": {
+                "shipping_title": { "type": "string", "title": "Shipping Policy Title", "default": "Shipping Policy" },
+                "shipping_content": { "type": "string", "title": "Shipping Policy Content", "default": "We offer delivery across Pakistan. Orders above Rs. 5,000 qualify for free shipping. For orders below the threshold, a flat rate of Rs. 200 is charged. Standard delivery time is 2-4 working days for major cities (Karachi, Lahore, Islamabad) and 3-6 days for other regions." },
+                "returns_title": { "type": "string", "title": "Returns Policy Title", "default": "Exchange & Return Policy" },
+                "returns_content": { "type": "string", "title": "Returns Policy Content", "default": "Due to the intimate nature of personal fragrances, we only accept exchanges or returns for items that are damaged in transit or shipped incorrectly. Please inspect your order upon receipt and contact us via WhatsApp (0316-1744253) within 48 hours of delivery with photographic evidence." },
+                "privacy_title": { "type": "string", "title": "Privacy Policy Title", "default": "Privacy & Security Policy" },
+                "privacy_content": { "type": "string", "title": "Privacy Policy Content", "default": "Your security is our priority. Customer checkout data, including names, phone numbers, and delivery addresses, are encrypted in transit and at rest using AES-256 Fernet cryptography. We do not store or process your banking/credit card credentials on our servers." }
+            },
+            "required": ["shipping_title", "shipping_content", "returns_title", "returns_content", "privacy_title", "privacy_content"]
+        })
+    },
+    {
+        "name": "TRACK_ORDER",
+        "description": "Renders an input form allowing customers to track order status dynamically.",
+        "schema_json": json.dumps({
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "Track Order Section",
+            "type": "object",
+            "properties": {
+                "title": { "type": "string", "title": "Title", "default": "Track Your Order" },
+                "subtitle": { "type": "string", "title": "Subtitle/Description", "default": "Enter your order reference number (e.g. ORD-XXXXXX) to check the current delivery status." },
+                "placeholder": { "type": "string", "title": "Input Placeholder", "default": "ORD-XXXXXX" },
+                "button_label": { "type": "string", "title": "Button Label", "default": "Track Order" }
+            },
+            "required": ["title", "button_label"]
+        })
+    }
+]
+
+PAGES_RELATIONAL_DATA = [
+    {
+        "route": "/",
+        "title": "Scentice Storefront",
+        "seo_description": "Hand-crafted luxury fragrances from Pakistan's finest perfume house.",
+        "seo_keywords": "scentice, perfume, luxury, oud, amber",
+        "is_published": True,
+        "components": [
+            {
+                "component_name": "HERO",
+                "sort_order": 10,
+                "is_active": True,
+                "content": {
+                    "tagline": "Every Scent Tells A Story",
+                    "title": "Discover Your\nSignature Scent",
+                    "subtitle": "Hand-crafted luxury fragrances from Pakistan's finest perfume house. Engineered with premium ingredients for an unforgettable impression.",
+                    "image_url": "/static/images/hero_banner.png",
+                    "show_particles": True,
+                    "primary_btn_label": "Explore Collection",
+                    "primary_btn_link": "#collection",
+                    "secondary_btn_label": "Find Your Scent",
+                    "secondary_btn_link": "#quiz-section"
+                }
+            },
+            {
+                "component_name": "GRID",
+                "sort_order": 20,
+                "is_active": True,
+                "content": {
+                    "tagline": "THE COLLECTION",
+                    "title": "Luxury Fragrances",
+                    "description": "Each bottle is a physical artifact. Crafted with the world's finest essential oils, designed for those who refuse to blend in.",
+                    "data_source": "perfumes",
+                    "show_filters": True,
+                    "max_items": 8
+                }
+            },
+            {
+                "component_name": "QUIZ",
+                "sort_order": 25,
+                "is_active": True,
+                "content": {
+                    "title": "Find Your Signature Scent",
+                    "subtitle": "Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.",
+                    "button_label": "Start the Quiz"
+                }
+            },
+            {
+                "component_name": "BANNER",
+                "sort_order": 30,
+                "is_active": True,
+                "content": {
+                    "image_url": "/static/images/collection_lineup.png",
+                    "alt_text": "Complete Scentice perfume collection lineup",
+                    "link_url": "#collection",
+                    "height_class": "h-auto"
+                }
+            },
+            {
+                "component_name": "STORY",
+                "sort_order": 40,
+                "is_active": True,
+                "content": {
+                    "story_title": "Every Scent Tells A Story",
+                    "paragraphs": [
+                        "Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.",
+                        "Each bottle is a testament to the art of perfumery. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.",
+                        "Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel."
+                    ],
+                    "stats": [
+                        {"number": "8", "label": "Signature Scents"},
+                        {"number": "50ml", "label": "Premium Bottles"},
+                        {"number": "24h+", "label": "Lasting Power"}
+                    ],
+                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship."
+                }
+            },
+            {
+                "component_name": "TRACK_ORDER",
+                "sort_order": 50,
+                "is_active": True,
+                "content": {
+                    "title": "Track Your Order",
+                    "subtitle": "Enter your order reference number (e.g. ORD-XXXXXX) to check the current delivery status.",
+                    "placeholder": "ORD-XXXXXX",
+                    "button_label": "Track Order"
+                }
+            }
+        ]
+    },
+    {
+        "route": "/about",
+        "title": "About Scentice",
+        "seo_description": "Our journey and commitment to olfactive craftsmanship.",
+        "seo_keywords": "scentice story, fragrance house, craft perfumery",
+        "is_published": True,
+        "components": [
+            {
+                "component_name": "STORY",
+                "sort_order": 10,
+                "is_active": True,
+                "content": {
+                    "story_title": "Every Scent Tells A Story",
+                    "paragraphs": [
+                        "Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.",
+                        "Each bottle is a testament to the art of perfumery. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.",
+                        "Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel."
+                    ],
+                    "stats": [
+                        {"number": "8", "label": "Signature Scents"},
+                        {"number": "50ml", "label": "Premium Bottles"},
+                        {"number": "24h+", "label": "Lasting Power"}
+                    ],
+                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship."
+                }
+            }
+        ]
+    },
+    {
+        "route": "/contact",
+        "title": "Contact Scentice",
+        "seo_description": "Get in touch with Scentice support and store locations.",
+        "seo_keywords": "contact scentice, support, showroom, lahore, phone",
+        "is_published": True,
+        "components": [
+            {
+                "component_name": "CONTACT",
+                "sort_order": 10,
+                "is_active": True,
+                "content": {
+                    "phone": "0316-1744253",
+                    "whatsapp": "923161744253",
+                    "instagram": "scentice.shop",
+                    "email": "support@scentice.pk",
+                    "address": "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan",
+                    "timings": "Mon - Sat: 11:00 AM - 09:00 PM",
+                    "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5544772186835!2d74.3487!3d31.5126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzQ1LjQiTiA3NMKwMjAnNTUuMyJF!5e0!3m2!1sen!2spk!4v1620000000000!5m2!1sen!2spk"
+                }
+            }
+        ]
+    },
+    {
+        "route": "/policies",
+        "title": "Policies",
+        "seo_description": "Review shipping, exchange, and privacy policies.",
+        "seo_keywords": "refund, exchange, shipping fee, privacy",
+        "is_published": True,
+        "components": [
+            {
+                "component_name": "POLICIES",
+                "sort_order": 10,
+                "is_active": True,
+                "content": {
+                    "shipping_title": "Shipping Policy",
+                    "shipping_content": "We offer delivery across Pakistan. Orders above Rs. 5,000 qualify for free shipping. For orders below the threshold, a flat rate of Rs. 200 is charged. Standard delivery time is 2-4 working days for major cities (Karachi, Lahore, Islamabad) and 3-6 days for other regions.",
+                    "returns_title": "Exchange & Return Policy",
+                    "returns_content": "Due to the intimate nature of personal fragrances, we only accept exchanges or returns for items that are damaged in transit or shipped incorrectly. Please inspect your order upon receipt and contact us via WhatsApp (0316-1744253) within 48 hours of delivery with photographic evidence.",
+                    "privacy_title": "Privacy & Security Policy",
+                    "privacy_content": "Your security is our priority. Customer checkout data, including names, phone numbers, and delivery addresses, are encrypted in transit and at rest using AES-256 Fernet cryptography. We do not store or process your banking/credit card credentials on our servers."
+                }
+            }
+        ]
+    }
+]
+
+DESIGN_TOKENS_DATA = [
+    {"token_group": "colors", "token_key": "background_color", "token_value": "#FAF8F5", "description": "Global page background color"},
+    {"token_group": "colors", "token_key": "primary_color", "token_value": "#1C1917", "description": "Primary text/accent color"},
+    {"token_group": "colors", "token_key": "secondary_color", "token_value": "#D97706", "description": "Gold highlight color"},
+    {"token_group": "fonts", "token_key": "font_family_serif", "token_value": "'Playfair Display', Georgia, serif", "description": "Heading font family"},
+    {"token_group": "fonts", "token_key": "font_family_sans", "token_value": "'Inter', system-ui, sans-serif", "description": "Body font family"},
+    {"token_group": "dimensions", "token_key": "container_max_width", "token_value": "1200px", "description": "Maximum width for container elements"},
+    {"token_group": "dimensions", "token_key": "border_radius_stitch", "token_value": "0px", "description": "Button and input border radius"}
+]
+
+NAVIGATION_LINKS_DATA = [
+    # Header
+    {"label": "Home", "url": "/", "menu_type": "header", "sort_order": 1, "is_active": True},
+    {"label": "Collections", "url": "#collection", "menu_type": "header", "sort_order": 2, "is_active": True},
+    {"label": "Our Story", "url": "/about", "menu_type": "header", "sort_order": 3, "is_active": True},
+    {"label": "Contact", "url": "/contact", "menu_type": "header", "sort_order": 4, "is_active": True},
+    # Footer Quick Links
+    {"label": "Shop", "url": "/#collection", "menu_type": "footer_quick_links", "sort_order": 1, "is_active": True},
+    {"label": "About Us", "url": "/about", "menu_type": "footer_quick_links", "sort_order": 2, "is_active": True},
+    {"label": "Contact Us", "url": "/contact", "menu_type": "footer_quick_links", "sort_order": 3, "is_active": True},
+    # Footer Policies
+    {"label": "Return & Exchange", "url": "/policies", "menu_type": "footer_policies", "sort_order": 1, "is_active": True},
+    {"label": "Shipping Policy", "url": "/policies", "menu_type": "footer_policies", "sort_order": 2, "is_active": True},
+    {"label": "Privacy Policy", "url": "/policies", "menu_type": "footer_policies", "sort_order": 3, "is_active": True}
+]
+
 
 def seed_database():
     """Drop and recreate all tables, then seed them."""
@@ -280,13 +641,55 @@ def seed_database():
                     review = Review(**rev_data, perfume_id=perf_id)
                     db.add(review)
 
-        # 4. Seed Page Contents
+        # 4. Seed Page Contents (legacy)
         for page_data in PAGES_DATA:
             page = PageContent(**page_data)
             db.add(page)
 
+        # 5. Seed Component Registry
+        components_map = {}
+        for registry_data in COMPONENTS_REGISTRY_DATA:
+            comp = ComponentRegistry(**registry_data)
+            db.add(comp)
+            db.flush()
+            components_map[comp.name] = comp.id
+
+        # 6. Seed Pages & Page Components
+        for page_rel in PAGES_RELATIONAL_DATA:
+            page_obj = Page(
+                route=page_rel["route"],
+                title=page_rel["title"],
+                seo_description=page_rel.get("seo_description"),
+                seo_keywords=page_rel.get("seo_keywords"),
+                is_published=page_rel["is_published"]
+            )
+            db.add(page_obj)
+            db.flush()
+
+            for comp_item in page_rel["components"]:
+                comp_id = components_map.get(comp_item["component_name"])
+                if comp_id:
+                    page_comp = PageComponent(
+                        page_id=page_obj.id,
+                        component_id=comp_id,
+                        sort_order=comp_item["sort_order"],
+                        content_json=json.dumps(comp_item["content"]),
+                        is_active=comp_item["is_active"]
+                    )
+                    db.add(page_comp)
+
+        # 7. Seed Design Tokens
+        for token_data in DESIGN_TOKENS_DATA:
+            token = DesignToken(**token_data)
+            db.add(token)
+
+        # 8. Seed Navigation Links
+        for nav_data in NAVIGATION_LINKS_DATA:
+            nav = NavigationLink(**nav_data)
+            db.add(nav)
+
         db.commit()
-        print("[SUCCESS] Database fully seeded with collections, perfumes, reviews, and page contents!")
+        print("[SUCCESS] Database fully seeded with collections, perfumes, reviews, page contents, components registry, relational layouts, design tokens, and navigation links!")
 
     except Exception as e:
         db.rollback()

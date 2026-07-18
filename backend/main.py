@@ -31,6 +31,7 @@ from database import init_db
 from routes.perfumes import router as perfumes_router
 from routes.orders import router as orders_router
 from routes.admin import router as admin_router
+from routes.cms import router as cms_router
 from seed import seed_database
 
 
@@ -198,6 +199,7 @@ async def security_headers_middleware(request: Request, call_next):
 app.include_router(perfumes_router)
 app.include_router(orders_router)
 app.include_router(admin_router)
+app.include_router(cms_router)
 
 
 # ---------------------------------------------------------------------------
@@ -230,6 +232,18 @@ async def serve_frontend():
     return JSONResponse(
         {"message": "Scentice API is running. Frontend not found."},
         status_code=200
+    )
+
+
+@app.get("/product")
+async def serve_product():
+    """Serve the product detail page."""
+    product_path = frontend_dir / "product.html"
+    if product_path.exists():
+        return FileResponse(str(product_path), media_type="text/html")
+    return JSONResponse(
+        {"message": "Product detail page not found."},
+        status_code=404
     )
 
 

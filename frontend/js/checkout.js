@@ -6,64 +6,80 @@
 
 const Checkout = (() => {
     // DOM
-    const modal = document.getElementById('checkout-modal');
-    const panel = document.getElementById('checkout-panel');
-    const backdrop = document.getElementById('checkout-backdrop');
-    const closeBtn = document.getElementById('checkout-close');
-    const form = document.getElementById('checkout-form');
-    const summaryEl = document.getElementById('checkout-summary');
-    const provinceSelect = document.getElementById('checkout-province');
-    const citySelect = document.getElementById('checkout-city');
-    const paymentOptions = document.getElementById('payment-options');
-    const walletDetails = document.getElementById('wallet-details');
-    const bankDetails = document.getElementById('bank-details');
-    const txidInput = document.getElementById('checkout-txid');
-    const placeOrderBtn = document.getElementById('place-order-btn');
-    const confirmationPanel = document.getElementById('order-confirmation');
-    const confirmationRef = document.getElementById('confirmation-ref-number');
-    const confirmationDone = document.getElementById('confirmation-done');
-    const trackForm = document.getElementById('track-form');
-    const trackRefInput = document.getElementById('track-ref-input');
-    const trackResult = document.getElementById('track-result');
+    let modal = null;
+    let panel = null;
+    let backdrop = null;
+    let closeBtn = null;
+    let form = null;
+    let summaryEl = null;
+    let provinceSelect = null;
+    let citySelect = null;
+    let paymentOptions = null;
+    let walletDetails = null;
+    let bankDetails = null;
+    let txidInput = null;
+    let placeOrderBtn = null;
+    let confirmationPanel = null;
+    let confirmationRef = null;
+    let confirmationDone = null;
+    let trackForm = null;
+    let trackRefInput = null;
+    let trackResult = null;
+    let listenersBound = false;
 
     // Province/City data (loaded from API)
     let provinceCityMap = {};
 
     // ── Init ──────────────────────────────────────────────────────────
     function init() {
+        modal = document.getElementById('checkout-modal');
+        panel = document.getElementById('checkout-panel');
+        backdrop = document.getElementById('checkout-backdrop');
+        closeBtn = document.getElementById('checkout-close');
+        form = document.getElementById('checkout-form');
+        summaryEl = document.getElementById('checkout-summary');
+        provinceSelect = document.getElementById('checkout-province');
+        citySelect = document.getElementById('checkout-city');
+        paymentOptions = document.getElementById('payment-options');
+        walletDetails = document.getElementById('wallet-details');
+        bankDetails = document.getElementById('bank-details');
+        txidInput = document.getElementById('checkout-txid');
+        placeOrderBtn = document.getElementById('place-order-btn');
+        confirmationPanel = document.getElementById('order-confirmation');
+        confirmationRef = document.getElementById('confirmation-ref-number');
+        confirmationDone = document.getElementById('confirmation-done');
+        trackForm = document.getElementById('track-form');
+        trackRefInput = document.getElementById('track-ref-input');
+        trackResult = document.getElementById('track-result');
+
         loadProvinces();
         setupEventListeners();
     }
 
     // ── Event Listeners ──────────────────────────────────────────────
     function setupEventListeners() {
-        closeBtn?.addEventListener('click', close);
-        backdrop?.addEventListener('click', close);
-
-        // Province → City cascading
-        provinceSelect?.addEventListener('change', handleProvinceChange);
-
-        // Payment method toggle
-        paymentOptions?.addEventListener('change', handlePaymentChange);
-
-        // Form submit
-        form?.addEventListener('submit', handleFormSubmit);
-
-        // Confirmation done button
-        confirmationDone?.addEventListener('click', () => {
-            close();
-            Cart.clearCart();
-        });
-
-        // Order tracking
-        trackForm?.addEventListener('submit', handleTrackSubmit);
-
-        // Keyboard: Escape to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+        if (!listenersBound) {
+            closeBtn?.addEventListener('click', close);
+            backdrop?.addEventListener('click', close);
+            provinceSelect?.addEventListener('change', handleProvinceChange);
+            paymentOptions?.addEventListener('change', handlePaymentChange);
+            form?.addEventListener('submit', handleFormSubmit);
+            confirmationDone?.addEventListener('click', () => {
                 close();
-            }
-        });
+                Cart.clearCart();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    close();
+                }
+            });
+            listenersBound = true;
+        }
+
+        if (trackForm) {
+            trackForm.removeEventListener('submit', handleTrackSubmit);
+            trackForm.addEventListener('submit', handleTrackSubmit);
+        }
     }
 
     // ── Open / Close ─────────────────────────────────────────────────

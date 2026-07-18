@@ -116,265 +116,9 @@
     </header>
 
     <!-- ================================================================== -->
-    <!-- HERO SECTION                                                        -->
+    <!-- DYNAMIC CMS CONTENT                                                -->
     <!-- ================================================================== -->
-    <section class="relative min-height-screen flex items-center justify-center overflow-hidden" id="hero" style="min-height: 100vh;">
-        <canvas class="absolute top-0 left-0 w-full h-full z-[3] pointer-events-none" id="hero-particles"></canvas>
-        <div class="absolute top-0 left-0 w-full h-full z-[1]">
-            <img class="w-full h-full object-cover object-center" src="/static/images/hero_banner.png" alt="Scentice luxury perfume collection" loading="eager" width="1920" height="1080">
-        </div>
-        <div class="absolute top-0 left-0 w-full h-full z-[2] bg-gradient-to-b from-background/30 via-background/60 to-background"></div>
-        
-        <div class="relative z-[4] text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
-            <p class="font-semibold text-[10px] tracking-[0.4em] text-secondary uppercase mb-6 animate-fade-up">Every Scent Tells A Story</p>
-            <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-light text-on-background mb-8 leading-tight animate-fade-up delay-1">
-                Discover Your<br>
-                <span class="text-secondary font-medium tracking-wide">Signature Scent</span>
-            </h1>
-            <p class="text-on-surface-variant max-w-xl text-sm sm:text-base leading-relaxed mb-10 animate-fade-up delay-2">
-                Hand-crafted luxury fragrances from Pakistan's finest perfume house. Engineered with premium ingredients for an unforgettable impression.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center w-full max-w-md animate-fade-up delay-3">
-                <a href="#collection" class="btn-primary-stitch w-full sm:w-auto uppercase tracking-[0.15em] text-center">Explore Collection</a>
-                <a href="#quiz-section" class="btn-secondary-stitch w-full sm:w-auto uppercase tracking-[0.15em] text-center">Find Your Scent</a>
-            </div>
-        </div>
-        
-        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-[4] text-center text-outline text-[10px] tracking-widest uppercase animate-fade-up delay-4 flex flex-col items-center">
-            <span>Scroll to explore</span>
-            <div class="w-[1px] h-10 bg-gradient-to-b from-secondary to-transparent mt-2 anim-scroll-pulse"></div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- COLLECTION SECTION                                                  -->
-    <!-- ================================================================== -->
-    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-24 md:py-32" id="collection">
-        <div class="text-center mb-16 max-w-2xl mx-auto">
-            <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">THE COLLECTION</p>
-            <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Luxury Fragrances</h2>
-            <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed">
-                Each bottle is a physical artifact. Crafted with the world's finest essential oils, designed for those who refuse to blend in.
-            </p>
-        </div>
-
-        <!-- Scent Group Filters -->
-        <div class="flex flex-wrap justify-center gap-3 mb-16" id="filter-bar">
-            <button class="filter-btn-stitch active" data-filter="all">All</button>
-            <button class="filter-btn-stitch" data-filter="Woody">Woody</button>
-            <button class="filter-btn-stitch" data-filter="Floral">Floral</button>
-            <button class="filter-btn-stitch" data-filter="Spicy">Spicy</button>
-            <button class="filter-btn-stitch" data-filter="Citrus">Citrus</button>
-        </div>
-
-        <!-- Product Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12" id="product-grid">
-            <div class="col-span-full text-center py-20 text-on-surface-variant" id="product-loader">
-                <div class="w-10 h-10 border-2 border-secondary/20 border-t-secondary rounded-full animate-spin mx-auto mb-4"></div>
-                <p class="font-semibold text-xs tracking-[0.1em] uppercase">Loading Fragrances...</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SCENT FINDER QUIZ SECTION                                           -->
-    <!-- ================================================================== -->
-    <section class="relative py-28 md:py-36 overflow-hidden" id="quiz-section">
-        <div class="absolute top-0 left-0 w-full h-full z-[1]">
-            <img class="w-full h-full object-cover" src="/static/images/scent_quiz_bg.png" alt="Golden smoke background" loading="lazy" width="1024" height="1024">
-        </div>
-        <div class="absolute top-0 left-0 w-full h-full z-[2] bg-background/80"></div>
-        <div class="relative z-[3] max-w-container-max mx-auto px-4 text-center">
-            <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">DISCOVER</p>
-            <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6 text-on-background">Find Your Signature Scent</h2>
-            <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-10">
-                Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.
-            </p>
-            <button class="btn-primary-stitch px-10 py-5 inline-flex items-center gap-3" id="start-quiz-btn">
-                <span>Start the Quiz</span>
-                <span class="material-symbols-outlined scale-90">arrow_right_alt</span>
-            </button>
-        </div>
-    </section>
-
-    <!-- Quiz Modal -->
-    <div class="fixed inset-0 z-[100] items-center justify-center hidden" id="quiz-modal">
-        <div class="absolute inset-0 bg-surface-container/85 backdrop-blur-md" id="quiz-modal-backdrop"></div>
-        <div class="relative w-[90%] max-w-[560px] max-h-[90vh] overflow-y-auto bg-surface-container-low border border-secondary/20 p-6 md:p-10 z-[101] shadow-2xl animate-slide-up">
-            <button class="absolute top-6 right-6 text-2xl text-on-surface-variant hover:text-secondary duration-200" id="quiz-close" aria-label="Close quiz">&times;</button>
-
-            <!-- Progress Bar -->
-            <div class="h-[2px] bg-secondary/10 w-full mb-2 overflow-hidden">
-                <div class="h-full bg-secondary transition-all duration-300" id="quiz-progress-bar" style="width: 33%"></div>
-            </div>
-            <p class="text-[10px] font-semibold tracking-[0.1em] text-outline text-center uppercase mb-8" id="quiz-step-label">Step 1 of 3</p>
-
-            <!-- Step 1: Occasion -->
-            <div class="quiz-step active" id="quiz-step-1">
-                <h3 class="font-serif text-2xl text-center mb-2">What's the occasion?</h3>
-                <p class="text-xs text-on-surface-variant text-center mb-8">How do you want to feel when wearing this fragrance?</p>
-                <div class="flex flex-col gap-4">
-                    <button class="quiz-option-stitch text-left" data-value="evening">
-                        <span class="text-xl">🌙</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Evening Gala / Special Events</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Powerful, luxurious, head-turning</span>
-                        </div>
-                    </button>
-                    <button class="quiz-option-stitch text-left" data-value="office">
-                        <span class="text-xl">💼</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Office / Professional Wear</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Refined, elegant, respected</span>
-                        </div>
-                    </button>
-                    <button class="quiz-option-stitch text-left" data-value="casual">
-                        <span class="text-xl">☀️</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Casual Day / Fresh Outings</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Light, energizing, inviting</span>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 2: Note Preferences -->
-            <div class="quiz-step" id="quiz-step-2">
-                <h3 class="font-serif text-2xl text-center mb-2">What scent family attracts you?</h3>
-                <p class="text-xs text-on-surface-variant text-center mb-8">Trust your instinct — there's no wrong answer.</p>
-                <div class="flex flex-col gap-4">
-                    <button class="quiz-option-stitch text-left" data-value="earthy">
-                        <span class="text-xl">🪵</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Earthy &amp; Rich</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Oud, Sandalwood, Leather, Amber</span>
-                        </div>
-                    </button>
-                    <button class="quiz-option-stitch text-left" data-value="floral">
-                        <span class="text-xl">🌸</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Floral &amp; Sweet</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Jasmine, Rose, Vanilla, Tuberose</span>
-                        </div>
-                    </button>
-                    <button class="quiz-option-stitch text-left" data-value="fresh">
-                        <span class="text-xl">🍋</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Citrus &amp; Fresh</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Bergamot, Sea Salt, Lime, Mint</span>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Step 3: Intensity -->
-            <div class="quiz-step" id="quiz-step-3">
-                <h3 class="font-serif text-2xl text-center mb-2">How intense should it be?</h3>
-                <p class="text-xs text-on-surface-variant text-center mb-8">Choose your sillage — the trail you leave behind.</p>
-                <div class="flex flex-col gap-4">
-                    <button class="quiz-option-stitch text-left" data-value="beast">
-                        <span class="text-xl">🔥</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Beast Mode</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">24+ hour longevity, heavy projection, fills every room</span>
-                        </div>
-                    </button>
-                    <button class="quiz-option-stitch text-left" data-value="moderate">
-                        <span class="text-xl">✨</span>
-                        <div>
-                            <span class="block font-semibold text-sm">Moderate Trail</span>
-                            <span class="block text-xs text-on-surface-variant mt-1">Subtle, clean, elegant — noticed up close</span>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Result -->
-            <div class="quiz-step" id="quiz-result">
-                <h3 class="font-serif text-2xl text-center mb-4">Your Perfect Match</h3>
-                <div class="bg-surface border border-secondary/20 p-6 text-center" id="quiz-result-card">
-                    <!-- Populated by quiz.js -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================================================================== -->
-    <!-- OUR STORY SECTION                                                   -->
-    <!-- ================================================================== -->
-    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-24 md:py-32" id="story">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div class="lg:col-span-6 reveal-left">
-                <div class="relative overflow-hidden border border-secondary/20 bg-surface-container-low p-2">
-                    <img class="w-full h-auto object-cover" src="/static/images/gift_set.png" alt="Scentice gift set with branded packaging" loading="lazy" width="800" height="800">
-                </div>
-            </div>
-            
-            <div class="lg:col-span-6 flex flex-col justify-center reveal-right">
-                <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">OUR STORY</p>
-                <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Every Scent Tells A Story</h2>
-                
-                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-6">
-                    Born in the heart of Pakistan, Scentice was created with a singular vision — to craft fragrances that don't just smell extraordinary, but tell a story. Your story.
-                </p>
-                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-6">
-                    Each bottle is a physical artifact. We source the world's finest ingredients — from Bulgarian Rose fields to the ancient Oud forests of Southeast Asia — and blend them into compositions that linger in memory long after you've left the room.
-                </p>
-                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed mb-8">
-                    Our signature 50ml bottles, with their iconic golden orb caps, are designed to be as visually stunning as the scents within. Because luxury isn't just about what you smell — it's about how you feel.
-                </p>
-
-                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-outline-variant/30">
-                    <div>
-                        <span class="font-serif text-3xl md:text-4xl text-secondary block">8</span>
-                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Signature Scents</span>
-                    </div>
-                    <div>
-                        <span class="font-serif text-3xl md:text-4xl text-secondary block">50<small class="text-xs uppercase">ml</small></span>
-                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Premium Bottles</span>
-                    </div>
-                    <div>
-                        <span class="font-serif text-3xl md:text-4xl text-secondary block">24<small class="text-xs uppercase">h+</small></span>
-                        <span class="font-semibold text-[10px] tracking-widest text-outline uppercase block mt-1">Lasting Power</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- COLLECTION LINEUP BANNER                                            -->
-    <!-- ================================================================== -->
-    <section class="max-w-container-max mx-auto px-4 md:px-margin-desktop pb-24">
-        <div class="border border-secondary/15 overflow-hidden">
-            <img class="w-full h-auto" src="/static/images/collection_lineup.png" alt="Complete Scentice perfume collection lineup" loading="lazy" width="1920" height="600">
-        </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- ORDER TRACKING SECTION                                              -->
-    <!-- ================================================================== -->
-    <section class="bg-surface-container-low py-24 md:py-32" id="track-order">
-        <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
-            <div class="text-center mb-16 max-w-2xl mx-auto">
-                <p class="font-semibold text-[10px] tracking-[0.3em] text-secondary uppercase mb-3">ORDER STATUS</p>
-                <h2 class="font-serif text-3xl sm:text-5xl font-light mb-6">Track Your Order</h2>
-                <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed">
-                    Enter your order reference number to check the current verification or delivery status.
-                </p>
-            </div>
-            
-            <div class="max-w-lg mx-auto">
-                <form class="flex flex-col sm:flex-row gap-3 w-full" id="track-form">
-                    <input type="text" id="track-ref-input" class="flex-1 bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-6 py-4 uppercase text-xs tracking-wider outline-none rounded-none" placeholder="e.g. SCT-KHI-4F2A9B7C1E" maxlength="30" required>
-                    <button type="submit" class="btn-primary-stitch sm:w-auto w-full tracking-[0.2em] uppercase">Track</button>
-                </form>
-                <div class="mt-8 border border-secondary/20 p-6 bg-background hidden" id="track-result">
-                    <!-- Populated by checkout.js -->
-                </div>
-            </div>
-        </div>
-    </section>
+    <main id="cms-content"></main>
 
     <!-- ================================================================== -->
     <!-- FOOTER                                                              -->
@@ -625,6 +369,100 @@
     </div>
 
     <!-- ================================================================== -->
+    <!-- QUIZ MODAL                                                          -->
+    <!-- ================================================================== -->
+    <div class="fixed inset-0 z-[100] items-center justify-center hidden" id="quiz-modal">
+        <div class="absolute inset-0 bg-surface-container/85 backdrop-blur-md" id="quiz-modal-backdrop"></div>
+        <div class="relative w-[90%] max-w-[560px] max-h-[90vh] overflow-y-auto bg-surface-container-low border border-secondary/20 p-6 md:p-10 z-[101] shadow-2xl animate-slide-up">
+            <button class="absolute top-6 right-6 text-2xl text-on-surface-variant hover:text-secondary duration-200" id="quiz-close" aria-label="Close quiz">&times;</button>
+
+            <!-- Step Label / Indicator -->
+            <div class="mb-8" id="quiz-step-indicator">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[9px] font-semibold tracking-[0.2em] text-outline uppercase" id="quiz-step-label">Step 1 of 3</span>
+                    <span class="text-[9px] font-semibold tracking-[0.2em] text-secondary uppercase">Scent Matcher</span>
+                </div>
+                <div class="h-[2px] bg-outline-variant/30 w-full relative">
+                    <div class="h-full bg-secondary transition-all duration-300 w-1/3" id="quiz-progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- STEP 1: Occasion -->
+            <div class="space-y-6" id="quiz-step-1">
+                <div class="text-center">
+                    <h4 class="font-serif text-2xl mb-2 text-on-surface">Choose Your Vibe</h4>
+                    <p class="text-xs text-on-surface-variant">Where are you planning to wear this fragrance?</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="casual">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Casual Daily / Brunch</span>
+                        <span class="material-symbols-outlined text-outline">sailing</span>
+                    </button>
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="office">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Formal Wear / Office</span>
+                        <span class="material-symbols-outlined text-outline">business_center</span>
+                    </button>
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="evening">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Formal Dinners / Dates</span>
+                        <span class="material-symbols-outlined text-outline">nights_stay</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Note Preferences -->
+            <div class="space-y-6 hidden" id="quiz-step-2">
+                <div class="text-center">
+                    <h4 class="font-serif text-2xl mb-2 text-on-surface">Preferred Note Group</h4>
+                    <p class="text-xs text-on-surface-variant">What kind of smells are you naturally drawn to?</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="fresh">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Fresh Citrus / Aquatics</span>
+                        <span class="material-symbols-outlined text-outline">water_drop</span>
+                    </button>
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="floral">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Elegant Florals / Sweet Roses</span>
+                        <span class="material-symbols-outlined text-outline">local_flower_shop</span>
+                    </button>
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="earthy">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Earthy Oud / Smokey Woods</span>
+                        <span class="material-symbols-outlined text-outline">forest</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Intensity -->
+            <div class="space-y-6 hidden" id="quiz-step-3">
+                <div class="text-center">
+                    <h4 class="font-serif text-2xl mb-2 text-on-surface">Sillage Projection</h4>
+                    <p class="text-xs text-on-surface-variant">How prominent should your scent bubble be?</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="moderate">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Subtle Projection (Intimate)</span>
+                        <span class="material-symbols-outlined text-outline">visibility_off</span>
+                    </button>
+                    <button class="quiz-option-stitch w-full flex items-center justify-between p-4 bg-surface-container-low border border-secondary/20 hover:border-secondary transition duration-200" data-value="beast">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Beast Mode (Room Filler)</span>
+                        <span class="material-symbols-outlined text-outline">volume_up</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RECOMMENDATION RESULT -->
+            <div class="space-y-6 hidden" id="quiz-result">
+                <div class="text-center">
+                    <p class="text-[9px] font-semibold tracking-[0.2em] text-secondary uppercase mb-2">Our Signature Recommendation</p>
+                    <h4 class="font-serif text-3xl text-on-surface mb-6">Your Olfactory Match</h4>
+                </div>
+                <div class="border border-secondary/20 p-6 bg-surface-container-lowest flex flex-col sm:flex-row gap-6 items-center" id="quiz-result-card">
+                    <!-- Populated dynamically via quiz.js -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
     <!-- TOAST CONTAINER                                                     -->
     <!-- ================================================================== -->
     <div class="fixed bottom-6 right-6 z-[300] flex flex-col-reverse gap-3 pointer-events-none" id="toast-container"></div>
@@ -637,6 +475,7 @@
     <script src="/js/cart.js"></script>
     <script src="/js/quiz.js"></script>
     <script src="/js/checkout.js"></script>
+    <script src="/js/cms_interpreter.js"></script>
 
 </body>
 </html>

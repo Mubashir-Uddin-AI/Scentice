@@ -5,6 +5,20 @@
  */
 
 const AdminPortal = (() => {
+    // Automatically redirect API calls to local server if opened via file:// protocol or port mismatch
+    const originalFetch = window.fetch;
+    window.fetch = function(input, init) {
+        let url = input;
+        if (typeof url === 'string' && url.startsWith('/api')) {
+            const isLocalFile = window.location.protocol === 'file:';
+            const isPortMismatch = window.location.port === '8000';
+            if (isLocalFile || isPortMismatch) {
+                url = 'http://127.0.0.1:8080' + url;
+            }
+        }
+        return originalFetch(url, init);
+    };
+
     // State
     let token = localStorage.getItem('scentice_admin_token');
     let activeTab = 'dashboard';
@@ -110,25 +124,32 @@ const AdminPortal = (() => {
         }
 
         if (logoutBtn) {
-            logoutBtn.addEventListener('click', () => {
+            const logoutAction = () => {
                 localStorage.removeItem('scentice_admin_token');
                 token = null;
                 showLogin();
                 if (typeof Toast !== 'undefined') Toast.show('Logged out successfully', 'info');
-            });
+            };
+            const btn = logoutBtn.querySelector('button');
+            if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); logoutAction(); });
+            logoutBtn.addEventListener('click', logoutAction);
         }
     }
 
     // ── Tab Switching & Routing ───────────────────────────────────────
     function setupTabListeners() {
         sidebarMenuItems.forEach(item => {
-            item.addEventListener('click', () => {
+            const btn = item.querySelector('button');
+            const handler = (e) => {
+                e.stopPropagation();
                 sidebarMenuItems.forEach(mi => mi.classList.remove('active'));
                 item.classList.add('active');
                 
                 const tab = item.dataset.tab;
                 loadTab(tab);
-            });
+            };
+            if (btn) btn.addEventListener('click', handler);
+            item.addEventListener('click', handler);
         });
     }
 
@@ -465,6 +486,9 @@ const AdminPortal = (() => {
     }
 
     // ── Page Content Config Management ────────────────────────────────
+    let registeredComponents = [];
+    let activeComponents = [];
+
     function setupPagesEditor() {
         if (!selectPageKey) return;
         
@@ -474,164 +498,322 @@ const AdminPortal = (() => {
         // Load listener
         selectPageKey.removeEventListener('change', onPageKeySelect);
         selectPageKey.addEventListener('change', onPageKeySelect);
+
+        // Add Component to Page Button
+        const btnAddCompToPage = document.getElementById('btn-add-comp-to-page');
+        if (btnAddCompToPage) {
+            const newBtn = btnAddCompToPage.cloneNode(true);
+            btnAddCompToPage.parentNode.replaceChild(newBtn, btnAddCompToPage);
+            newBtn.addEventListener('click', addComponentToPage);
+        }
     }
 
     async function onPageKeySelect() {
-        const key = selectPageKey.value;
-        if (!key) {
+        const route = selectPageKey.value;
+        if (!route) {
             pageContentEditor.style.display = 'none';
             return;
         }
 
-        activePageKey = key;
+        activePageKey = route;
         pageContentEditor.style.display = 'block';
-        editorDynamicFields.innerHTML = '<p>Loading page details...</p>';
+        editorDynamicFields.innerHTML = '<p>Loading layout configuration...</p>';
 
         try {
-            const res = await fetch(`/api/pages/${key}`);
-            if (!res.ok) throw new Error();
+            // 1. Fetch Registered Components (schemas)
+            const compRes = await fetch('/api/cms/components');
+            if (!compRes.ok) throw new Error('Failed to fetch components registry');
+            registeredComponents = await compRes.json();
 
-            const data = await res.json();
-            activePageData = data;
+            // Populate the "Choose Component" dropdown
+            const selectAddComp = document.getElementById('select-add-component');
+            if (selectAddComp) {
+                selectAddComp.innerHTML = '<option value="">-- Choose Component --</option>';
+                registeredComponents.forEach(c => {
+                    selectAddComp.innerHTML += `<option value="${c.name}">${c.name} - ${c.description || ''}</option>`;
+                });
+            }
+
+            // 2. Fetch page layout
+            const layoutRes = await fetch(`/api/layout?route=${encodeURIComponent(route)}`);
+            let layoutData = { page: { title: 'New Route', seo_description: '', seo_keywords: '', is_published: true }, components: [] };
             
-            editorTitleInput.value = data.title;
-            editorHeading.textContent = `Configure Section: ${data.title}`;
+            if (layoutRes.ok) {
+                layoutData = await layoutRes.json();
+            } else if (layoutRes.status !== 404) {
+                throw new Error('Failed to fetch layout');
+            }
 
-            const content = JSON.parse(data.content_json);
-            renderEditorFields(key, content);
-        } catch(e) {
-            console.error(e);
-            editorDynamicFields.innerHTML = '<p style="color:var(--error);">Failed to load page config.</p>';
+            // Populate metadata inputs
+            editorTitleInput.value = layoutData.page.title || '';
+            document.getElementById('editor-seo-desc').value = layoutData.page.seo_description || '';
+            document.getElementById('editor-seo-keys').value = layoutData.page.seo_keywords || '';
+            document.getElementById('editor-published').checked = layoutData.page.is_published !== false;
+
+            // Cache active components
+            activeComponents = layoutData.components.map(c => ({
+                name: c.name,
+                sort_order: c.sort_order,
+                content: c.content,
+                is_active: c.is_active !== false
+            }));
+
+            renderActiveComponents();
+
+        } catch (err) {
+            console.error('Setup pages editor error:', err);
+            editorDynamicFields.innerHTML = `<p style="color:var(--error);">${escapeHtml(err.message || 'Error occurred')}</p>`;
         }
     }
 
-    function renderEditorFields(key, content) {
+    function renderActiveComponents() {
         editorDynamicFields.innerHTML = '';
-
-        if (key === 'about') {
-            editorDynamicFields.innerHTML = `
-                <div class="form-group">
-                    <label>Story Subtitle Header</label>
-                    <input type="text" id="about-story-title" class="form-input" value="${escapeHtml(content.story_title || '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Paragraph 1 (Main Introduction)</label>
-                    <textarea id="about-p1" class="form-textarea" rows="3" required>${escapeHtml(content.paragraphs ? content.paragraphs[0] : '')}</textarea>
-                </div>
-                <div class="form-group">
-                    <label>Paragraph 2 (Sourcing and Craft)</label>
-                    <textarea id="about-p2" class="form-textarea" rows="3" required>${escapeHtml(content.paragraphs ? content.paragraphs[1] : '')}</textarea>
-                </div>
-                <div class="form-group">
-                    <label>Paragraph 3 (Packaging & Core Sillage)</label>
-                    <textarea id="about-p3" class="form-textarea" rows="3" required>${escapeHtml(content.paragraphs ? content.paragraphs[2] : '')}</textarea>
-                </div>
-                
-                <h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--gold); margin:20px 0 10px 0;">Stats Counter Metrics</h4>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Stat 1 Number (e.g. 8)</label>
-                        <input type="text" id="about-s1-num" class="form-input" value="${escapeHtml(content.stats ? content.stats[0].number : '')}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Stat 1 Label (e.g. Signature Scents)</label>
-                        <input type="text" id="about-s1-lbl" class="form-input" value="${escapeHtml(content.stats ? content.stats[0].label : '')}" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Stat 2 Number (e.g. 50ml)</label>
-                        <input type="text" id="about-s2-num" class="form-input" value="${escapeHtml(content.stats ? content.stats[1].number : '')}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Stat 2 Label (e.g. Premium Bottles)</label>
-                        <input type="text" id="about-s2-lbl" class="form-input" value="${escapeHtml(content.stats ? content.stats[1].label : '')}" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Stat 3 Number (e.g. 24h+)</label>
-                        <input type="text" id="about-s3-num" class="form-input" value="${escapeHtml(content.stats ? content.stats[2].number : '')}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Stat 3 Label (e.g. Lasting Power)</label>
-                        <input type="text" id="about-s3-lbl" class="form-input" value="${escapeHtml(content.stats ? content.stats[2].label : '')}" required>
-                    </div>
-                </div>
-                
-                <div class="form-group" style="margin-top:15px;">
-                    <label>Founder's Message / Motto Quote</label>
-                    <input type="text" id="about-founder" class="form-input" value="${escapeHtml(content.founder_message || '')}">
-                </div>
-            `;
-        } else if (key === 'contact') {
-            editorDynamicFields.innerHTML = `
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Support Phone Number</label>
-                        <input type="text" id="contact-phone" class="form-input" value="${escapeHtml(content.phone || '')}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>WhatsApp Link Mobile ID (e.g. 923161744253)</label>
-                        <input type="text" id="contact-whatsapp" class="form-input" value="${escapeHtml(content.whatsapp || '')}" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Instagram Handle (e.g. scentice.shop)</label>
-                        <input type="text" id="contact-instagram" class="form-input" value="${escapeHtml(content.instagram || '')}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Support Email Address</label>
-                        <input type="email" id="contact-email" class="form-input" value="${escapeHtml(content.email || '')}" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Store Showroom Address</label>
-                    <input type="text" id="contact-address" class="form-input" value="${escapeHtml(content.address || '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Operating Timings</label>
-                    <input type="text" id="contact-timings" class="form-input" value="${escapeHtml(content.timings || '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Google Maps Embed URL src</label>
-                    <textarea id="contact-map" class="form-textarea" rows="2" required>${escapeHtml(content.map_embed || '')}</textarea>
-                </div>
-            `;
-        } else if (key === 'policies') {
-            editorDynamicFields.innerHTML = `
-                <h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--gold); margin:10px 0;">Shipping Policy Section</h4>
-                <div class="form-group">
-                    <label>Shipping Title</label>
-                    <input type="text" id="policies-ship-title" class="form-input" value="${escapeHtml(content.shipping ? content.shipping.title : '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Shipping Content</label>
-                    <textarea id="policies-ship-content" class="form-textarea" rows="3" required>${escapeHtml(content.shipping ? content.shipping.content : '')}</textarea>
-                </div>
-                
-                <h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--gold); margin:20px 0 10px 0;">Returns & Exchange Section</h4>
-                <div class="form-group">
-                    <label>Returns Title</label>
-                    <input type="text" id="policies-ret-title" class="form-input" value="${escapeHtml(content.returns ? content.returns.title : '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Returns Content</label>
-                    <textarea id="policies-ret-content" class="form-textarea" rows="3" required>${escapeHtml(content.returns ? content.returns.content : '')}</textarea>
-                </div>
-                
-                <h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--gold); margin:20px 0 10px 0;">Privacy & Security Section</h4>
-                <div class="form-group">
-                    <label>Privacy Title</label>
-                    <input type="text" id="policies-priv-title" class="form-input" value="${escapeHtml(content.privacy ? content.privacy.title : '')}" required>
-                </div>
-                <div class="form-group">
-                    <label>Privacy Content</label>
-                    <textarea id="policies-priv-content" class="form-textarea" rows="3" required>${escapeHtml(content.privacy ? content.privacy.content : '')}</textarea>
-                </div>
-            `;
+        if (activeComponents.length === 0) {
+            editorDynamicFields.innerHTML = '<p class="text-on-surface-variant text-center py-6">No components active on this page. Choose a component above to add one.</p>';
+            return;
         }
+
+        // Sort by sort_order
+        activeComponents.sort((a, b) => a.sort_order - b.sort_order);
+
+        activeComponents.forEach((comp, index) => {
+            const registry = registeredComponents.find(c => c.name === comp.name);
+            const schema = registry ? registry.schema : { properties: {} };
+            const prefix = `comp-${index}`;
+
+            const card = document.createElement('div');
+            card.className = 'component-config-card bg-surface-container-lowest p-6';
+            card.style.border = '1px solid var(--admin-border)';
+            card.style.position = 'relative';
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-b:1px solid var(--admin-border); padding-bottom:10px;">
+                    <h5 style="font-family: var(--font-heading); font-size:1.1rem; color:var(--gold); display:flex; align-items:center; gap:10px;">
+                        <span>#${index + 1}: ${comp.name}</span>
+                        <span style="font-size:11px; font-weight:normal; color:var(--muted);">${registry ? registry.description : ''}</span>
+                    </h5>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <div class="form-group" style="margin-bottom:0; display:flex; align-items:center; gap:5px;">
+                            <label style="margin-bottom:0; font-size:11px;">Order:</label>
+                            <input type="number" class="form-input comp-sort-order" value="${comp.sort_order}" style="width:60px; height:28px; padding:0 4px; text-align:center;">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0; display:flex; align-items:center; gap:5px;">
+                            <input type="checkbox" class="comp-is-active" ${comp.is_active ? 'checked' : ''} style="cursor:pointer;">
+                            <label style="margin-bottom:0; font-size:11px; cursor:pointer;">Active</label>
+                        </div>
+                        <button type="button" class="btn-action btn-action-delete delete-active-comp" style="margin:0; padding:4px 8px;">Delete</button>
+                    </div>
+                </div>
+                <div class="component-fields-container">
+                    ${generateFormFields(schema, comp.content, prefix)}
+                </div>
+            `;
+
+            setupComponentCardListeners(card, index, schema, prefix);
+
+            editorDynamicFields.appendChild(card);
+        });
+    }
+
+    function setupComponentCardListeners(card, index, schema, prefix) {
+        // Delete button
+        card.querySelector('.delete-active-comp').addEventListener('click', () => {
+            activeComponents.splice(index, 1);
+            renderActiveComponents();
+        });
+
+        // Sort order input change
+        card.querySelector('.comp-sort-order').addEventListener('change', (e) => {
+            activeComponents[index].sort_order = parseInt(e.target.value) || 0;
+        });
+
+        // Active checkbox change
+        card.querySelector('.comp-is-active').addEventListener('change', (e) => {
+            activeComponents[index].is_active = e.target.checked;
+        });
+
+        // Array Add buttons
+        card.querySelectorAll('.add-array-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const group = btn.closest('.array-object-group');
+                const key = group.dataset.key;
+                const container = group.querySelector('.array-items-container');
+                const idx = container.children.length;
+                
+                const registry = registeredComponents.find(c => c.name === activeComponents[index].name);
+                const propSchema = registry.schema.properties[key].items;
+                const subkeys = Object.keys(propSchema.properties || {});
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'array-item-row';
+                itemRow.dataset.index = idx;
+                itemRow.style.display = 'flex';
+                itemRow.style.gap = '10px';
+                itemRow.style.marginBottom = '8px';
+                itemRow.style.alignItems = 'center';
+
+                itemRow.innerHTML = `
+                    ${subkeys.map(sk => `
+                        <input type="text" placeholder="${sk}" class="form-input array-subfield" data-subkey="${sk}" style="height:36px; padding:0 8px;">
+                    `).join('')}
+                    <button type="button" class="btn-action btn-action-delete remove-array-item" style="margin:0; height:36px; padding:0 12px;">✕</button>
+                `;
+
+                itemRow.querySelector('.remove-array-item').addEventListener('click', () => {
+                    itemRow.remove();
+                });
+
+                container.appendChild(itemRow);
+            });
+        });
+
+        // Array Remove buttons existing
+        card.querySelectorAll('.remove-array-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                btn.closest('.array-item-row').remove();
+            });
+        });
+    }
+
+    function generateFormFields(schema, values, prefix) {
+        let html = '';
+        const props = schema.properties || {};
+        for (const [key, prop] of Object.entries(props)) {
+            const fieldId = `${prefix}-${key}`;
+            const title = prop.title || key;
+            const val = (values && values[key] !== undefined) ? values[key] : (prop.default !== undefined ? prop.default : '');
+
+            if (prop.type === 'boolean') {
+                const checked = val ? 'checked' : '';
+                html += `
+                    <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                        <input type="checkbox" id="${fieldId}" data-key="${key}" data-type="boolean" ${checked} style="width:20px; height:20px; cursor:pointer;">
+                        <label for="${fieldId}" style="margin-bottom:0; cursor:pointer; font-weight:600;">${title}</label>
+                    </div>
+                `;
+            } else if (prop.enum) {
+                html += `
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label for="${fieldId}">${title}</label>
+                        <select id="${fieldId}" data-key="${key}" data-type="enum" class="form-select">
+                            ${prop.enum.map(opt => `<option value="${opt}" ${opt === val ? 'selected' : ''}>${opt}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            } else if (prop.type === 'array') {
+                if (prop.items && prop.items.type === 'string') {
+                    const arrVal = Array.isArray(val) ? val.join('\n') : '';
+                    html += `
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label for="${fieldId}">${title} (One paragraph per line)</label>
+                            <textarea id="${fieldId}" data-key="${key}" data-type="array-string" class="form-textarea" rows="4">${arrVal}</textarea>
+                        </div>
+                    `;
+                } else if (prop.items && prop.items.type === 'object') {
+                    const itemsHtml = (Array.isArray(val) ? val : []).map((item, idx) => {
+                        const itemKeys = Object.keys(prop.items.properties || {});
+                        return `
+                            <div class="array-item-row" data-index="${idx}" style="display:flex; gap:10px; margin-bottom:8px; align-items:center;">
+                                ${itemKeys.map(ik => `
+                                    <input type="text" placeholder="${ik}" class="form-input array-subfield" data-subkey="${ik}" value="${item[ik] || ''}" style="height:36px; padding:0 8px;">
+                                `).join('')}
+                                <button type="button" class="btn-action btn-action-delete remove-array-item" style="margin:0; height:36px; padding:0 12px;">✕</button>
+                            </div>
+                        `;
+                    }).join('');
+
+                    html += `
+                        <div class="form-group array-object-group" data-key="${key}" data-type="array-object" style="margin-bottom:12px; border:1px dashed var(--admin-border); padding:12px;">
+                            <label style="font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span>${title}</span>
+                                <button type="button" class="btn btn-outline btn-sm add-array-item" style="padding:4px 8px; font-size:10px;">+ Add Item</button>
+                            </label>
+                            <div class="array-items-container">
+                                ${itemsHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                const isLong = key.includes('description') || key.includes('subtitle') || key.includes('content') || key.includes('address') || key.includes('founder') || key.includes('timings');
+                if (isLong) {
+                    html += `
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label for="${fieldId}">${title}</label>
+                            <textarea id="${fieldId}" data-key="${key}" data-type="string" class="form-textarea" rows="3">${val}</textarea>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label for="${fieldId}">${title}</label>
+                            <input type="text" id="${fieldId}" data-key="${key}" data-type="string" class="form-input" value="${val}">
+                        </div>
+                    `;
+                }
+            }
+        }
+        return html;
+    }
+
+    function serializeFormFields(prefix, schema, wrapperEl) {
+        const content = {};
+        const props = schema.properties || {};
+        for (const [key, prop] of Object.entries(props)) {
+            const fieldId = `${prefix}-${key}`;
+            const input = wrapperEl.querySelector(`#${fieldId}`);
+
+            if (prop.type === 'boolean') {
+                content[key] = input ? input.checked : false;
+            } else if (prop.enum) {
+                content[key] = input ? input.value : '';
+            } else if (prop.type === 'array') {
+                if (prop.items && prop.items.type === 'string') {
+                    content[key] = input ? input.value.split('\n').map(s => s.trim()).filter(Boolean) : [];
+                } else if (prop.items && prop.items.type === 'object') {
+                    const itemRows = wrapperEl.querySelectorAll(`.array-object-group[data-key="${key}"] .array-item-row`);
+                    const arr = [];
+                    itemRows.forEach(row => {
+                        const obj = {};
+                        row.querySelectorAll('.array-subfield').forEach(sub => {
+                            obj[sub.dataset.subkey] = sub.value;
+                        });
+                        arr.push(obj);
+                    });
+                    content[key] = arr;
+                }
+            } else {
+                content[key] = input ? input.value : '';
+            }
+        }
+        return content;
+    }
+
+    function addComponentToPage() {
+        const selectAddComp = document.getElementById('select-add-component');
+        const name = selectAddComp.value;
+        if (!name) return;
+
+        const registry = registeredComponents.find(c => c.name === name);
+        if (!registry) return;
+
+        const defaultContent = {};
+        const props = registry.schema.properties || {};
+        for (const [key, prop] of Object.entries(props)) {
+            defaultContent[key] = prop.default !== undefined ? prop.default : (prop.type === 'array' ? [] : (prop.type === 'boolean' ? false : ''));
+        }
+
+        const maxSort = activeComponents.reduce((max, c) => Math.max(max, c.sort_order), 0);
+
+        activeComponents.push({
+            name: name,
+            sort_order: maxSort + 10,
+            content: defaultContent,
+            is_active: true
+        });
+
+        selectAddComp.value = '';
+        renderActiveComponents();
     }
 
     async function savePageContent(e) {
@@ -640,58 +822,42 @@ const AdminPortal = (() => {
         saveBtn.disabled = true;
         saveBtn.textContent = 'Saving Changes...';
 
-        let contentObj = {};
-
-        if (activePageKey === 'about') {
-            contentObj = {
-                story_title: document.getElementById('about-story-title').value,
-                paragraphs: [
-                    document.getElementById('about-p1').value,
-                    document.getElementById('about-p2').value,
-                    document.getElementById('about-p3').value
-                ],
-                stats: [
-                    { number: document.getElementById('about-s1-num').value, label: document.getElementById('about-s1-lbl').value },
-                    { number: document.getElementById('about-s2-num').value, label: document.getElementById('about-s2-lbl').value },
-                    { number: document.getElementById('about-s3-num').value, label: document.getElementById('about-s3-lbl').value }
-                ],
-                founder_message: document.getElementById('about-founder').value
-            };
-        } else if (activePageKey === 'contact') {
-            contentObj = {
-                phone: document.getElementById('contact-phone').value,
-                whatsapp: document.getElementById('contact-whatsapp').value,
-                instagram: document.getElementById('contact-instagram').value,
-                email: document.getElementById('contact-email').value,
-                address: document.getElementById('contact-address').value,
-                timings: document.getElementById('contact-timings').value,
-                map_embed: document.getElementById('contact-map').value
-            };
-        } else if (activePageKey === 'policies') {
-            contentObj = {
-                shipping: {
-                    title: document.getElementById('policies-ship-title').value,
-                    content: document.getElementById('policies-ship-content').value
-                },
-                returns: {
-                    title: document.getElementById('policies-ret-title').value,
-                    content: document.getElementById('policies-ret-content').value
-                },
-                privacy: {
-                    title: document.getElementById('policies-priv-title').value,
-                    content: document.getElementById('policies-priv-content').value
-                }
-            };
-        }
-
-        const payload = {
-            title: editorTitleInput.value,
-            content_json: JSON.stringify(contentObj)
-        };
+        const componentCards = editorDynamicFields.querySelectorAll('.component-config-card');
+        const componentsPayload = [];
 
         try {
-            const res = await fetch(`/api/admin/pages/${activePageKey}`, {
-                method: 'PUT',
+            componentCards.forEach((card, index) => {
+                const comp = activeComponents[index];
+                const registry = registeredComponents.find(c => c.name === comp.name);
+                const schema = registry ? registry.schema : { properties: {} };
+                const prefix = `comp-${index}`;
+
+                const sortOrder = parseInt(card.querySelector('.comp-sort-order').value) || 0;
+                const isActive = card.querySelector('.comp-is-active').checked;
+
+                const content = serializeFormFields(prefix, schema, card);
+
+                componentsPayload.push({
+                    name: comp.name,
+                    sort_order: sortOrder,
+                    content: content,
+                    is_active: isActive
+                });
+            });
+
+            const payload = {
+                route: activePageKey,
+                page: {
+                    title: editorTitleInput.value,
+                    seo_description: document.getElementById('editor-seo-desc').value || null,
+                    seo_keywords: document.getElementById('editor-seo-keys').value || null,
+                    is_published: document.getElementById('editor-published').checked
+                },
+                components: componentsPayload
+            };
+
+            const res = await fetch('/api/layout', {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
@@ -699,15 +865,21 @@ const AdminPortal = (() => {
                 body: JSON.stringify(payload)
             });
 
-            if (!res.ok) throw new Error();
+            if (!res.ok) {
+                const errData = await res.json();
+                throw new Error(errData.detail || 'Failed to update layout');
+            }
+
+            if (typeof Toast !== 'undefined') Toast.show('Layout configuration saved successfully!', 'success');
             
-            if (typeof Toast !== 'undefined') Toast.show('Page config updated successfully!', 'success');
+            // Reload configurator
+            setupPagesEditor();
         } catch(err) {
-            console.error(err);
-            if (typeof Toast !== 'undefined') Toast.show('Failed to save page configuration', 'error');
+            console.error('Save page error:', err);
+            if (typeof Toast !== 'undefined') Toast.show(err.message || 'Failed to save layout configuration', 'error');
         } finally {
             saveBtn.disabled = false;
-            saveBtn.textContent = 'Save Page Changes';
+            saveBtn.textContent = 'Save and Persist Layout Changes';
         }
     }
 

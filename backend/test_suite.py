@@ -30,7 +30,8 @@ except ImportError:
 # Import backend application components
 from main import app
 from database import SessionLocal, Base, engine
-from models import Perfume, Order, OrderItem
+from models import Perfume, Order, OrderItem, Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
+import json
 from security import decrypt_pii, encrypt_pii
 
 
@@ -59,6 +60,11 @@ class ScenticeTestSuite(unittest.TestCase):
         self.db.query(OrderItem).delete()
         self.db.query(Order).delete()
         self.db.query(Perfume).delete()
+        self.db.query(PageComponent).delete()
+        self.db.query(Page).delete()
+        self.db.query(ComponentRegistry).delete()
+        self.db.query(NavigationLink).delete()
+        self.db.query(DesignToken).delete()
         self.db.commit()
         self.seed_test_data()
 
@@ -66,7 +72,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.db.close()
 
     def seed_test_data(self):
-        """Seed a clean catalog for testing."""
+        """Seed a clean catalog and CMS configuration for testing."""
         self.test_perfumes = [
             Perfume(
                 id=1,
@@ -93,6 +99,53 @@ class ScenticeTestSuite(unittest.TestCase):
         ]
         for p in self.test_perfumes:
             self.db.add(p)
+            
+        # Seed Component Registry
+        self.hero_reg = ComponentRegistry(
+            name="HERO",
+            description="Hero section",
+            schema_json='{"type": "object", "properties": {"title": {"type": "string"}}}'
+        )
+        self.grid_reg = ComponentRegistry(
+            name="GRID",
+            description="Grid section",
+            schema_json='{"type": "object", "properties": {"title": {"type": "string"}}}'
+        )
+        self.banner_reg = ComponentRegistry(
+            name="BANNER",
+            description="Banner section",
+            schema_json='{"type": "object", "properties": {"image_url": {"type": "string"}}}'
+        )
+        self.db.add(self.hero_reg)
+        self.db.add(self.grid_reg)
+        self.db.add(self.banner_reg)
+        
+        # Seed Design Tokens
+        self.db.add(DesignToken(token_group="colors", token_key="background_color", token_value="#FAF8F5"))
+        self.db.add(DesignToken(token_group="dimensions", token_key="border_radius", token_value="8px"))
+        
+        # Seed Navigation Links
+        self.db.add(NavigationLink(label="Home", url="/", menu_type="header", sort_order=1))
+        self.db.add(NavigationLink(label="About", url="/about", menu_type="header", sort_order=2))
+        
+        # Seed a default Page
+        self.default_page = Page(
+            route="/",
+            title="Home Page",
+            seo_description="Premium Luxury Fragrances",
+            seo_keywords="perfume, luxury"
+        )
+        self.db.add(self.default_page)
+        self.db.flush()
+        
+        # Seed a Page Component
+        self.db.add(PageComponent(
+            page_id=self.default_page.id,
+            component_id=self.hero_reg.id,
+            sort_order=1,
+            content_json='{"title": "Aura Oud", "subtitle": "Warm amber & rich sandalwood", "image_url": "/static/images/aura_oud.png"}'
+        ))
+        
         self.db.commit()
 
     # -----------------------------------------------------------------------
@@ -346,6 +399,175 @@ class ScenticeTestSuite(unittest.TestCase):
         response = self.client.post("/api/orders", content=large_junk)
         self.assertEqual(response.status_code, 413)
         self.assertIn("Request body too large", response.json()["detail"])
+
+    def test_get_cms_components_registry(self):
+        """Test retrieving all registered components and their schemas."""
+        response = self.client.get("/api/cms/components")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        
+        # Verify default seeded components are present
+        names = [comp["name"] for comp in data]
+        self.assertIn("HERO", names)
+        self.assertIn("GRID", names)
+        self.assertIn("BANNER", names)
+        
+        # Verify schema structure
+        hero_comp = next(comp for comp in data if comp["name"] == "HERO")
+        self.assertIn("schema", hero_comp)
+        self.assertEqual(hero_comp["schema"]["type"], "object")
+
+    def test_get_layout_success(self):
+        """Test retrieving layout successfully for an existing route."""
+        response = self.client.get("/api/layout?route=/")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        
+        # Verify page details
+        self.assertEqual(data["page"]["route"], "/")
+        self.assertEqual(data["page"]["title"], "Home Page")
+        self.assertEqual(data["page"]["seo_description"], "Premium Luxury Fragrances")
+        self.assertEqual(data["page"]["seo_keywords"], "perfume, luxury")
+        
+        # Verify components list structure and sorting
+        self.assertEqual(len(data["components"]), 1)
+        comp = data["components"][0]
+        self.assertEqual(comp["name"], "HERO")
+        self.assertEqual(comp["sort_order"], 1)
+        self.assertEqual(comp["content"]["title"], "Aura Oud")
+        
+        # Verify navigation structure
+        self.assertEqual(len(data["navigation"]), 2)
+        self.assertEqual(data["navigation"][0]["label"], "Home")
+        self.assertEqual(data["navigation"][0]["url"], "/")
+        
+        # Verify design tokens
+        self.assertEqual(data["design_tokens"]["background_color"], "#FAF8F5")
+        self.assertEqual(data["design_tokens"]["border_radius"], "8px")
+
+    def test_get_layout_not_found(self):
+        """Test that retrieving layout for a non-existent route returns 404."""
+        response = self.client.get("/api/layout?route=/non-existent")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("Page not found", response.json()["detail"])
+
+    def test_post_layout_create_and_update(self):
+        """Test creating and updating layout transactionally via POST/PUT."""
+        payload = {
+            "route": "/test-route",
+            "page": {
+                "title": "Test Page",
+                "seo_description": "Test SEO Desc",
+                "seo_keywords": "test, page",
+                "is_published": True
+            },
+            "components": [
+                {
+                    "name": "HERO",
+                    "sort_order": 5,
+                    "content": {
+                        "title": "Welcome to Test Page",
+                        "image_url": "/test.png"
+                    },
+                    "is_active": True
+                }
+            ]
+        }
+        
+        # 1. Create via POST
+        response = self.client.post("/api/layout", json=payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "success")
+        
+        # Verify database changes
+        db_page = self.db.query(Page).filter(Page.route == "/test-route").first()
+        self.assertIsNotNone(db_page)
+        self.assertEqual(db_page.title, "Test Page")
+        self.assertEqual(len(db_page.components), 1)
+        self.assertEqual(db_page.components[0].component.name, "HERO")
+        
+        # 2. Update via PUT
+        payload["page"]["title"] = "Updated Test Page"
+        payload["components"][0]["content"]["title"] = "Updated Welcome"
+        response = self.client.put("/api/layout", json=payload)
+        self.assertEqual(response.status_code, 200)
+        
+        # Verify update in database
+        self.db.expire_all()
+        db_page = self.db.query(Page).filter(Page.route == "/test-route").first()
+        self.assertEqual(db_page.title, "Updated Test Page")
+        self.assertEqual(json.loads(db_page.components[0].content_json)["title"], "Updated Welcome")
+
+    def test_layout_transaction_rollback_on_error(self):
+        """Test that layout updates are fully rolled back if an invalid component is present."""
+        # Setup starting state for /rollback-route
+        start_page = Page(route="/rollback-route", title="Initial Title")
+        self.db.add(start_page)
+        self.db.commit()
+        
+        payload = {
+            "route": "/rollback-route",
+            "page": {
+                "title": "Hacked Title That Should Not Persist",
+                "is_published": True
+            },
+            "components": [
+                {
+                    "name": "HERO",
+                    "sort_order": 1,
+                    "content": {"title": "Valid Hero"}
+                },
+                {
+                    "name": "MALICIOUS_NON_EXISTENT",
+                    "sort_order": 2,
+                    "content": {"hax": "true"}
+                }
+            ]
+        }
+        
+        # Post payload with invalid component
+        response = self.client.post("/api/layout", json=payload)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("not registered", response.json()["detail"])
+        
+        # Verify page title was NOT updated (transaction rolled back)
+        self.db.expire_all()
+        db_page = self.db.query(Page).filter(Page.route == "/rollback-route").first()
+        self.assertEqual(db_page.title, "Initial Title")
+        self.assertEqual(len(db_page.components), 0)
+
+    def test_layout_xss_sanitization(self):
+        """Test that component payloads are sanitized of script and iframe elements."""
+        payload = {
+            "route": "/xss-test",
+            "page": {
+                "title": "XSS Test Page",
+                "is_published": True
+            },
+            "components": [
+                {
+                    "name": "HERO",
+                    "sort_order": 1,
+                    "content": {
+                        "title": "<script>alert('xss')</script>Safe Title",
+                        "subtitle": "Safe Subtitle <iframe src='http://evil.com'></iframe>",
+                        "image_url": "normal.png"
+                    }
+                }
+            ]
+        }
+        
+        response = self.client.post("/api/layout", json=payload)
+        self.assertEqual(response.status_code, 200)
+        
+        # Retrieve layout and verify script/iframe are stripped
+        self.db.expire_all()
+        db_page = self.db.query(Page).filter(Page.route == "/xss-test").first()
+        self.assertIsNotNone(db_page)
+        
+        comp_content = json.loads(db_page.components[0].content_json)
+        self.assertEqual(comp_content["title"], "Safe Title")
+        self.assertEqual(comp_content["subtitle"], "Safe Subtitle")
 
 
 if __name__ == "__main__":

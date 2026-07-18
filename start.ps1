@@ -26,7 +26,7 @@ if (-not (Test-Path $envFile)) {
     @"
 DATABASE_URL=sqlite:///./scentice.db
 ENCRYPTION_KEY=$key
-ALLOWED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
+ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
 "@ | Set-Content $envFile
     Write-Host "  -> .env created with encryption key" -ForegroundColor Green
 } else {
@@ -36,7 +36,7 @@ ALLOWED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
 # Step 4: Start the server
 Write-Host "[4/4] Starting Scentice server..." -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  Open your browser to: http://localhost:8000" -ForegroundColor Yellow
+Write-Host "  Open your browser to: http://localhost:8080" -ForegroundColor Yellow
 Write-Host "  Press Ctrl+C to stop the server" -ForegroundColor Gray
 Write-Host ""
 

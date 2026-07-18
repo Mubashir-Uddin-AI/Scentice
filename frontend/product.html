@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scentice — Dynamic Perfume Detail Studio. Discover custom notes, longevity metrics, and detailed olfactory stories.">
+    <meta name="theme-color" content="#FAF8F5">
+    <title>SCENTICE | Fragrance Studio</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#FAF8F5",
+                        surface: "#FAF8F5",
+                        "surface-container": "#F0EAE1",
+                        "surface-container-high": "#EAE3D8",
+                        "surface-container-low": "#F5F2EB",
+                        "surface-container-lowest": "#FFFFFF",
+                        "on-surface": "#1C1917",
+                        "on-surface-variant": "#44403C",
+                        primary: "#D4AF37",
+                        "on-primary": "#1C1917",
+                        secondary: "#D4AF37",
+                        "on-secondary": "#1C1917",
+                        "secondary-container": "#F0EAE1",
+                        "on-secondary-container": "#D4AF37",
+                        outline: "#8E8A85",
+                        "outline-variant": "#E5E0D8",
+                        error: "#B91C1C",
+                        "error-container": "#FEE2E2",
+                        success: "#15803D"
+                    },
+                    spacing: {
+                        "margin-mobile": "20px",
+                        "margin-desktop": "80px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "section-gap": "120px",
+                        "container-max": "1440px"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Playfair Display", "Georgia", "serif"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-background text-on-background selection:bg-secondary selection:text-on-secondary-container custom-scrollbar overflow-x-hidden font-sans">
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION BAR                                                     -->
+    <!-- ================================================================== -->
+    <header class="bg-surface border-b border-outline-variant/30 sticky top-0 z-[60] h-20 transition-all duration-300 navbar-scrolled" id="navbar">
+        <div class="flex justify-between items-center w-full px-4 md:px-margin-desktop h-full max-w-container-max mx-auto">
+            <a href="/" class="font-serif text-2xl md:text-3xl text-secondary tracking-[0.3em] uppercase">SCENTICE</a>
+            
+            <nav class="hidden md:flex items-center space-x-10">
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#collection">Collection</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#quiz-section">Find Your Scent</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#story">Our Story</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#track-order">Track Order</a>
+            </nav>
+
+            <div class="flex items-center space-x-6">
+                <!-- Cart Trigger -->
+                <button class="relative p-2 text-on-surface hover:text-secondary transition-colors duration-300" id="cart-toggle" aria-label="Open shopping bag">
+                    <span class="material-symbols-outlined text-2xl">shopping_bag</span>
+                    <span class="absolute top-0 right-0 bg-secondary text-on-secondary-container text-[8px] font-bold h-4 w-4 rounded-full flex items-center justify-center opacity-0 transition-opacity duration-300" id="cart-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- MAIN PRODUCT CANVAS                                                -->
+    <!-- ================================================================== -->
+    <main class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-12 md:py-20">
+        
+        <!-- Breadcrumb Nav -->
+        <div class="mb-10 text-[10px] uppercase tracking-[0.15em] text-on-surface-variant/70 flex items-center space-x-2">
+            <a href="/" class="hover:text-secondary transition-colors">Home</a>
+            <span>/</span>
+            <a href="/#collection" class="hover:text-secondary transition-colors">Catalog</a>
+            <span>/</span>
+            <span class="text-on-surface font-semibold" id="breadcrumb-active">Fragrance Detail</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter lg:gap-16">
+            
+            <!-- LEFT COLUMN (Image Frame, Thumbnails, Description, Reviews) -->
+            <div class="lg:col-span-7 flex flex-col space-y-10">
+                
+                <!-- Aspect 4:5 Media Gallery Container -->
+                <div class="w-full flex flex-col space-y-6">
+                    <div class="aspect-[4/5] bg-surface-container-low border border-secondary/20 relative overflow-hidden group">
+                        <img id="main-product-image" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="" alt="Scentice Luxury Fragrance">
+                        <span id="badge-scent-group" class="absolute top-6 left-6 bg-background/90 border border-secondary/30 text-secondary text-[9px] font-bold tracking-widest uppercase px-4 py-2">WOODY</span>
+                    </div>
+
+                    <!-- 3 Thumbnails Grid -->
+                    <div class="grid grid-cols-3 gap-4" id="thumbnails-grid">
+                        <button class="aspect-square border border-secondary/20 overflow-hidden bg-surface-container-low active-thumbnail" data-index="1">
+                            <img id="thumb-img-1" class="w-full h-full object-cover hover:opacity-80 transition-opacity" src="" alt="Packaging View">
+                        </button>
+                        <button class="aspect-square border border-secondary/10 overflow-hidden bg-surface-container-low" data-index="2">
+                            <img id="thumb-img-2" class="w-full h-full object-cover hover:opacity-80 transition-opacity" src="" alt="Ingredients View">
+                        </button>
+                        <button class="aspect-square border border-secondary/10 overflow-hidden bg-surface-container-low" data-index="3">
+                            <img id="thumb-img-3" class="w-full h-full object-cover hover:opacity-80 transition-opacity" src="" alt="Lifestyle View">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Description (LEFT COLUMN - NEW LOCATION) -->
+                <div class="bg-surface-container-low border border-secondary/10 p-8 md:p-10 space-y-4">
+                    <h3 class="font-serif text-xl md:text-2xl text-on-surface">The Olfactory Journey</h3>
+                    <p id="product-long-description" class="text-sm text-on-surface-variant/90 leading-relaxed font-sans">
+                        Discover a masterfully layered fragrance profile crafted specifically for the luxury connoisseur. Combining premium natural oils with elegant modern accords.
+                    </p>
+                </div>
+
+                <!-- Customer Reviews Section (LEFT COLUMN - NEW LOCATION) -->
+                <div class="bg-surface-container-low border border-secondary/10 p-8 md:p-10 space-y-6">
+                    <div class="flex justify-between items-center border-b border-outline-variant/30 pb-4">
+                        <h3 class="font-serif text-xl md:text-2xl text-on-surface">Customer Impressions</h3>
+                        <div class="flex items-center space-x-2 text-secondary">
+                            <span class="material-symbols-outlined fill-1">star</span>
+                            <span class="text-sm font-bold tracking-wider" id="overall-rating-label">4.8/5</span>
+                        </div>
+                    </div>
+
+                    <!-- Reviews List (Only 5 latest shown initially) -->
+                    <div id="reviews-list-container" class="space-y-6 divide-y divide-outline-variant/20">
+                        <!-- Injected via JavaScript -->
+                    </div>
+
+                    <!-- Toggle Reviews Button -->
+                    <div id="see-more-reviews-block" class="pt-4 text-center hidden">
+                        <button id="btn-see-more-reviews" class="btn border border-secondary/40 text-secondary hover:bg-secondary/5 font-semibold text-xs tracking-[0.2em] px-8 py-3 uppercase transition-colors">
+                            See More Reviews
+                        </button>
+                    </div>
+
+                    <!-- Submit Review Form -->
+                    <form id="submit-review-form" class="pt-8 border-t border-outline-variant/30 space-y-4">
+                        <h4 class="font-serif text-md text-secondary">Leave Your Impression</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="text" id="review-name" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-xs outline-none rounded-none w-full" placeholder="Your Name" required max="50">
+                            <select id="review-rating" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-xs outline-none rounded-none w-full" required>
+                                <option value="">Select Rating</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                                <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                                <option value="3">⭐⭐⭐ 3 Stars</option>
+                                <option value="2">⭐⭐ 2 Stars</option>
+                                <option value="1">⭐ 1 Star</option>
+                            </select>
+                        </div>
+                        <textarea id="review-comment" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-xs outline-none rounded-none w-full resize-y min-h-[60px]" placeholder="Share your experience with Scentice..." required max="500"></textarea>
+                        <button type="submit" class="btn btn-outline border border-secondary/45 text-secondary hover:bg-secondary/10 py-3 px-6 text-xs uppercase tracking-wider">Submit Review</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN (Maison Tag, Title, Scent impression, Pricing, Controls) -->
+            <div class="lg:col-span-5 flex flex-col space-y-10">
+                
+                <!-- Brand Pitch Header -->
+                <div class="space-y-4">
+                    <span class="text-[10px] font-bold tracking-[0.3em] text-secondary uppercase block font-serif">Scentice Maison</span>
+                    <h1 id="product-title" class="font-serif text-3xl md:text-4xl text-on-surface leading-tight">MERRY ME INTENSE</h1>
+                    
+                    <div class="inline-block border border-secondary/25 bg-secondary/5 px-4 py-2 text-[10px] font-semibold tracking-wider text-secondary uppercase" id="product-impression">
+                        Inspired by Baccarat Rouge 540 Extrait
+                    </div>
+
+                    <div class="flex items-baseline space-x-2 pt-4 border-t border-outline-variant/30">
+                        <span id="product-price" class="font-serif text-2xl text-secondary">Rs. 9,450 PKR</span>
+                    </div>
+                </div>
+
+                <!-- Size & Sillage Selectors -->
+                <div class="space-y-6 bg-surface-container-low border border-secondary/10 p-6 md:p-8">
+                    <div class="space-y-3">
+                        <label class="text-[10px] font-bold tracking-widest text-outline uppercase block">Select Size</label>
+                        <div class="flex space-x-3" id="size-selector-group">
+                            <button class="border border-secondary py-3 px-6 text-xs font-semibold tracking-widest bg-secondary/10 text-on-surface" data-size="50ml">50ML</button>
+                            <button class="border border-outline-variant/50 py-3 px-6 text-xs font-semibold tracking-widest text-on-surface-variant hover:border-secondary transition-colors" data-size="100ml">100ML</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADD TO BAG Button -->
+                <div class="pt-2">
+                    <button id="btn-add-to-bag" class="btn-primary-stitch w-full uppercase py-5 text-sm font-semibold tracking-[0.25em] flex justify-center items-center gap-3">
+                        <span class="material-symbols-outlined text-md">shopping_bag</span>
+                        Add To Bag
+                    </button>
+                </div>
+
+                <!-- Visual Notes, Performance, Vibe -->
+                <div class="space-y-10 pt-4">
+
+                    <!-- Visual Ingredients Row -->
+                    <div class="space-y-4">
+                        <h4 class="text-[10px] font-bold tracking-widest text-outline uppercase">Fragrance Accord Notes</h4>
+                        <div class="grid grid-cols-3 gap-4">
+                            <!-- Top Note -->
+                            <div class="bg-surface-container-lowest border border-secondary/15 p-4 flex flex-col items-center text-center">
+                                <span class="text-[9px] font-bold tracking-wider text-secondary uppercase mb-2">Top Note</span>
+                                <span id="note-top-label" class="text-xs font-semibold text-on-surface line-clamp-2">Saffron</span>
+                            </div>
+                            <!-- Heart Note -->
+                            <div class="bg-surface-container-lowest border border-secondary/15 p-4 flex flex-col items-center text-center">
+                                <span class="text-[9px] font-bold tracking-wider text-secondary uppercase mb-2">Heart Note</span>
+                                <span id="note-heart-label" class="text-xs font-semibold text-on-surface line-clamp-2">Jasmine</span>
+                            </div>
+                            <!-- Base Note -->
+                            <div class="bg-surface-container-lowest border border-secondary/15 p-4 flex flex-col items-center text-center">
+                                <span class="text-[9px] font-bold tracking-wider text-secondary uppercase mb-2">Base Note</span>
+                                <span id="note-base-label" class="text-xs font-semibold text-on-surface line-clamp-2">Amberwood</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Matrix -->
+                    <div class="space-y-6 bg-surface-container-low border border-secondary/10 p-6 md:p-8">
+                        <h4 class="text-[10px] font-bold tracking-widest text-outline uppercase border-b border-outline-variant/30 pb-2">Olfactory Performance</h4>
+                        
+                        <!-- Longevity -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-[10px] font-bold tracking-wider text-on-surface-variant uppercase">
+                                <span>Longevity</span>
+                                <span id="longevity-matrix-label">Very Long Lasting (8.5/10)</span>
+                            </div>
+                            <!-- Minimalist Track indicator [---|---|---] -->
+                            <div class="flex items-center space-x-2 w-full pt-1" id="longevity-track">
+                                <span class="text-[9px] text-outline font-semibold">4H</span>
+                                <div class="flex-1 flex justify-between items-center relative py-2">
+                                    <div class="absolute h-[1px] bg-outline-variant w-full top-1/2 left-0 -translate-y-1/2"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <!-- Dynamic indicator dot -->
+                                    <div id="longevity-dot" class="absolute h-3 w-3 bg-secondary rounded-full top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 shadow-md transition-all duration-500" style="left: 80%"></div>
+                                </div>
+                                <span class="text-[9px] text-outline font-semibold">12H+</span>
+                            </div>
+                        </div>
+
+                        <!-- Sillage -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-[10px] font-bold tracking-wider text-on-surface-variant uppercase">
+                                <span>Sillage / Trail</span>
+                                <span id="sillage-matrix-label">Strong (8.0/10)</span>
+                            </div>
+                            <!-- Minimalist Track indicator [---|---|---] -->
+                            <div class="flex items-center space-x-2 w-full pt-1" id="sillage-track">
+                                <span class="text-[9px] text-outline font-semibold">Soft</span>
+                                <div class="flex-1 flex justify-between items-center relative py-2">
+                                    <div class="absolute h-[1px] bg-outline-variant w-full top-1/2 left-0 -translate-y-1/2"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <div class="h-2 w-2 rounded-full border border-secondary/35 bg-surface-container-low z-10"></div>
+                                    <!-- Dynamic indicator dot -->
+                                    <div id="sillage-dot" class="absolute h-3 w-3 bg-secondary rounded-full top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 shadow-md transition-all duration-500" style="left: 80%"></div>
+                                </div>
+                                <span class="text-[9px] text-outline font-semibold">Beast</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vibe & Context Cards -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-surface-container-low border border-secondary/10 p-6 flex flex-col items-center text-center">
+                            <span class="text-[10px] font-bold tracking-widest text-outline uppercase mb-3">Optimal Season</span>
+                            <span class="material-symbols-outlined text-secondary text-2xl mb-2" id="season-icon">ac_unit</span>
+                            <span class="text-xs font-semibold text-on-surface" id="season-value">Winter Warm</span>
+                        </div>
+                        <div class="bg-surface-container-low border border-secondary/10 p-6 flex flex-col items-center text-center">
+                            <span class="text-[10px] font-bold tracking-widest text-outline uppercase mb-3">Optimal Occasion</span>
+                            <span class="material-symbols-outlined text-secondary text-2xl mb-2" id="occasion-icon">local_activity</span>
+                            <span class="text-xs font-semibold text-on-surface" id="occasion-value">Evening Gala</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- ================================================================== -->
+    <footer class="bg-surface border-t border-outline-variant/30 py-16 mt-20">
+        <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-4">
+                <span class="font-serif text-lg text-secondary tracking-[0.2em] uppercase">Scentice</span>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    Crafting premium luxury fragrances representing the modern Pakistani sensory heritage. Inspired by Dior, Jo Malone, and Chanel.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-xs font-semibold tracking-wider uppercase text-on-surface mb-4">Maison Links</h4>
+                <div class="flex flex-col space-y-2 text-xs text-on-surface-variant">
+                    <a href="/#collection" class="hover:text-secondary transition-colors">Fragrances</a>
+                    <a href="/#quiz-section" class="hover:text-secondary transition-colors">Scent Finder Quiz</a>
+                    <a href="/#story" class="hover:text-secondary transition-colors">Our Heritage Story</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xs font-semibold tracking-wider uppercase text-on-surface mb-4">Support & Care</h4>
+                <div class="flex flex-col space-y-2 text-xs text-on-surface-variant">
+                    <a href="/#track-order" class="hover:text-secondary transition-colors">Track Shipment</a>
+                    <a href="/#policies-modal" class="hover:text-secondary transition-colors">Maison Policies</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xs font-semibold tracking-wider uppercase text-on-surface mb-4">Contact Studio</h4>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    Email: care@scentice.pk<br>
+                    Phone: +92 (300) 123-4567<br>
+                    Lahore, Pakistan
+                </p>
+            </div>
+        </div>
+        <div class="text-center text-[10px] text-outline mt-16 max-w-container-max mx-auto px-4 border-t border-outline-variant/20 pt-6">
+            &copy; 2026 Scentice Perfumes. All Rights Reserved. Every Scent Tells A Story.
+        </div>
+    </footer>
+
+    <!-- ================================================================== -->
+    <!-- CART DRAWER                                                         -->
+    <!-- ================================================================== -->
+    <div class="fixed inset-0 z-[150] hidden" id="cart-drawer">
+        <div class="absolute inset-0 bg-on-surface/35 duration-300" id="cart-drawer-backdrop"></div>
+        <div class="absolute top-0 right-0 w-full max-w-[420px] h-full bg-surface-container-low border-l border-secondary/20 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" id="cart-drawer-panel">
+            <div class="flex justify-between items-center px-6 py-6 border-b border-outline-variant/30">
+                <h3 class="font-serif text-xl">Shopping Bag</h3>
+                <button class="text-2xl text-on-surface-variant hover:text-secondary duration-200" id="cart-close" aria-label="Close cart">&times;</button>
+            </div>
+
+            <!-- Free Shipping Progress Bar -->
+            <div class="px-6 py-4 border-b border-outline-variant/30 bg-surface-container-lowest" id="free-shipping-bar">
+                <div class="h-1 bg-secondary/10 w-full overflow-hidden mb-2">
+                    <div class="h-full bg-secondary transition-all duration-300" id="shipping-progress-fill" style="width: 0%"></div>
+                </div>
+                <p class="text-[10px] font-semibold tracking-wider text-on-surface-variant text-center uppercase" id="shipping-message">Add Rs. 5,000 to unlock free shipping</p>
+            </div>
+
+            <!-- Cart Items -->
+            <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4" id="cart-items">
+                <div class="flex flex-col items-center justify-center h-full text-center text-on-surface-variant" id="cart-empty">
+                    <span class="material-symbols-outlined text-4xl mb-4 text-outline">shopping_bag</span>
+                    <p class="text-xs font-semibold tracking-wider uppercase mb-6">Your bag is empty</p>
+                    <a href="/#collection" class="btn-secondary-stitch text-xs uppercase" id="cart-empty-shop">Shop Now</a>
+                </div>
+            </div>
+
+            <!-- Cart Footer -->
+            <div class="px-6 py-6 border-t border-outline-variant/30 bg-surface-container-lowest hidden" id="cart-footer">
+                <div class="space-y-3 mb-6">
+                    <div class="flex justify-between text-xs text-on-surface-variant">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">Rs. 0</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-on-surface-variant">
+                        <span>Shipping</span>
+                        <span id="cart-shipping">Rs. 200</span>
+                    </div>
+                    <div class="flex justify-between font-serif text-lg border-t border-outline-variant/30 pt-3">
+                        <span>Total Payable</span>
+                        <span class="text-secondary" id="cart-total">Rs. 0</span>
+                    </div>
+                </div>
+                <button class="btn-primary-stitch w-full uppercase tracking-[0.2em]" id="checkout-btn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CHECKOUT MODAL                                                      -->
+    <!-- ================================================================== -->
+    <div class="fixed inset-0 z-[200] hidden" id="checkout-modal">
+        <div class="absolute inset-0 bg-surface-container/85 backdrop-blur-md" id="checkout-backdrop"></div>
+        <div class="absolute top-0 right-0 w-full max-w-[580px] h-full bg-surface-container-low border-l border-secondary/20 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" id="checkout-panel">
+            <div class="flex justify-between items-center px-6 py-6 border-b border-outline-variant/30">
+                <h3 class="font-serif text-xl">Checkout Details</h3>
+                <button class="text-2xl text-on-surface-variant hover:text-secondary duration-200" id="checkout-close" aria-label="Close checkout">&times;</button>
+            </div>
+
+            <form class="flex-1 overflow-y-auto px-6 py-6 space-y-8" id="checkout-form">
+                <!-- Customer Info -->
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">1. Personal Information</h4>
+                    <div class="space-y-4">
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-name">Full Name</label>
+                            <input type="text" id="checkout-name" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" placeholder="e.g. Muhammad Ahmed" required minlength="2" maxlength="100">
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-phone">Phone Number</label>
+                            <input type="tel" id="checkout-phone" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" placeholder="e.g. 03001234567" required pattern="^(03)[0-9]{9}$" maxlength="11">
+                            <small class="text-[9px] text-outline">Pakistani mobile number (11 digits starting with 03)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">2. Delivery Address</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-province">Province</label>
+                            <select id="checkout-province" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" required>
+                                <option value="">Select Province</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-city">City</label>
+                            <select id="checkout-city" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full" required disabled>
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col space-y-2">
+                        <label class="text-[10px] font-semibold tracking-wider text-outline uppercase" for="checkout-address">Complete Address</label>
+                        <textarea id="checkout-address" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none w-full resize-y min-h-[80px]" placeholder="House #, Street, Area, Landmark..." required minlength="5" maxlength="500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">3. Payment Method</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="border border-outline-variant/50 hover:border-secondary duration-300 p-4 flex flex-col items-center justify-center text-center cursor-pointer relative" id="pay-cod-label">
+                            <input type="radio" name="payment-method" value="COD" checked class="absolute top-3 right-3 text-secondary focus:ring-0">
+                            <span class="material-symbols-outlined text-2xl text-secondary mb-2">payments</span>
+                            <span class="text-xs font-semibold tracking-wider uppercase">COD</span>
+                            <span class="text-[9px] text-outline mt-1">Cash on Delivery</span>
+                        </label>
+                        <label class="border border-outline-variant/50 hover:border-secondary duration-300 p-4 flex flex-col items-center justify-center text-center cursor-pointer relative" id="pay-wallet-label">
+                            <input type="radio" name="payment-method" value="EasyPaisa" class="absolute top-3 right-3 text-secondary focus:ring-0">
+                            <span class="material-symbols-outlined text-2xl text-secondary mb-2">account_balance_wallet</span>
+                            <span class="text-xs font-semibold tracking-wider uppercase font-sans">Mobile Wallet</span>
+                            <span class="text-[9px] text-outline mt-1 font-sans">EasyPaisa / JazzCash</span>
+                        </label>
+                    </div>
+
+                    <!-- EasyPaisa payment instructions -->
+                    <div class="hidden bg-surface-container p-4 border border-secondary/20 space-y-3" id="wallet-instructions">
+                        <p class="text-[10px] font-bold text-secondary uppercase tracking-widest">Mobile Wallet Transfer</p>
+                        <div class="text-[11px] text-on-surface-variant leading-relaxed space-y-1">
+                            <p>1. Please transfer the total payable amount to our account:</p>
+                            <p class="font-bold pl-2 text-on-surface">Account Title: Scentice Perfumes</p>
+                            <p class="font-bold pl-2 text-on-surface">Account Number: 03001234567 (EasyPaisa)</p>
+                            <p>2. Enter your 37-digit Transaction Reference ID below for verification:</p>
+                        </div>
+                        <input type="text" id="checkout-txid" class="bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-xs outline-none rounded-none w-full" placeholder="e.g. 10484729104" maxlength="50">
+                    </div>
+                </div>
+
+                <!-- Order Submit Button -->
+                <div class="pt-6">
+                    <button type="submit" class="btn-primary-stitch w-full uppercase py-4 font-semibold tracking-[0.2em]" id="place-order-btn">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/toast.js"></script>
+    <script src="/js/cart.js"></script>
+    <script src="/js/checkout.js"></script>
+    <script src="/js/product.js"></script>
+</body>
+</html>

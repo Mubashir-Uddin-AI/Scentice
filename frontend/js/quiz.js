@@ -10,13 +10,14 @@ const Quiz = (() => {
     let answers = { occasion: null, notes: null, intensity: null };
 
     // DOM
-    const startBtn = document.getElementById('start-quiz-btn');
-    const modal = document.getElementById('quiz-modal');
-    const modalBackdrop = document.getElementById('quiz-modal-backdrop');
-    const closeBtn = document.getElementById('quiz-close');
-    const progressBar = document.getElementById('quiz-progress-bar');
-    const stepLabel = document.getElementById('quiz-step-label');
-    const resultCard = document.getElementById('quiz-result-card');
+    let startBtn = null;
+    let modal = null;
+    let modalBackdrop = null;
+    let closeBtn = null;
+    let progressBar = null;
+    let stepLabel = null;
+    let resultCard = null;
+    let listenersBound = false;
 
     // ── Matching Rules ───────────────────────────────────────────────
     const matchingRules = {
@@ -38,21 +39,36 @@ const Quiz = (() => {
 
     // ── Init ──────────────────────────────────────────────────────────
     function init() {
-        startBtn?.addEventListener('click', open);
-        closeBtn?.addEventListener('click', close);
-        modalBackdrop?.addEventListener('click', close);
+        startBtn = document.getElementById('start-quiz-btn');
+        modal = document.getElementById('quiz-modal');
+        modalBackdrop = document.getElementById('quiz-modal-backdrop');
+        closeBtn = document.getElementById('quiz-close');
+        progressBar = document.getElementById('quiz-progress-bar');
+        stepLabel = document.getElementById('quiz-step-label');
+        resultCard = document.getElementById('quiz-result-card');
 
-        // Option click handlers
-        document.querySelectorAll('.quiz-option-stitch').forEach(option => {
-            option.addEventListener('click', handleOptionClick);
-        });
+        if (!listenersBound) {
+            closeBtn?.addEventListener('click', close);
+            modalBackdrop?.addEventListener('click', close);
 
-        // Keyboard: Escape to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                close();
-            }
-        });
+            // Option click handlers
+            document.querySelectorAll('.quiz-option-stitch').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+
+            // Keyboard: Escape to close
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    close();
+                }
+            });
+            listenersBound = true;
+        }
+
+        if (startBtn) {
+            startBtn.removeEventListener('click', open);
+            startBtn.addEventListener('click', open);
+        }
     }
 
     // ── Open / Close ─────────────────────────────────────────────────
@@ -209,13 +225,13 @@ const Quiz = (() => {
         
         resultCard.innerHTML = `
             <!-- Recommended Image -->
-            <div class="w-44 h-56 overflow-hidden luxury-border mx-auto mb-6 bg-surface-container-low">
+            <div class="w-44 h-56 overflow-hidden luxury-border mx-auto mb-6 bg-surface-container-low cursor-pointer hover:opacity-80 transition-opacity duration-300" id="quiz-recommend-img-link">
                 <img src="${App.escapeHtml(perfume.image_url)}"
                      alt="${App.escapeHtml(perfume.name)}"
                      class="w-full h-full object-cover" loading="lazy">
             </div>
             
-            <h4 class="font-serif text-2xl text-on-surface mb-1">${App.escapeHtml(perfume.name)}</h4>
+            <h4 class="font-serif text-2xl text-on-surface mb-1 cursor-pointer hover:text-secondary duration-300" id="quiz-recommend-title-link">${App.escapeHtml(perfume.name)}</h4>
             <p class="text-[9px] font-semibold tracking-widest text-secondary uppercase mb-4">${App.escapeHtml(perfume.scent_group)} · ${App.escapeHtml(perfume.intensity)}</p>
             
             <!-- Scent detail rows -->
@@ -250,6 +266,16 @@ const Quiz = (() => {
                 </button>
             </div>
         `;
+
+        // Link to details page from quiz recommendation
+        const imgLink = resultCard.querySelector('#quiz-recommend-img-link');
+        const titleLink = resultCard.querySelector('#quiz-recommend-title-link');
+        const goToDetail = () => {
+            Quiz.close();
+            window.location.href = `/product?id=${perfume.id}`;
+        };
+        imgLink?.addEventListener('click', goToDetail);
+        titleLink?.addEventListener('click', goToDetail);
 
         // Add to cart from quiz result
         const addBtn = resultCard.querySelector('#quiz-add-to-cart');
