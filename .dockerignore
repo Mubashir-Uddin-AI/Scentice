@@ -1,0 +1,43 @@
+# Version control
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*.egg-info
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Tests
+tests/
+*.test.py
+*_test.py
+
+# Documentation
+docs/
+README.md
+PROJECT.md
+*.md
+
+# Debug artifacts
+*.log
+chrome_profile/
+*.db-journal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agents
+.agents/
+..agents/
+
+# Scratch
+scratch/

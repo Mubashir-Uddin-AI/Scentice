@@ -1,0 +1,29 @@
+# ── Scentice Docker Compose ──
+# Usage: docker-compose up --build
+
+version: '3.8'
+
+services:
+  scentice-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scentice-web
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - sqlite-data:/app/backend
+      - ./frontend:/app/frontend:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sqlite-data:
+    driver: local

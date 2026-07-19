@@ -354,7 +354,22 @@ COMPONENTS_REGISTRY_DATA = [
                         {"number": "24h+", "label": "Lasting Power"}
                     ]
                 },
-                "founder_message": { "type": "string", "title": "Founder Message", "default": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship." }
+                "founder_message": { "type": "string", "title": "Founder Message", "default": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship." },
+                "items": {
+                    "type": "array",
+                    "title": "Story Chapters / Products Showcase",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": { "type": "string", "title": "Item Title" },
+                            "subtitle": { "type": "string", "title": "Item Subtitle" },
+                            "description": { "type": "string", "title": "Item Description" },
+                            "image_url": { "type": "string", "title": "Image URL" }
+                        },
+                        "required": ["title", "description"]
+                    },
+                    "default": []
+                }
             },
             "required": ["story_title", "founder_message"]
         })
@@ -488,7 +503,27 @@ PAGES_RELATIONAL_DATA = [
                         {"number": "50ml", "label": "Premium Bottles"},
                         {"number": "24h+", "label": "Lasting Power"}
                     ],
-                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship."
+                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship.",
+                    "items": [
+                        {
+                            "title": "Aura Oud — The Spirit of the East",
+                            "subtitle": "Signature Oud Blend",
+                            "description": "Our signature woody creation. A rich composition of precious saffron, Bulgarian rose absolute, and deep agarwood base notes, offering a room-filling longevity and projection.",
+                            "image_url": "/static/images/aura_oud.png"
+                        },
+                        {
+                            "title": "Sassy — Elegant Floral Harmony",
+                            "subtitle": "Sensual Floral Oasis",
+                            "description": "A fresh and captivating scent. Exquisite jasmine sambac and sweet pear top notes unfold into a delicate tuberose heart, resting on a base of warm vanilla and white musk.",
+                            "image_url": "/static/images/sassy.png"
+                        },
+                        {
+                            "title": "Millioms — Beast Mode Spice",
+                            "subtitle": "Intense Woody Spicy",
+                            "description": "An intense, room-filling signature fragrance. A bold blend of blood mandarin, warm cinnamon spice, clove, and rich leather base notes.",
+                            "image_url": "/static/images/millions.png"
+                        }
+                    ]
                 }
             },
             {
@@ -527,7 +562,27 @@ PAGES_RELATIONAL_DATA = [
                         {"number": "50ml", "label": "Premium Bottles"},
                         {"number": "24h+", "label": "Lasting Power"}
                     ],
-                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship."
+                    "founder_message": "Scentice is more than a luxury; it is an olfactive memoir of Pakistan's heritage combined with modern French craftsmanship.",
+                    "items": [
+                        {
+                            "title": "Aura Oud — The Spirit of the East",
+                            "subtitle": "Signature Oud Blend",
+                            "description": "Our signature woody creation. A rich composition of precious saffron, Bulgarian rose absolute, and deep agarwood base notes, offering a room-filling longevity and projection.",
+                            "image_url": "/static/images/aura_oud.png"
+                        },
+                        {
+                            "title": "Sassy — Elegant Floral Harmony",
+                            "subtitle": "Sensual Floral Oasis",
+                            "description": "A fresh and captivating scent. Exquisite jasmine sambac and sweet pear top notes unfold into a delicate tuberose heart, resting on a base of warm vanilla and white musk.",
+                            "image_url": "/static/images/sassy.png"
+                        },
+                        {
+                            "title": "Millioms — Beast Mode Spice",
+                            "subtitle": "Intense Woody Spicy",
+                            "description": "An intense, room-filling signature fragrance. A bold blend of blood mandarin, warm cinnamon spice, clove, and rich leather base notes.",
+                            "image_url": "/static/images/millions.png"
+                        }
+                    ]
                 }
             }
         ]
@@ -573,6 +628,26 @@ PAGES_RELATIONAL_DATA = [
                     "returns_content": "Due to the intimate nature of personal fragrances, we only accept exchanges or returns for items that are damaged in transit or shipped incorrectly. Please inspect your order upon receipt and contact us via WhatsApp (0316-1744253) within 48 hours of delivery with photographic evidence.",
                     "privacy_title": "Privacy & Security Policy",
                     "privacy_content": "Your security is our priority. Customer checkout data, including names, phone numbers, and delivery addresses, are encrypted in transit and at rest using AES-256 Fernet cryptography. We do not store or process your banking/credit card credentials on our servers."
+                }
+            }
+        ]
+    },
+    {
+        "route": "/collections",
+        "title": "Our Full Olfactory Collection",
+        "seo_description": "Explore Scentice's complete range of luxury fragrances, including Woody, Floral, and Spicy collections.",
+        "seo_keywords": "luxury perfumes, pakistani fragrance house, collections, oud, floral perfume",
+        "is_published": True,
+        "components": [
+            {
+                "component_name": "GRID",
+                "sort_order": 10,
+                "is_active": True,
+                "content": {
+                    "tagline": "THE BOUTIQUE",
+                    "title": "Our Full Olfactory Collection",
+                    "description": "Indulge your senses with our complete lineup of hand-crafted signature fragrances. Each formulation is aged to perfection to ensure maximum sillage and lasting power.",
+                    "show_filters": True
                 }
             }
         ]

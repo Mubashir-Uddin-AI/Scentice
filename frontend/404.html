@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scentice — Pakistan's Premium Luxury Perfume House. Page Not Found.">
+    <title>404 | Page Not Found | Scentice</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#FAF8F5",
+                        surface: "#FAF8F5",
+                        "surface-container": "#F0EAE1",
+                        "surface-container-high": "#EAE3D8",
+                        "surface-container-low": "#F5F2EB",
+                        "surface-container-lowest": "#FFFFFF",
+                        "on-surface": "#1C1917",
+                        "on-surface-variant": "#44403C",
+                        primary: "#D4AF37",
+                        "on-primary": "#1C1917",
+                        secondary: "#D4AF37",
+                        "on-secondary": "#1C1917",
+                        "secondary-container": "#F0EAE1",
+                        "on-secondary-container": "#D4AF37",
+                        outline: "#8E8A85",
+                        "outline-variant": "#E5E0D8",
+                        error: "#B91C1C",
+                        "error-container": "#FEE2E2",
+                        success: "#15803D"
+                    },
+                    spacing: {
+                        "margin-mobile": "20px",
+                        "margin-desktop": "80px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "section-gap": "120px",
+                        "container-max": "1440px"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Playfair Display", "Georgia", "serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #1C1917;
+            color: #FAF8F5;
+            position: relative;
+            overflow: hidden;
+        }
+        .particles {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            background-image: 
+                radial-gradient(#D4AF37 1px, transparent 1px),
+                radial-gradient(#D4AF37 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            opacity: 0.1;
+            animation: move-bg 20s linear infinite;
+        }
+        @keyframes move-bg {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50px); }
+        }
+    </style>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Scentice">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center font-sans">
+    <div class="particles"></div>
+    
+    <div class="z-10 text-center px-4 max-w-2xl">
+        <div class="mb-12">
+            <span class="font-serif text-2xl md:text-3xl text-secondary tracking-[0.3em] uppercase">SCENTICE</span>
+        </div>
+        
+        <h1 class="font-serif text-8xl md:text-9xl text-secondary mb-6 tracking-wider">404</h1>
+        
+        <h2 class="text-xl md:text-2xl font-serif mb-4 text-[#FAF8F5]">The luxury experience you're looking for has been relocated</h2>
+        
+        <p class="text-sm md:text-base text-gray-400 mb-10 tracking-wide">Perhaps the scent you seek awaits on another page</p>
+        
+        <a href="/" class="inline-flex items-center justify-center px-8 py-4 border border-secondary text-secondary hover:bg-secondary hover:text-on-primary transition-colors duration-300 uppercase tracking-[0.2em] text-xs font-semibold">
+            Return to Boutique
+        </a>
+    </div>
+</body>
+</html>

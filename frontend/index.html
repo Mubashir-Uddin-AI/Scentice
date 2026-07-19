@@ -9,11 +9,40 @@
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#FAF8F5">
 
+    <!-- Google Analytics (replace GA_MEASUREMENT_ID with your actual ID) -->
+    <!-- Uncomment below when ready to enable tracking -->
+    <!--
+    <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'GA_MEASUREMENT_ID');
+    </script>
+    -->
+
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PMZQZCHG');</script>
+    <!-- End Google Tag Manager -->
+
     <!-- Open Graph -->
     <meta property="og:title" content="Scentice — Every Scent Tells A Story">
     <meta property="og:description" content="Pakistan's premium luxury perfume house. Discover your signature scent.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://scentice.pk">
+    <meta property="og:site_name" content="Scentice">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Scentice — Every Scent Tells A Story">
+    <meta name="twitter:description" content="Pakistan's premium luxury perfume house. Discover your signature scent.">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://scentice.pk">
 
     <title>SCENTICE | Every Scent Tells A Story | Premium Perfumes Pakistan</title>
 
@@ -29,42 +58,44 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 
     <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        background: "#FAF8F5",
-                        surface: "#FAF8F5",
-                        "surface-container": "#F0EAE1",
-                        "surface-container-high": "#EAE3D8",
-                        "surface-container-low": "#F5F2EB",
-                        "surface-container-lowest": "#FFFFFF",
-                        "on-surface": "#1C1917",
-                        "on-surface-variant": "#44403C",
-                        primary: "#D4AF37",
-                        "on-primary": "#1C1917",
-                        secondary: "#D4AF37",
-                        "on-secondary": "#1C1917",
-                        "secondary-container": "#F0EAE1",
-                        "on-secondary-container": "#D4AF37",
-                        outline: "#8E8A85",
-                        "outline-variant": "#E5E0D8",
-                        error: "#B91C1C",
-                        "error-container": "#FEE2E2",
-                        success: "#15803D"
-                    },
-                    spacing: {
-                        "margin-mobile": "20px",
-                        "margin-desktop": "80px",
-                        "gutter": "24px",
-                        "unit": "8px",
-                        "section-gap": "120px",
-                        "container-max": "1440px"
-                    },
-                    fontFamily: {
-                        sans: ["Inter", "sans-serif"],
-                        serif: ["Playfair Display", "Georgia", "serif"]
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            background: "#FAF8F5",
+                            surface: "#FAF8F5",
+                            "surface-container": "#F0EAE1",
+                            "surface-container-high": "#EAE3D8",
+                            "surface-container-low": "#F5F2EB",
+                            "surface-container-lowest": "#FFFFFF",
+                            "on-surface": "#1C1917",
+                            "on-surface-variant": "#44403C",
+                            primary: "#D4AF37",
+                            "on-primary": "#1C1917",
+                            secondary: "#D4AF37",
+                            "on-secondary": "#1C1917",
+                            "secondary-container": "#F0EAE1",
+                            "on-secondary-container": "#D4AF37",
+                            outline: "#8E8A85",
+                            "outline-variant": "#E5E0D8",
+                            error: "#B91C1C",
+                            "error-container": "#FEE2E2",
+                            success: "#15803D"
+                        },
+                        spacing: {
+                            "margin-mobile": "20px",
+                            "margin-desktop": "80px",
+                            "gutter": "24px",
+                            "unit": "8px",
+                            "section-gap": "120px",
+                            "container-max": "1440px"
+                        },
+                        fontFamily: {
+                            sans: ["Inter", "sans-serif"],
+                            serif: ["Playfair Display", "Georgia", "serif"]
+                        }
                     }
                 }
             }
@@ -73,8 +104,18 @@
 
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="/css/styles.css">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Scentice">
 </head>
 <body class="bg-background text-on-background selection:bg-secondary selection:text-on-secondary-container custom-scrollbar overflow-x-hidden font-sans">
+
+    <!-- Skip to Main Content (Accessibility) -->
+    <a href="#cms-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[999] focus:bg-secondary focus:text-on-secondary focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:tracking-wider focus:uppercase">Skip to Main Content</a>
+
 
     <!-- ================================================================== -->
     <!-- NAVIGATION BAR                                                     -->
@@ -83,14 +124,18 @@
         <div class="flex justify-between items-center w-full px-4 md:px-margin-desktop h-full max-w-container-max mx-auto">
             <a href="#hero" class="font-serif text-2xl md:text-3xl text-secondary tracking-[0.3em] uppercase">SCENTICE</a>
             
-            <nav class="hidden md:flex items-center space-x-10">
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#collection">Collection</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#quiz-section">Find Your Scent</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#story">Our Story</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="#track-order">Track Order</a>
+            <nav class="hidden md:flex items-center space-x-10" role="navigation" aria-label="Main navigation">
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#collection">Collection</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#quiz-section">Find Your Scent</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#story">Our Story</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase transition-colors duration-300" href="/#track-order">Track Order</a>
             </nav>
 
             <div class="flex items-center space-x-6 text-secondary">
+                <!-- Search Toggle -->
+                <button class="flex items-center justify-center p-2 hover:scale-105 duration-200" id="search-toggle" aria-label="Search fragrances">
+                    <span class="material-symbols-outlined scale-110">search</span>
+                </button>
                 <button class="cart-toggle relative flex items-center justify-center p-2 hover:scale-105 duration-200" id="cart-toggle" aria-label="Open shopping bag">
                     <span class="material-symbols-outlined scale-110">shopping_bag</span>
                     <span class="absolute -top-1 -right-1 min-w-[16px] h-[16px] rounded-full bg-secondary text-background font-bold text-[9px] flex items-center justify-center transition-transform duration-300" id="cart-badge">0</span>
@@ -107,23 +152,41 @@
         <!-- Mobile Navigation Menu -->
         <div class="md:hidden fixed top-20 left-0 w-full bg-surface border-b border-outline-variant/30 hidden" id="mobile-nav-menu">
             <nav class="flex flex-col space-y-5 px-6 py-6 bg-surface-container-lowest">
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#collection">Collection</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#quiz-section">Find Your Scent</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#story">Our Story</a>
-                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="#track-order">Track Order</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="/#collection">Collection</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="/#quiz-section">Find Your Scent</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="/#story">Our Story</a>
+                <a class="font-semibold text-xs tracking-[0.2em] text-on-surface-variant hover:text-secondary uppercase" href="/#track-order">Track Order</a>
+                <button class="flex items-center space-x-3 text-secondary p-2 hover:bg-surface-container-low duration-200 w-fit" id="mobile-search-toggle" aria-label="Search fragrances">
+                    <span class="material-symbols-outlined scale-110">search</span>
+                    <span class="font-semibold text-xs tracking-[0.2em] uppercase">Search</span>
+                </button>
             </nav>
+        </div>
+
+        <!-- Search Overlay -->
+        <div class="fixed top-20 left-0 w-full bg-surface-container-lowest border-b border-outline-variant/30 shadow-lg hidden z-[55]" id="search-overlay">
+            <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-6">
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+                    <input type="text" id="search-input" class="w-full bg-background text-on-background border border-outline-variant/50 focus:border-secondary pl-12 pr-12 py-4 text-sm tracking-wider outline-none rounded-none font-sans" placeholder="Search fragrances by name, notes, or scent group..." autocomplete="off" maxlength="100">
+                    <button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-secondary" id="search-close" aria-label="Close search">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <div class="mt-4 max-h-[60vh] overflow-y-auto custom-scrollbar" id="search-results"></div>
+            </div>
         </div>
     </header>
 
     <!-- ================================================================== -->
     <!-- DYNAMIC CMS CONTENT                                                -->
     <!-- ================================================================== -->
-    <main id="cms-content"></main>
+    <main id="cms-content" role="main"></main>
 
     <!-- ================================================================== -->
     <!-- FOOTER                                                              -->
     <!-- ================================================================== -->
-    <footer class="bg-surface-container-lowest border-t border-outline-variant/20 py-16 md:py-24">
+    <footer class="bg-surface-container-lowest border-t border-outline-variant/20 py-16 md:py-24" role="contentinfo">
         <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-outline-variant/20">
                 <div class="md:col-span-5">
@@ -136,17 +199,17 @@
 
                 <div class="md:col-span-2 space-y-4">
                     <h4 class="font-serif text-lg text-secondary">Quick Links</h4>
-                    <nav class="flex flex-col space-y-3">
-                        <a href="#collection" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Collection</a>
-                        <a href="#quiz-section" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Find Scent</a>
-                        <a href="#story" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Our Story</a>
-                        <a href="#track-order" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Track Order</a>
+                    <nav class="flex flex-col space-y-3" aria-label="Quick links">
+                        <a href="/#collection" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Collection</a>
+                        <a href="/#quiz-section" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Find Scent</a>
+                        <a href="/#story" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Our Story</a>
+                        <a href="/#track-order" class="text-xs text-on-surface-variant hover:text-secondary duration-200">Track Order</a>
                     </nav>
                 </div>
 
                 <div class="md:col-span-3 space-y-4">
                     <h4 class="font-serif text-lg text-secondary">Boutique &amp; Contact</h4>
-                    <nav class="flex flex-col space-y-3">
+                    <nav class="flex flex-col space-y-3" aria-label="Contact information">
                         <a href="https://wa.me/923161744253" target="_blank" rel="noopener noreferrer" class="text-xs text-on-surface-variant hover:text-secondary duration-200 flex items-center gap-2">
                             <span class="material-symbols-outlined text-sm">phone_iphone</span>
                             <span>WhatsApp: 0316-1744253</span>
@@ -183,9 +246,9 @@
     <!-- CART DRAWER                                                         -->
     <!-- ================================================================== -->
     <div class="fixed inset-0 z-[150] hidden" id="cart-drawer">
-        <div class="absolute inset-0 bg-on-surface/35 duration-300" id="cart-drawer-backdrop"></div>
-        <div class="absolute top-0 right-0 w-full max-w-[420px] h-full bg-surface-container-low border-l border-secondary/20 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" id="cart-drawer-panel">
-            <div class="flex justify-between items-center px-6 py-6 border-b border-outline-variant/30">
+        <div class="cart-drawer-overlay" id="cart-drawer-backdrop"></div>
+        <div class="cart-drawer" id="cart-drawer-panel">
+            <div class="cart-drawer-header">
                 <h3 class="font-serif text-xl">Shopping Bag</h3>
                 <button class="text-2xl text-on-surface-variant hover:text-secondary duration-200" id="cart-close" aria-label="Close cart">&times;</button>
             </div>
@@ -347,9 +410,21 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary-stitch w-full uppercase tracking-[0.2em] py-5 font-semibold" id="place-order-btn">
-                    Place Order
-                </button>
+                <!-- Discount Code -->
+                <div class="space-y-4">
+                    <h4 class="font-serif text-md text-secondary border-b border-outline-variant/30 pb-2">4. Discount Code</h4>
+                    <div class="flex gap-3">
+                        <input type="text" id="checkout-coupon" class="flex-1 bg-background text-on-background border border-outline-variant/50 focus:border-secondary px-4 py-3 text-sm outline-none rounded-none uppercase tracking-wider" placeholder="Enter coupon code" maxlength="50">
+                        <button type="button" class="btn-secondary-stitch px-6 py-3 text-[10px]" id="apply-coupon-btn">Apply</button>
+                    </div>
+                    <div class="hidden text-xs px-3 py-2 border" id="coupon-result"></div>
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit" class="btn-primary-stitch w-full uppercase tracking-[0.2em] py-5 font-semibold" id="place-order-btn">
+                        Place Order
+                    </button>
+                </div>
             </form>
 
             <!-- Order Confirmation (shown after successful order) -->
@@ -463,6 +538,18 @@
     </div>
 
     <!-- ================================================================== -->
+    <!-- WHATSAPP FLOATING CHAT WIDGET                                       -->
+    <!-- ================================================================== -->
+    <a href="https://wa.me/923161744253?text=Hi%20Scentice!%20I'm%20interested%20in%20your%20fragrances." 
+       target="_blank" rel="noopener noreferrer"
+       class="whatsapp-fab" id="whatsapp-fab"
+       aria-label="Chat with us on WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+    </a>
+
+    <!-- ================================================================== -->
     <!-- TOAST CONTAINER                                                     -->
     <!-- ================================================================== -->
     <div class="fixed bottom-6 right-6 z-[300] flex flex-col-reverse gap-3 pointer-events-none" id="toast-container"></div>
@@ -477,5 +564,15 @@
     <script src="/js/checkout.js"></script>
     <script src="/js/cms_interpreter.js"></script>
 
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(() => {})
+                    .catch(() => {});
+            });
+        }
+    </script>
 </body>
 </html>

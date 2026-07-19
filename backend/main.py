@@ -41,6 +41,9 @@ from seed import seed_database
 from security import limiter
 
 
+PORT = int(os.getenv("PORT", 8080))
+
+
 # ---------------------------------------------------------------------------
 # Application Lifespan
 # ---------------------------------------------------------------------------
@@ -53,7 +56,7 @@ async def lifespan(app: FastAPI):
         print("[Scentice] Initializing database...")
         init_db()
         seed_database()
-    print("[Scentice] Server ready at http://localhost:8000")
+    print(f"[Scentice] Server ready at http://localhost:{PORT}")
     yield
     print("[Scentice] Shutting down...")
 
@@ -88,17 +91,66 @@ app.add_middleware(SlowAPIMiddleware)
 # ---------------------------------------------------------------------------
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
-    "http://localhost:8000,http://127.0.0.1:8000"
+    "http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000"
 ).split(",")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in ALLOWED_ORIGINS],
     allow_credentials=True,
-    allow_methods=["GET", "POST"],          # Only methods we actually use
-    allow_headers=["Content-Type", "Accept"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type", "Accept", "Authorization"],
     max_age=3600,
 )
+
+
+# ---------------------------------------------------------------------------
+# Cache-Control Middleware for Static Assets
+# ---------------------------------------------------------------------------
+@app.middleware("http")
+async def add_cache_headers(request: Request, call_next):
+    """Add cache-control headers for static assets to improve performance."""
+    response = await call_next(request)
+    path = request.url.path
+    
+    # Cache static assets aggressively
+    if path.startswith('/static/') or path.startswith('/css/') or path.startswith('/images/'):
+        response.headers['Cache-Control'] = 'public, max-age=86400, stale-while-revalidate=604800'
+    elif path.endswith('.js'):
+        response.headers['Cache-Control'] = 'public, max-age=3600, stale-while-revalidate=86400'
+    
+    return response
+
+# ---------------------------------------------------------------------------
+# Request Timing Middleware
+# ---------------------------------------------------------------------------
+import logging
+
+logger = logging.getLogger("scentice")
+logger.setLevel(logging.INFO)
+
+@app.middleware("http")
+async def log_request_timing(request: Request, call_next):
+    """Log request processing time for performance monitoring."""
+    start = time.time()
+    response = await call_next(request)
+    duration = time.time() - start
+    
+    if duration > 1.0:  # Log slow requests
+        logger.warning(f"SLOW REQUEST: {request.method} {request.url.path} took {duration:.2f}s")
+    
+    response.headers['X-Response-Time'] = f"{duration:.3f}s"
+    return response
+
+
+@app.get("/api/health")
+async def health_check():
+    """Health check endpoint for monitoring."""
+    return {
+        "status": "healthy",
+        "service": "Scentice API",
+        "version": "1.0.0"
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -153,11 +205,11 @@ async def security_headers_middleware(request: Request, call_next):
     # Content-Security-Policy — blocks unauthorized scripts/styles/media
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; "
         "font-src 'self' https://fonts.gstatic.com; "
-        "img-src 'self' data: https://res.cloudinary.com; "
-        "connect-src 'self'; "
+        "img-src 'self' data: https://res.cloudinary.com https://www.googletagmanager.com; "
+        "connect-src 'self' https://www.google-analytics.com https://wa.me; "
         "frame-ancestors 'none'; "
         "base-uri 'self'; "
         "form-action 'self';"
@@ -235,6 +287,42 @@ async def serve_frontend():
     )
 
 
+@app.get("/collections")
+async def serve_collections():
+    """Serve the collections catalog view."""
+    index_path = frontend_dir / "index.html"
+    if index_path.exists():
+        return FileResponse(str(index_path), media_type="text/html")
+    return JSONResponse({"message": "Frontend index not found."}, status_code=404)
+
+
+@app.get("/about")
+async def serve_about():
+    """Serve the about page view."""
+    index_path = frontend_dir / "index.html"
+    if index_path.exists():
+        return FileResponse(str(index_path), media_type="text/html")
+    return JSONResponse({"message": "Frontend index not found."}, status_code=404)
+
+
+@app.get("/contact")
+async def serve_contact():
+    """Serve the contact page view."""
+    index_path = frontend_dir / "index.html"
+    if index_path.exists():
+        return FileResponse(str(index_path), media_type="text/html")
+    return JSONResponse({"message": "Frontend index not found."}, status_code=404)
+
+
+@app.get("/policies")
+async def serve_policies():
+    """Serve the policies page view."""
+    index_path = frontend_dir / "index.html"
+    if index_path.exists():
+        return FileResponse(str(index_path), media_type="text/html")
+    return JSONResponse({"message": "Frontend index not found."}, status_code=404)
+
+
 @app.get("/product")
 async def serve_product():
     """Serve the product detail page."""
@@ -268,6 +356,79 @@ async def favicon():
     return Response(status_code=204)
 
 
+@app.get("/manifest.json")
+async def manifest():
+    """Serve PWA manifest."""
+    manifest_path = frontend_dir / "manifest.json"
+    if manifest_path.exists():
+        return FileResponse(str(manifest_path), media_type="application/json")
+    return Response(status_code=204)
+
+
+@app.get("/sw.js")
+async def service_worker():
+    """Serve service worker from root scope."""
+    sw_path = frontend_dir / "sw.js"
+    if sw_path.exists():
+        return FileResponse(str(sw_path), media_type="application/javascript",
+                          headers={"Service-Worker-Allowed": "/"})
+    return Response(status_code=204)
+
+
+@app.get("/robots.txt")
+async def robots_txt():
+    """Serve robots.txt for search engine crawlers."""
+    content = """User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+
+Sitemap: https://scentice.pk/sitemap.xml
+"""
+    return Response(content=content, media_type="text/plain")
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    """Generate dynamic sitemap for SEO."""
+    from database import get_db as get_db_gen
+    from models import Perfume, Page
+    db = next(get_db_gen())
+    try:
+        perfumes = db.query(Perfume).all()
+        pages = db.query(Page).filter(Page.is_published == True).all()
+        
+        urls = [
+            '<url><loc>https://scentice.pk/</loc><priority>1.0</priority></url>',
+            '<url><loc>https://scentice.pk/collections</loc><priority>0.8</priority></url>',
+        ]
+        for p in perfumes:
+            urls.append(f'<url><loc>https://scentice.pk/product?id={p.id}</loc><priority>0.7</priority></url>')
+        for page in pages:
+            urls.append(f'<url><loc>https://scentice.pk{page.route}</loc><priority>0.6</priority></url>')
+        
+        xml = '<?xml version="1.0" encoding="UTF-8"?>'
+        xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        xml += ''.join(urls)
+        xml += '</urlset>'
+        
+        return Response(content=xml, media_type="application/xml")
+    finally:
+        db.close()
+
+
+@app.get("/{path:path}")
+async def catch_all(path: str):
+    """Catch-all route — serve 404 page for unmatched paths."""
+    not_found_path = frontend_dir / "404.html"
+    if not_found_path.exists():
+        return FileResponse(str(not_found_path), media_type="text/html", status_code=404)
+    return JSONResponse(
+        {"message": "Page not found."},
+        status_code=404
+    )
+
+
 # ---------------------------------------------------------------------------
 # Run Server
 # ---------------------------------------------------------------------------
@@ -280,7 +441,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "main:app",
         host=host,
-        port=8080,
+        port=PORT,
         reload=False,
         log_level="info"
     )

@@ -27,6 +27,11 @@ const Checkout = (() => {
     let trackResult = null;
     let listenersBound = false;
 
+    let couponInput = null;
+    let applyCouponBtn = null;
+    let couponResult = null;
+    let appliedDiscount = { code: null, amount: 0 };
+
     // Province/City data (loaded from API)
     let provinceCityMap = {};
 
@@ -52,6 +57,10 @@ const Checkout = (() => {
         trackRefInput = document.getElementById('track-ref-input');
         trackResult = document.getElementById('track-result');
 
+        couponInput = document.getElementById('checkout-coupon');
+        applyCouponBtn = document.getElementById('apply-coupon-btn');
+        couponResult = document.getElementById('coupon-result');
+
         loadProvinces();
         setupEventListeners();
     }
@@ -64,6 +73,7 @@ const Checkout = (() => {
             provinceSelect?.addEventListener('change', handleProvinceChange);
             paymentOptions?.addEventListener('change', handlePaymentChange);
             form?.addEventListener('submit', handleFormSubmit);
+            applyCouponBtn?.addEventListener('click', applyCoupon);
             confirmationDone?.addEventListener('click', () => {
                 close();
                 Cart.clearCart();
@@ -88,6 +98,11 @@ const Checkout = (() => {
             Toast.error('Your bag is empty.');
             return;
         }
+
+        appliedDiscount = { code: null, amount: 0 };
+        if (couponInput) { couponInput.disabled = false; couponInput.value = ''; }
+        if (applyCouponBtn) applyCouponBtn.textContent = 'Apply';
+        if (couponResult) couponResult.classList.add('hidden');
 
         if (!modal) return;
         renderSummary();
@@ -317,6 +332,7 @@ const Checkout = (() => {
             address: address,
             payment_method: paymentMethod,
             payment_txid: txid || null,
+            discount_code: appliedDiscount.code,
             items: items
         };
 
@@ -414,6 +430,72 @@ const Checkout = (() => {
             trackResult.innerHTML = `
                 <p class="text-error text-xs font-semibold uppercase tracking-wider text-center">${App.escapeHtml(err.message)}</p>
             `;
+        }
+    }
+
+    // ── Coupon Handling ──────────────────────────────────────────────
+    async function applyCoupon() {
+        const code = couponInput?.value?.trim();
+        if (!code) {
+            showCouponResult('Please enter a coupon code.', false);
+            return;
+        }
+
+        // Get cart subtotal
+        const cartItems = typeof Cart !== 'undefined' ? Cart.getItems() : [];
+        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+
+        try {
+            applyCouponBtn.disabled = true;
+            applyCouponBtn.textContent = '...';
+
+            const res = await fetch('/api/coupons/validate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, subtotal })
+            });
+
+            if (!res.ok) throw new Error('Validation failed');
+            const result = await res.json();
+
+            if (result.valid) {
+                appliedDiscount = { code: result.code, amount: result.discount_amount };
+                showCouponResult(result.message, true);
+                couponInput.disabled = true;
+                applyCouponBtn.textContent = 'Applied ✓';
+                // Update order summary if visible
+                updateCheckoutSummary();
+            } else {
+                appliedDiscount = { code: null, amount: 0 };
+                showCouponResult(result.message, false);
+                applyCouponBtn.textContent = 'Apply';
+            }
+        } catch (err) {
+            showCouponResult('Failed to validate coupon. Try again.', false);
+            applyCouponBtn.textContent = 'Apply';
+        } finally {
+            applyCouponBtn.disabled = false;
+        }
+    }
+
+    function showCouponResult(message, success) {
+        if (!couponResult) return;
+        couponResult.classList.remove('hidden');
+        couponResult.className = `text-xs px-3 py-2 border ${success ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error-container text-error'}`;
+        couponResult.textContent = message;
+    }
+
+    function updateCheckoutSummary() {
+        // If there's a summary element showing totals, update it
+        if (summaryEl && appliedDiscount.amount > 0) {
+            const discountRow = document.getElementById('checkout-discount-row');
+            if (!discountRow) {
+                const row = document.createElement('div');
+                row.id = 'checkout-discount-row';
+                row.className = 'flex justify-between text-xs text-success';
+                row.innerHTML = `<span>Discount (${appliedDiscount.code})</span><span>-Rs. ${appliedDiscount.amount.toLocaleString('en-PK')}</span>`;
+                summaryEl.insertBefore(row, summaryEl.lastElementChild);
+            }
         }
     }
 

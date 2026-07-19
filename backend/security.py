@@ -7,7 +7,7 @@ import os
 import re
 import secrets
 import hashlib
-import bleach
+import nh3
 from cryptography.fernet import Fernet
 from dotenv import load_dotenv
 from slowapi import Limiter
@@ -18,7 +18,7 @@ load_dotenv()
 # Initialize global rate limiter to prevent circular dependencies
 limiter = Limiter(
     key_func=get_remote_address,
-    default_limits=["30/minute"],
+    default_limits=["1000/minute"],
     enabled=os.getenv("SCENTICE_ENV") != "testing"
 )
 
@@ -29,11 +29,11 @@ limiter = Limiter(
 _ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
 
 if not _ENCRYPTION_KEY:
-    # Auto-generate for development — NEVER do this in production
-    _ENCRYPTION_KEY = Fernet.generate_key().decode()
-    # [SECURITY] Never print the key — it would leak to logs/stdout
-    print("[WARNING] No ENCRYPTION_KEY found. Auto-generated for dev.")
-    print("[WARNING] Set ENCRYPTION_KEY in .env for production!")
+    raise RuntimeError(
+        "[SECURITY] ENCRYPTION_KEY is missing from environment. "
+        "Generate one with: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\" "
+        "and set ENCRYPTION_KEY in .env before starting the server."
+    )
 
 _fernet = Fernet(_ENCRYPTION_KEY.encode() if isinstance(_ENCRYPTION_KEY, str) else _ENCRYPTION_KEY)
 
@@ -100,7 +100,7 @@ def sanitize_input(text: str) -> str:
     # Strip iframe tags and their content
     text = re.sub(r'<iframe\b[^>]*>([\s\S]*?)<\/iframe>', '', text, flags=re.IGNORECASE)
     # Strip all HTML tags
-    cleaned = bleach.clean(text, tags=[], attributes={}, strip=True)
+    cleaned = nh3.clean(text, tags=set())
     # Remove any remaining script-like patterns
     cleaned = re.sub(r'<[^>]*>', '', cleaned)
     # Remove null bytes

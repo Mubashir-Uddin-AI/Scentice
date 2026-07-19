@@ -68,20 +68,22 @@ const Cart = (() => {
         
         // Trigger slide-in transition
         requestAnimationFrame(() => {
-            panel?.classList.remove('translate-x-full');
-            panel?.classList.add('translate-x-0');
+            panel?.classList.add('active');
+            backdrop?.classList.add('active');
         });
     }
 
     function close() {
         if (!drawer) return;
-        panel?.classList.remove('translate-x-0');
-        panel?.classList.add('translate-x-full');
+        panel?.classList.remove('active');
+        backdrop?.classList.remove('active');
         document.body.classList.remove('modal-open');
         
         // Hide modal container after transition finishes
         panel?.addEventListener('transitionend', function handler() {
-            drawer.classList.add('hidden');
+            if (!panel.classList.contains('active')) {
+                drawer.classList.add('hidden');
+            }
             panel.removeEventListener('transitionend', handler);
         });
     }

@@ -48,6 +48,7 @@ class Perfume(Base):
     # Scent performance ratings (added for premium features)
     longevity_rating = Column(Integer, nullable=False, default=8)  # 1-10 scale
     sillage_rating = Column(Integer, nullable=False, default=8)    # 1-10 scale
+    stock_quantity = Column(Integer, nullable=False, default=50)  # Inventory count
 
     # Relationships
     collection_id = Column(Integer, ForeignKey("collections.id"), nullable=True)
@@ -57,6 +58,15 @@ class Perfume(Base):
 
     def __repr__(self):
         return f"<Perfume(id={self.id}, name='{self.name}', price={self.price_pkr})>"
+
+    @property
+    def average_rating(self):
+        ratings = [r.rating for r in self.reviews]
+        return round(sum(ratings) / len(ratings), 1) if ratings else 0.0
+
+    @property
+    def reviews_count(self):
+        return len(self.reviews)
 
 
 class Review(Base):
@@ -104,6 +114,8 @@ class Order(Base):
     payment_method = Column(String(50), nullable=False)     # COD, EasyPaisa, JazzCash, IBFT
     payment_txid = Column(String(100), nullable=True)       # Transaction ID for wallet payments
     total_payable = Column(DECIMAL(10, 2), nullable=False)
+    discount_amount = Column(DECIMAL(10, 2), nullable=False, default=0)
+    discount_code = Column(String(50), nullable=True)
     status = Column(String(50), nullable=False, default="Pending_Verify")
     created_at = Column(TIMESTAMP, server_default=func.now())
 
@@ -130,6 +142,25 @@ class OrderItem(Base):
 
     def __repr__(self):
         return f"<OrderItem(order_id={self.order_id}, perfume_id={self.perfume_id}, qty={self.qty})>"
+
+
+class Coupon(Base):
+    """Discount Codes — promotional coupons for marketing campaigns."""
+    __tablename__ = "coupons"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    code = Column(String(50), unique=True, index=True, nullable=False)
+    discount_type = Column(String(20), nullable=False)  # 'percentage' or 'fixed'
+    discount_value = Column(DECIMAL(10, 2), nullable=False)  # e.g., 10.00 for 10% or Rs.500
+    min_order_amount = Column(DECIMAL(10, 2), nullable=False, default=0)
+    max_uses = Column(Integer, nullable=False, default=100)
+    current_uses = Column(Integer, nullable=False, default=0)
+    is_active = Column(Boolean, default=True, nullable=False)
+    expires_at = Column(TIMESTAMP, nullable=True)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+    def __repr__(self):
+        return f"<Coupon(code='{self.code}', type='{self.discount_type}', value={self.discount_value})>"
 
 
 class Page(Base):

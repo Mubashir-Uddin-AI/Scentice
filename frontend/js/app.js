@@ -34,6 +34,7 @@ const App = (() => {
             setupMobileMenu();
             setupScrollAnimations();
             setupSmoothScroll();
+            setupSearch();
             initializedStatic = true;
         }
 
@@ -73,7 +74,54 @@ const App = (() => {
         const existingCards = productGrid.querySelectorAll('.product-card');
         existingCards.forEach(card => card.remove());
 
-        if (perfumes.length === 0) {
+        const existingShowMore = document.getElementById('collection-show-more-container');
+        if (existingShowMore) existingShowMore.remove();
+
+        const isHomepage = window.location.pathname === '/';
+
+        // Add sort/filter controls on collections page
+        if (!isHomepage) {
+            let controlsBar = document.getElementById('collection-controls');
+            if (!controlsBar) {
+                controlsBar = document.createElement('div');
+                controlsBar.id = 'collection-controls';
+                controlsBar.className = 'col-span-full flex flex-wrap gap-4 items-center justify-between mb-6 pb-4 border-b border-outline-variant/20';
+                controlsBar.innerHTML = `
+                    <p class="text-[10px] text-outline uppercase tracking-wider font-semibold">${perfumes.length} fragrance${perfumes.length !== 1 ? 's' : ''}</p>
+                    <div class="flex gap-3 items-center">
+                        <select id="sort-select" class="bg-background border border-outline-variant/50 text-xs px-3 py-2 outline-none focus:border-secondary rounded-none text-on-surface-variant">
+                            <option value="">Sort By</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="name">Name: A-Z</option>
+                            <option value="newest">Newest First</option>
+                        </select>
+                    </div>
+                `;
+                productGrid.prepend(controlsBar);
+                
+                // Sort handler
+                document.getElementById('sort-select')?.addEventListener('change', async (e) => {
+                    const sortBy = e.target.value;
+                    try {
+                        let url = '/api/perfumes?limit=100';
+                        if (activeFilter !== 'all') url += `&scent_group=${activeFilter}`;
+                        if (sortBy) url += `&sort_by=${sortBy}`;
+                        const res = await fetch(url);
+                        if (!res.ok) throw new Error('Sort failed');
+                        const sorted = await res.json();
+                        allPerfumes = sorted;
+                        renderProducts(sorted);
+                    } catch (err) {
+                        console.error('Sort error:', err);
+                    }
+                });
+            }
+        }
+
+        const displayPerfumes = isHomepage ? perfumes.slice(0, 3) : perfumes;
+
+        if (displayPerfumes.length === 0) {
             const emptyState = document.createElement('div');
             emptyState.className = 'product-card col-span-full text-center py-20 text-on-surface-variant';
             emptyState.innerHTML = `<p class="font-semibold text-xs tracking-[0.1em] uppercase">No fragrances match your selection.</p>`;
@@ -81,10 +129,24 @@ const App = (() => {
             return;
         }
 
-        perfumes.forEach((perfume, index) => {
+        displayPerfumes.forEach((perfume, index) => {
             const card = createProductCard(perfume, index);
             productGrid.appendChild(card);
         });
+
+        // Add Show More button on homepage if there are more than 3 products in total
+        if (isHomepage && perfumes.length > 3) {
+            const showMoreBtnContainer = document.createElement('div');
+            showMoreBtnContainer.id = 'collection-show-more-container';
+            showMoreBtnContainer.className = 'col-span-full flex justify-center mt-12';
+            showMoreBtnContainer.innerHTML = `
+                <a href="/collections" class="btn-primary-stitch px-10 py-5 inline-flex items-center gap-3">
+                    <span>Discover Full Collection</span>
+                    <span class="material-symbols-outlined scale-90">arrow_right_alt</span>
+                </a>
+            `;
+            productGrid.parentNode.appendChild(showMoreBtnContainer);
+        }
 
         // Trigger staggered reveal animation
         requestAnimationFrame(() => {
@@ -100,8 +162,8 @@ const App = (() => {
 
     function createProductCard(perfume, index) {
         const card = document.createElement('div');
-        // Match Stitch card: group, luxury-border, bg-surface-container-lowest, p-6
-        card.className = 'product-card group luxury-border bg-surface-container-lowest p-6 transition-all duration-500 hover:border-secondary flex flex-col justify-between opacity-0 translate-y-10';
+        // Match Premium double-bordered framework
+        card.className = 'product-card premium-product-card flex flex-col justify-between opacity-0 translate-y-10';
         card.dataset.scentGroup = perfume.scent_group;
 
         card.innerHTML = `
@@ -118,30 +180,35 @@ const App = (() => {
                 
                 <!-- Title & Price -->
                 <h3 class="font-serif text-2xl text-on-surface text-center mb-1 group-hover:text-secondary duration-300">${escapeHtml(perfume.name)}</h3>
-                <p class="font-semibold text-xs tracking-widest text-outline text-center uppercase mb-4">${escapeHtml(perfume.intensity)}</p>
+                <p class="font-semibold text-xs tracking-widest text-outline text-center uppercase mb-1">${escapeHtml(perfume.intensity)}</p>
                 
+                ${(() => {
+                    const ratingVal = perfume.average_rating || 0;
+                    const count = perfume.reviews_count || 0;
+                    return count > 0 
+                        ? `<div class="flex items-center justify-center space-x-1 text-[10px] text-secondary mb-3" title="${ratingVal.toFixed(1)}/5 stars from ${count} reviews">
+                               <span>${"★".repeat(Math.round(ratingVal))}${"☆".repeat(5 - Math.round(ratingVal))}</span>
+                               <span class="text-outline text-[9px] font-sans">(${count})</span>
+                           </div>`
+                        : `<div class="text-[9px] text-outline text-center mb-3 italic">New Fragrance</div>`;
+                })()}
+
                 <p class="font-semibold text-xs tracking-widest text-secondary text-center uppercase mb-6">
                     PKR ${formatPrice(perfume.price_pkr)}
                 </p>
 
-                <!-- Scent Profile Detail -->
-                <div class="border-t border-outline-variant/30 pt-4 mb-6 space-y-2">
-                    <div class="flex justify-between text-[10px] tracking-wide">
-                        <span class="text-secondary font-semibold uppercase">Top Note</span>
-                        <span class="text-on-surface-variant text-right max-w-[150px] truncate" title="${escapeHtml(perfume.top_note)}">${escapeHtml(perfume.top_note)}</span>
-                    </div>
-                    <div class="flex justify-between text-[10px] tracking-wide">
-                        <span class="text-secondary font-semibold uppercase">Heart Note</span>
-                        <span class="text-on-surface-variant text-right max-w-[150px] truncate" title="${escapeHtml(perfume.heart_note)}">${escapeHtml(perfume.heart_note)}</span>
-                    </div>
-                    <div class="flex justify-between text-[10px] tracking-wide">
-                        <span class="text-secondary font-semibold uppercase">Base Note</span>
-                        <span class="text-on-surface-variant text-right max-w-[150px] truncate" title="${escapeHtml(perfume.base_note)}">${escapeHtml(perfume.base_note)}</span>
-                    </div>
+                <!-- Scent Profile Detail: Premium Dot-separated Layout -->
+                <div class="border-t border-outline-variant/20 pt-5 mb-8 text-[9px] tracking-wider text-center text-on-surface-variant leading-relaxed">
+                    <span class="text-secondary font-bold uppercase block mb-1">Notes Profile</span> 
+                    <span>${escapeHtml(perfume.top_note)}</span>
+                    <span class="note-separator-dot">•</span>
+                    <span>${escapeHtml(perfume.heart_note)}</span>
+                    <span class="note-separator-dot">•</span>
+                    <span>${escapeHtml(perfume.base_note)}</span>
                 </div>
             </div>
 
-            <!-- Solid Gold action button -->
+            <!-- Action button -->
             <button class="add-to-cart-btn btn-primary-stitch w-full uppercase py-4 text-[10px] tracking-[0.2em] font-semibold"
                     data-id="${perfume.id}"
                     data-name="${escapeHtml(perfume.name)}"
@@ -369,6 +436,93 @@ const App = (() => {
 
     function formatPrice(price) {
         return parseFloat(price).toLocaleString('en-PK');
+    }
+
+    // ── Search Functionality ─────────────────────────────────────────
+    function setupSearch() {
+        const searchToggles = document.querySelectorAll('#search-toggle, #mobile-search-toggle');
+        const searchOverlay = document.getElementById('search-overlay');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchResults = document.getElementById('search-results');
+        
+        if (searchToggles.length === 0 || !searchOverlay) return;
+        
+        let debounceTimer = null;
+        
+        searchToggles.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                searchOverlay.classList.toggle('hidden');
+                if (!searchOverlay.classList.contains('hidden')) {
+                    searchInput.focus();
+                }
+            });
+        });
+        
+        searchClose.addEventListener('click', () => {
+            searchOverlay.classList.add('hidden');
+            searchInput.value = '';
+            searchResults.innerHTML = '';
+        });
+        
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !searchOverlay.classList.contains('hidden')) {
+                searchOverlay.classList.add('hidden');
+                searchInput.value = '';
+                searchResults.innerHTML = '';
+            }
+        });
+        
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            const query = searchInput.value.trim();
+            
+            if (query.length < 2) {
+                searchResults.innerHTML = '';
+                return;
+            }
+            
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/api/perfumes/search?q=${encodeURIComponent(query)}`);
+                    if (!res.ok) throw new Error('Search failed');
+                    const results = await res.json();
+                    renderSearchResults(results, query);
+                } catch (err) {
+                    searchResults.innerHTML = `<p class="text-center text-error text-xs py-4">Search failed. Please try again.</p>`;
+                }
+            }, 300);
+        });
+        
+        function renderSearchResults(results, query) {
+            if (results.length === 0) {
+                searchResults.innerHTML = `
+                    <div class="text-center py-8">
+                        <span class="material-symbols-outlined text-4xl text-outline/50 mb-2 block">search_off</span>
+                        <p class="text-xs text-on-surface-variant">No fragrances found for "${escapeHtml(query)}"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            searchResults.innerHTML = `
+                <p class="text-[10px] text-outline uppercase tracking-wider mb-4">${results.length} fragrance${results.length > 1 ? 's' : ''} found</p>
+                <div class="space-y-3">
+                    ${results.map(p => `
+                        <a href="/product?id=${p.id}" class="flex items-center gap-4 p-3 border border-outline-variant/20 hover:border-secondary/40 transition-all duration-300 group">
+                            <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" class="w-16 h-20 object-cover border border-secondary/10" loading="lazy">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-serif text-base text-on-surface group-hover:text-secondary transition-colors truncate">${escapeHtml(p.name)}</h4>
+                                <p class="text-[10px] text-outline uppercase tracking-wider mt-1">${escapeHtml(p.scent_group)} · ${escapeHtml(p.intensity)}</p>
+                                <p class="text-xs text-secondary font-semibold tracking-wider mt-1">PKR ${formatPrice(p.price_pkr)}</p>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">arrow_forward</span>
+                        </a>
+                    `).join('')}
+                </div>
+            `;
+        }
     }
 
     // ── Public API ───────────────────────────────────────────────────

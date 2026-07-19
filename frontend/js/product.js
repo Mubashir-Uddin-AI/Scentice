@@ -155,6 +155,9 @@ const ProductDetailApp = (() => {
 
             renderProductDetails();
             renderReviews();
+            // Inject JSON-LD structured data for SEO
+            injectStructuredData();
+            fetchRelatedProducts();
         } catch (err) {
             console.error("Error loading product:", err);
             if (typeof Toast !== 'undefined') Toast.show("Failed to load fragrance details", "error");
@@ -240,12 +243,24 @@ const ProductDetailApp = (() => {
             `;
             seeMoreReviewsBlock.classList.add("hidden");
             overallRatingLabel.textContent = "New";
+            const starsEl = document.getElementById("product-rating-stars");
+            const textEl = document.getElementById("product-rating-text");
+            if (starsEl) starsEl.textContent = "☆☆☆☆☆";
+            if (textEl) textEl.textContent = "New Fragrance";
             return;
         }
 
         // Compute average stars
         const avg = allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length;
         overallRatingLabel.textContent = `${avg.toFixed(1)}/5 (${allReviews.length} Reviews)`;
+
+        const starsEl = document.getElementById("product-rating-stars");
+        const textEl = document.getElementById("product-rating-text");
+        if (starsEl && textEl) {
+            const fullStars = Math.round(avg);
+            starsEl.textContent = "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
+            textEl.textContent = `${avg.toFixed(1)} (${allReviews.length} Reviews)`;
+        }
 
         // Sorted latest first
         const sortedReviews = [...allReviews].sort((a, b) => b.id - a.id);
@@ -365,6 +380,94 @@ const ProductDetailApp = (() => {
                 if (typeof Toast !== "undefined") Toast.show("Failed to post review", "error");
             }
         });
+    }
+
+    // ── Related Products ─────────────────────────────────────────────
+    async function fetchRelatedProducts() {
+        const grid = document.getElementById('related-products-grid');
+        if (!grid) return;
+        
+        try {
+            const res = await fetch(`/api/perfumes/${currentProductId}/related`);
+            if (!res.ok) return;
+            const related = await res.json();
+            
+            if (related.length === 0) {
+                grid.closest('section')?.remove();
+                return;
+            }
+            
+            grid.innerHTML = related.map((p, i) => `
+                <a href="/product?id=${p.id}" class="premium-product-card flex flex-col opacity-0 translate-y-6" style="animation: fadeUp 0.6s ${i * 0.1}s forwards">
+                    <div class="aspect-[4/5] overflow-hidden mb-4 luxury-border bg-surface-container-low">
+                        <img class="w-full h-full object-cover transition-transform duration-700 hover:scale-105" 
+                             src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy">
+                    </div>
+                    <h4 class="font-serif text-lg text-on-surface text-center mb-1">${escapeHtml(p.name)}</h4>
+                    <p class="text-[10px] text-outline uppercase tracking-wider text-center mb-2">${escapeHtml(p.scent_group)}</p>
+                    <p class="text-xs text-secondary font-semibold tracking-wider text-center">PKR ${Number(p.price_pkr).toLocaleString('en-PK')}</p>
+                </a>
+            `).join('');
+        } catch (err) {
+            console.error('Related products error:', err);
+        }
+    }
+
+    // ── SEO Structured Data ──────────────────────────────────────────
+    async function injectStructuredData() {
+        // Dynamically update page title, OG tags, and canonical for this product
+        updateMetaTags();
+
+        try {
+            const res = await fetch(`/api/perfumes/${currentProductId}/schema`);
+            if (!res.ok) return;
+            const schema = await res.json();
+            
+            const script = document.createElement('script');
+            script.type = 'application/ld+json';
+            script.textContent = JSON.stringify(schema);
+            document.head.appendChild(script);
+        } catch (err) {
+            // Silent fail — SEO enhancement is non-critical
+        }
+    }
+
+    function updateMetaTags() {
+        if (!currentProduct) return;
+        const name = currentProduct.name;
+        const desc = `${name} by Scentice — ${currentProduct.scent_group} fragrance. Rs. ${parseFloat(currentProduct.price_pkr).toLocaleString('en-PK')}. Shop premium Pakistani perfumes.`;
+        const url = `https://scentice.pk/product?id=${currentProductId}`;
+        const img = currentProduct.image_url;
+
+        // Page title
+        document.title = `${name} | SCENTICE — Premium Perfumes Pakistan`;
+
+        // Meta description
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute('content', desc);
+
+        // Open Graph
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.setAttribute('content', `${name} — Scentice`);
+        const ogDesc = document.querySelector('meta[property="og:description"]');
+        if (ogDesc) ogDesc.setAttribute('content', desc);
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute('content', url);
+        if (img) {
+            let ogImg = document.querySelector('meta[property="og:image"]');
+            if (!ogImg) { ogImg = document.createElement('meta'); ogImg.setAttribute('property', 'og:image'); document.head.appendChild(ogImg); }
+            ogImg.setAttribute('content', img);
+        }
+
+        // Twitter
+        const twTitle = document.querySelector('meta[name="twitter:title"]');
+        if (twTitle) twTitle.setAttribute('content', `${name} — Scentice`);
+        const twDesc = document.querySelector('meta[name="twitter:description"]');
+        if (twDesc) twDesc.setAttribute('content', desc);
+
+        // Canonical
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', url);
     }
 
     // ── Helper Formats ───────────────────────────────────────────────

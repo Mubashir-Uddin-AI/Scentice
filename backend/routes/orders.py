@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from decimal import Decimal
 
 from database import get_db
-from models import Perfume, Order, OrderItem
+from models import Perfume, Order, OrderItem, Coupon
 from schemas import OrderCreate, OrderResponse, OrderVerifyResponse
 from security import (
     encrypt_pii, sanitize_input, generate_order_ref,
@@ -97,6 +97,13 @@ def create_order(
                 detail=f"Perfume with ID {item.perfume_id} not found."
             )
 
+        # Validate stock availability
+        if perfume.stock_quantity < item.qty:
+            raise HTTPException(
+                status_code=422,
+                detail=f"\"{perfume.name}\" is out of stock or has insufficient quantity. Available: {perfume.stock_quantity}"
+            )
+
         unit_price = Decimal(str(perfume.price_pkr))
         item_total = unit_price * item.qty
         subtotal += item_total
@@ -109,7 +116,24 @@ def create_order(
 
     # Calculate shipping
     shipping = Decimal("0.00") if subtotal >= FREE_SHIPPING_THRESHOLD else SHIPPING_FEE
-    total_payable = subtotal + shipping
+
+    # --- Step 5b: Apply discount code if provided ---
+    discount_amount = Decimal("0.00")
+    if order_data.discount_code:
+        from datetime import datetime
+        code = sanitize_input(order_data.discount_code).upper()
+        coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.is_active == True).first()
+        if coupon and coupon.current_uses < coupon.max_uses:
+            if not (coupon.expires_at and datetime.utcnow() > coupon.expires_at):
+                if subtotal >= Decimal(str(coupon.min_order_amount)):
+                    if coupon.discount_type == 'percentage':
+                        discount_amount = subtotal * Decimal(str(coupon.discount_value)) / Decimal("100")
+                    else:
+                        discount_amount = Decimal(str(coupon.discount_value))
+                    discount_amount = min(discount_amount, subtotal)
+                    coupon.current_uses += 1
+
+    total_payable = subtotal + shipping - discount_amount
 
     # --- Step 6: Generate unique order reference ---
     order_ref = generate_order_ref()
@@ -132,6 +156,8 @@ def create_order(
         payment_method=payment_method,
         payment_txid=payment_txid,
         total_payable=float(total_payable),
+        discount_amount=float(discount_amount),
+        discount_code=order_data.discount_code.upper() if order_data.discount_code else None,
         status="Pending_Verify"
     )
     db.add(new_order)
@@ -145,6 +171,12 @@ def create_order(
         )
         db.add(order_item)
 
+    # --- Step 9b: Deduct stock quantities ---
+    for item in order_data.items:
+        perfume = db.query(Perfume).filter(Perfume.id == item.perfume_id).first()
+        if perfume:
+            perfume.stock_quantity -= item.qty
+
     db.commit()
     db.refresh(new_order)
 
@@ -152,6 +184,7 @@ def create_order(
         order_ref=new_order.order_ref,
         customer_name=customer_name,
         total_payable=float(total_payable),
+        discount_amount=float(discount_amount),
         payment_method=payment_method,
         status=new_order.status,
         items_count=len(order_items_data),

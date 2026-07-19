@@ -6,7 +6,6 @@ PUT /api/layout — Updates layout transactionally.
 """
 
 import json
-import bleach
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session

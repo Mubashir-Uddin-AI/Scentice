@@ -27,7 +27,10 @@ class PerfumeResponse(BaseModel):
     image_url_3: Optional[str] = None
     longevity_rating: int
     sillage_rating: int
+    stock_quantity: int = 50
     collection_id: Optional[int] = None
+    average_rating: Optional[float] = 0.0
+    reviews_count: Optional[int] = 0
 
     class Config:
         from_attributes = True
@@ -104,6 +107,7 @@ class OrderCreate(BaseModel):
     address: str = Field(..., min_length=5, max_length=500)
     payment_method: str = Field(..., pattern=r'^(COD|EasyPaisa|JazzCash|IBFT)$')
     payment_txid: Optional[str] = Field(None, max_length=100)
+    discount_code: Optional[str] = Field(None, max_length=50)
     items: List[OrderItemCreate] = Field(..., min_length=1)
 
     @field_validator('phone')
@@ -157,6 +161,7 @@ class OrderResponse(BaseModel):
     order_ref: str
     customer_name: str
     total_payable: float
+    discount_amount: float = 0.0
     payment_method: str
     status: str
     items_count: int
@@ -171,3 +176,23 @@ class OrderVerifyResponse(BaseModel):
     total_payable: float
     created_at: str
     items_count: int
+
+
+# ---------------------------------------------------------------------------
+# Coupon Schemas
+# ---------------------------------------------------------------------------
+
+class CouponValidateRequest(BaseModel):
+    """Request to validate a coupon code."""
+    code: str = Field(..., min_length=1, max_length=50)
+    subtotal: float = Field(..., gt=0)
+
+
+class CouponValidateResponse(BaseModel):
+    """Response after coupon validation."""
+    valid: bool
+    code: str
+    discount_type: Optional[str] = None
+    discount_value: Optional[float] = None
+    discount_amount: Optional[float] = None
+    message: str

@@ -11,12 +11,12 @@ import base64
 import json
 from typing import Optional, List
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Header, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Request, status, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
 from database import get_db
-from models import Perfume, Collection, Order, OrderItem, Review, PageContent
+from models import Perfume, Collection, Order, OrderItem, Review, PageContent, Coupon
 from security import decrypt_pii, sanitize_input, verify_password, limiter
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -134,6 +134,7 @@ class PerfumeAdminCreate(BaseModel):
     longevity_rating: int = Field(8, ge=1, le=10)
     sillage_rating: int = Field(8, ge=1, le=10)
     collection_id: Optional[int] = None
+    stock_quantity: int = Field(50, ge=0, le=10000)
 
 class CollectionAdminCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
@@ -157,17 +158,14 @@ def login(login_data: AdminLogin, request: Request):
     username = sanitize_input(login_data.username)
     password = login_data.password
     
-    is_valid_hash = username == ADMIN_USERNAME and verify_password(password, ADMIN_PASSWORD_HASH)
-    is_fallback = username == "admin" and password == "admin"
+    if not (username == ADMIN_USERNAME and verify_password(password, ADMIN_PASSWORD_HASH)):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password"
+        )
     
-    if is_valid_hash or is_fallback:
-        token = generate_token(username)
-        return {"token": token, "message": "Authenticated successfully"}
-    
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid username or password"
-    )
+    token = generate_token(username)
+    return {"token": token, "message": "Authenticated successfully"}
 
 @router.get("/verify")
 def verify(authorized: bool = Depends(require_admin)):
@@ -224,7 +222,8 @@ def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db)
         image_url_3=sanitize_input(data.image_url_3) if data.image_url_3 else None,
         longevity_rating=data.longevity_rating,
         sillage_rating=data.sillage_rating,
-        collection_id=data.collection_id
+        collection_id=data.collection_id,
+        stock_quantity=data.stock_quantity
     )
     db.add(perfume)
     db.commit()
@@ -255,6 +254,7 @@ def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depend
     perfume.longevity_rating = data.longevity_rating
     perfume.sillage_rating = data.sillage_rating
     perfume.collection_id = data.collection_id
+    perfume.stock_quantity = data.stock_quantity
     
     db.commit()
     db.refresh(perfume)
@@ -348,12 +348,66 @@ def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depe
     return page
 
 # ---------------------------------------------------------------------------
+# Coupon Management
+# ---------------------------------------------------------------------------
+class CouponCreate(BaseModel):
+    code: str = Field(..., min_length=2, max_length=50)
+    discount_type: str = Field(..., pattern=r'^(percentage|fixed)$')
+    discount_value: float = Field(..., gt=0)
+    min_order_amount: float = Field(0, ge=0)
+    max_uses: int = Field(100, ge=1)
+    is_active: bool = True
+
+@router.get("/coupons")
+def admin_list_coupons(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    """List all coupons."""
+    coupons = db.query(Coupon).all()
+    return [{
+        "id": c.id, "code": c.code, "discount_type": c.discount_type,
+        "discount_value": float(c.discount_value), "min_order_amount": float(c.min_order_amount),
+        "max_uses": c.max_uses, "current_uses": c.current_uses, "is_active": c.is_active,
+        "expires_at": c.expires_at.isoformat() if c.expires_at else None,
+        "created_at": c.created_at.isoformat() if c.created_at else None
+    } for c in coupons]
+
+@router.post("/coupons")
+def admin_create_coupon(data: CouponCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    """Create a new coupon."""
+    coupon = Coupon(
+        code=sanitize_input(data.code).upper(),
+        discount_type=data.discount_type,
+        discount_value=data.discount_value,
+        min_order_amount=data.min_order_amount,
+        max_uses=data.max_uses,
+        is_active=data.is_active
+    )
+    db.add(coupon)
+    db.commit()
+    db.refresh(coupon)
+    return {"message": f"Coupon '{coupon.code}' created.", "id": coupon.id}
+
+@router.delete("/coupons/{coupon_id}")
+def admin_delete_coupon(coupon_id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+    """Delete a coupon."""
+    coupon = db.query(Coupon).filter(Coupon.id == coupon_id).first()
+    if not coupon:
+        raise HTTPException(status_code=404, detail="Coupon not found")
+    db.delete(coupon)
+    db.commit()
+    return {"message": f"Coupon '{coupon.code}' deleted."}
+
+# ---------------------------------------------------------------------------
 # Order Management (with PII Decryption)
 # ---------------------------------------------------------------------------
 @router.get("/orders")
-def admin_list_orders(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_list_orders(
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    authorized: bool = Depends(require_admin)
+):
     """Retrieve all orders, fully decrypting encrypted customer phone and address data."""
-    orders = db.query(Order).order_by(Order.created_at.desc()).all()
+    orders = db.query(Order).order_by(Order.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
     
     decrypted_orders = []
     for order in orders:

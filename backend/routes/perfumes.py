@@ -7,11 +7,11 @@ GET /api/pages/{page_key} — Retrieves About/Contact/Policies contents.
 
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, HTTPException, Request
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from database import get_db
-from models import Perfume, Collection, PageContent, Review
-from schemas import PerfumeResponse, CollectionResponse, PageContentResponse, ReviewResponse, ReviewCreate
+from models import Perfume, Collection, PageContent, Review, Coupon
+from schemas import PerfumeResponse, CollectionResponse, PageContentResponse, ReviewResponse, ReviewCreate, CouponValidateRequest, CouponValidateResponse
 from security import PROVINCE_CITY_MAP, sanitize_input, limiter
 
 router = APIRouter(prefix="/api", tags=["Perfumes"])
@@ -24,13 +24,18 @@ def get_perfumes(
     scent_group: Optional[str] = Query(None, description="Filter by scent group"),
     intensity: Optional[str] = Query(None, description="Filter by intensity"),
     collection_id: Optional[int] = Query(None, description="Filter by collection ID"),
+    min_price: Optional[float] = Query(None, ge=0, description="Minimum price (PKR)"),
+    max_price: Optional[float] = Query(None, ge=0, description="Maximum price (PKR)"),
+    sort_by: Optional[str] = Query(None, description="Sort by: price_asc, price_desc, name, rating, newest"),
+    page: int = Query(1, ge=1, description="Page number"),
+    limit: int = Query(50, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db)
 ):
     """
     Retrieve the active perfume catalog.
     Returns prices in PKR, CDN-hosted image URLs, and scent notes.
     """
-    query = db.query(Perfume)
+    query = db.query(Perfume).options(joinedload(Perfume.reviews))
 
     if scent_group:
         query = query.filter(Perfume.scent_group == scent_group)
@@ -38,9 +43,44 @@ def get_perfumes(
         query = query.filter(Perfume.intensity == intensity)
     if collection_id:
         query = query.filter(Perfume.collection_id == collection_id)
+    if min_price is not None:
+        query = query.filter(Perfume.price_pkr >= min_price)
+    if max_price is not None:
+        query = query.filter(Perfume.price_pkr <= max_price)
+    
+    # Sorting
+    if sort_by == 'price_asc':
+        query = query.order_by(Perfume.price_pkr.asc())
+    elif sort_by == 'price_desc':
+        query = query.order_by(Perfume.price_pkr.desc())
+    elif sort_by == 'name':
+        query = query.order_by(Perfume.name.asc())
+    elif sort_by == 'newest':
+        query = query.order_by(Perfume.id.desc())
 
-    perfumes = query.all()
+    total = query.count()
+    perfumes = query.offset((page - 1) * limit).limit(limit).all()
     return perfumes
+
+
+@router.get("/perfumes/search")
+@limiter.limit("30/minute")
+def search_perfumes(
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=100, description="Search query"),
+    db: Session = Depends(get_db)
+):
+    """Search perfumes by name, scent group, intensity, or notes."""
+    search_term = f"%{sanitize_input(q)}%"
+    results = db.query(Perfume).options(joinedload(Perfume.reviews)).filter(
+        (Perfume.name.ilike(search_term)) |
+        (Perfume.scent_group.ilike(search_term)) |
+        (Perfume.intensity.ilike(search_term)) |
+        (Perfume.top_note.ilike(search_term)) |
+        (Perfume.heart_note.ilike(search_term)) |
+        (Perfume.base_note.ilike(search_term))
+    ).all()
+    return results
 
 
 @router.get("/collections", response_model=list[CollectionResponse])
@@ -57,6 +97,74 @@ def get_page_content(page_key: str, db: Session = Depends(get_db)):
     if not page:
         raise HTTPException(status_code=404, detail="Page content not found")
     return page
+
+
+@router.get("/perfumes/{id}/related", response_model=list[PerfumeResponse])
+def get_related_perfumes(id: int, db: Session = Depends(get_db)):
+    """Get related perfumes based on same scent group, excluding current."""
+    perfume = db.query(Perfume).filter(Perfume.id == id).first()
+    if not perfume:
+        raise HTTPException(status_code=404, detail="Perfume not found")
+    
+    related = db.query(Perfume).filter(
+        Perfume.scent_group == perfume.scent_group,
+        Perfume.id != id
+    ).limit(4).all()
+    
+    # If not enough in same group, fill from other groups
+    if len(related) < 4:
+        more = db.query(Perfume).filter(
+            Perfume.id != id,
+            ~Perfume.id.in_([r.id for r in related])
+        ).limit(4 - len(related)).all()
+        related.extend(more)
+    
+    return related
+
+
+@router.get("/perfumes/{id}/schema")
+def get_perfume_schema(id: int, db: Session = Depends(get_db)):
+    """Return JSON-LD structured data for a specific perfume (SEO)."""
+    perfume = db.query(Perfume).filter(Perfume.id == id).first()
+    if not perfume:
+        raise HTTPException(status_code=404, detail="Perfume not found")
+    
+    avg_rating = perfume.average_rating
+    review_count = perfume.reviews_count
+    
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": perfume.name,
+        "description": f"{perfume.name} - {perfume.intensity} fragrance with notes of {perfume.top_note}, {perfume.heart_note}, and {perfume.base_note}.",
+        "brand": {
+            "@type": "Brand",
+            "name": "Scentice"
+        },
+        "category": perfume.scent_group,
+        "image": perfume.image_url,
+        "offers": {
+            "@type": "Offer",
+            "priceCurrency": "PKR",
+            "price": float(perfume.price_pkr),
+            "availability": "https://schema.org/InStock" if perfume.stock_quantity > 0 else "https://schema.org/OutOfStock",
+            "seller": {
+                "@type": "Organization",
+                "name": "Scentice"
+            }
+        }
+    }
+    
+    if review_count > 0:
+        schema["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": avg_rating,
+            "reviewCount": review_count,
+            "bestRating": 5,
+            "worstRating": 1
+        }
+    
+    return schema
 
 
 @router.get("/perfumes/{id}/reviews", response_model=list[ReviewResponse])
@@ -86,6 +194,47 @@ def create_perfume_review(id: int, review_data: ReviewCreate, request: Request, 
     db.commit()
     db.refresh(new_review)
     return new_review
+
+
+@router.post("/coupons/validate", response_model=CouponValidateResponse)
+@limiter.limit("10/minute")
+def validate_coupon(data: CouponValidateRequest, request: Request, db: Session = Depends(get_db)):
+    """Validate a coupon code and calculate the discount."""
+    from datetime import datetime
+    code = sanitize_input(data.code).upper()
+    coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.is_active == True).first()
+    
+    if not coupon:
+        return CouponValidateResponse(valid=False, code=code, message="Invalid coupon code.")
+    
+    if coupon.current_uses >= coupon.max_uses:
+        return CouponValidateResponse(valid=False, code=code, message="This coupon has been fully redeemed.")
+    
+    if coupon.expires_at and datetime.utcnow() > coupon.expires_at:
+        return CouponValidateResponse(valid=False, code=code, message="This coupon has expired.")
+    
+    if data.subtotal < float(coupon.min_order_amount):
+        return CouponValidateResponse(
+            valid=False, code=code, 
+            message=f"Minimum order of PKR {int(coupon.min_order_amount)} required for this coupon."
+        )
+    
+    # Calculate discount
+    if coupon.discount_type == 'percentage':
+        discount_amount = round(data.subtotal * float(coupon.discount_value) / 100, 2)
+    else:
+        discount_amount = float(coupon.discount_value)
+    
+    # Cap discount at subtotal
+    discount_amount = min(discount_amount, data.subtotal)
+    
+    return CouponValidateResponse(
+        valid=True, code=code,
+        discount_type=coupon.discount_type,
+        discount_value=float(coupon.discount_value),
+        discount_amount=discount_amount,
+        message=f"Coupon applied! You save PKR {int(discount_amount)}"
+    )
 
 
 @router.get("/provinces")

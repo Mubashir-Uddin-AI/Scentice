@@ -40,3 +40,26 @@ desktop.ini
 
 # ── Node (if any) ──
 node_modules/
+
+# ── Testing & Coverage ──
+test-results/
+playwright-report/
+blob-report/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── SQLite Journals ──
+*.sqlite-shm
+*.sqlite-wal
+*.db-journal
+
+# ── Chrome debugging ──
+chrome_profile/
+
+# ── Scratch & temp ──
+scratch/
+
+# ── Raw source images (not deployed) ──
+images/WhatsApp*
+images/new images/

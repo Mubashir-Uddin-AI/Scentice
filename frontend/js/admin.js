@@ -5,19 +5,7 @@
  */
 
 const AdminPortal = (() => {
-    // Automatically redirect API calls to local server if opened via file:// protocol or port mismatch
-    const originalFetch = window.fetch;
-    window.fetch = function(input, init) {
-        let url = input;
-        if (typeof url === 'string' && url.startsWith('/api')) {
-            const isLocalFile = window.location.protocol === 'file:';
-            const isPortMismatch = window.location.port === '8000';
-            if (isLocalFile || isPortMismatch) {
-                url = 'http://127.0.0.1:8080' + url;
-            }
-        }
-        return originalFetch(url, init);
-    };
+    // API base URL — all API calls use relative paths served by the same origin
 
     // State
     let token = localStorage.getItem('scentice_admin_token');
@@ -304,7 +292,7 @@ const AdminPortal = (() => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${p.id}</td>
-                    <td><img src="${escapeHtml(p.image_url)}" style="width:36px; height:45px; object-fit:cover; border-radius:4px;" alt=""></td>
+                    <td><img src="${escapeHtml(p.image_url)}" style="width:36px; height:45px; object-fit:cover; border-radius:4px;" alt="${escapeHtml(p.name)}"></td>
                     <td><strong>${escapeHtml(p.name)}</strong></td>
                     <td>${escapeHtml(p.scent_group)}</td>
                     <td>${escapeHtml(p.intensity)}</td>
