@@ -5,7 +5,8 @@ Schema matches the Database & Media Storage Blueprint exactly.
 """
 
 from sqlalchemy import (
-    Column, Integer, String, Text, DECIMAL, TIMESTAMP, ForeignKey, Boolean
+    Column, Integer, String, Text, DECIMAL, TIMESTAMP, ForeignKey, Boolean,
+    CheckConstraint
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -32,6 +33,9 @@ class Collection(Base):
 class Perfume(Base):
     """Product Repository — stores detailed attributes for every fragrance."""
     __tablename__ = "perfumes"
+    __table_args__ = (
+        CheckConstraint("stock_quantity >= 0", name="ck_perfumes_stock_non_negative"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(100), nullable=False)

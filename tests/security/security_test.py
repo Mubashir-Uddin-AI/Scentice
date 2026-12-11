@@ -13,6 +13,9 @@ import sqlite3
 import time
 from pathlib import Path
 
+os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+os.environ["no_proxy"] = "127.0.0.1,localhost"
+
 # Add backend to path for direct imports
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "backend"))
 

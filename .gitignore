@@ -5,11 +5,14 @@
 
 # ── Database files ──
 *.db
+backend/scentice.db
+scentice_test.db
 *.sqlite
 *.sqlite3
 
 # ── Python ──
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 *.pyo

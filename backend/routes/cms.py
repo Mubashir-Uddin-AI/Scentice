@@ -6,6 +6,7 @@ PUT /api/layout — Updates layout transactionally.
 """
 
 import json
+import logging
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -13,8 +14,10 @@ from pydantic import BaseModel, Field
 
 from database import get_db
 from models import Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
+from routes.admin import require_admin
 from security import sanitize_input
 
+logger = logging.getLogger("scentice.cms")
 router = APIRouter(prefix="/api", tags=["CMS"])
 
 
@@ -184,7 +187,11 @@ def get_layout(route: str = Query(..., description="Route to fetch layout for"),
 
 
 @router.post("/layout")
-def create_or_update_layout(payload: LayoutUpdateInput, db: Session = Depends(get_db)):
+def create_or_update_layout(
+    payload: LayoutUpdateInput,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
     """
     Create or completely overwrite layout for a route transactionally.
     Performs XSS sanitization on component content attributes.
@@ -200,16 +207,21 @@ def create_or_update_layout(payload: LayoutUpdateInput, db: Session = Depends(ge
     except HTTPException as he:
         db.rollback()
         raise he
-    except Exception as e:
+    except Exception:
         db.rollback()
+        logger.exception("Database transaction failed during POST /api/layout for route=%s", payload.route)
         raise HTTPException(
             status_code=500,
-            detail=f"Database transaction failed: {str(e)}"
+            detail="Database transaction failed"
         )
 
 
 @router.put("/layout")
-def update_layout_put(payload: LayoutUpdateInput, db: Session = Depends(get_db)):
+def update_layout_put(
+    payload: LayoutUpdateInput,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
     """
     Update layout for a route transactionally.
     Performs XSS sanitization on component content attributes.
@@ -225,11 +237,12 @@ def update_layout_put(payload: LayoutUpdateInput, db: Session = Depends(get_db))
     except HTTPException as he:
         db.rollback()
         raise he
-    except Exception as e:
+    except Exception:
         db.rollback()
+        logger.exception("Database transaction failed during PUT /api/layout for route=%s", payload.route)
         raise HTTPException(
             status_code=500,
-            detail=f"Database transaction failed: {str(e)}"
+            detail="Database transaction failed"
         )
 
 

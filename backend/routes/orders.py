@@ -4,9 +4,11 @@ POST /api/orders — Process checkout with server-side price calculation.
 GET /api/orders/verify/{reference_id} — Order status lookup.
 """
 
+from datetime import datetime
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
-from decimal import Decimal
 
 from database import get_db
 from models import Perfume, Order, OrderItem, Coupon
@@ -78,10 +80,7 @@ def create_order(
             detail=f"Transaction ID is required for {payment_method} payments."
         )
 
-    # --- Step 5: Server-side price calculation (NEVER trust frontend) ---
-    subtotal = Decimal("0.00")
-    order_items_data = []
-
+    # --- Step 5: Aggregate quantities and execute transactional checkout ---
     total_qty = sum(item.qty for item in order_data.items)
     if total_qty > 10:
         raise HTTPException(
@@ -89,96 +88,121 @@ def create_order(
             detail="Maximum 10 bottles per order."
         )
 
+    qty_by_id = {}
     for item in order_data.items:
-        perfume = db.query(Perfume).filter(Perfume.id == item.perfume_id).first()
-        if not perfume:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Perfume with ID {item.perfume_id} not found."
-            )
+        qty_by_id[item.perfume_id] = qty_by_id.get(item.perfume_id, 0) + item.qty
 
-        # Validate stock availability
-        if perfume.stock_quantity < item.qty:
-            raise HTTPException(
-                status_code=422,
-                detail=f"\"{perfume.name}\" is out of stock or has insufficient quantity. Available: {perfume.stock_quantity}"
-            )
+    subtotal = Decimal("0.00")
+    order_items_data = []
+    discount_code = sanitize_input(order_data.discount_code).upper() if order_data.discount_code else None
 
-        unit_price = Decimal(str(perfume.price_pkr))
-        item_total = unit_price * item.qty
-        subtotal += item_total
-
-        order_items_data.append({
-            "perfume_id": perfume.id,
-            "qty": item.qty,
-            "unit_price": float(unit_price)
-        })
-
-    # Calculate shipping
-    shipping = Decimal("0.00") if subtotal >= FREE_SHIPPING_THRESHOLD else SHIPPING_FEE
-
-    # --- Step 5b: Apply discount code if provided ---
-    discount_amount = Decimal("0.00")
-    if order_data.discount_code:
-        from datetime import datetime
-        code = sanitize_input(order_data.discount_code).upper()
-        coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.is_active == True).first()
-        if coupon and coupon.current_uses < coupon.max_uses:
-            if not (coupon.expires_at and datetime.utcnow() > coupon.expires_at):
-                if subtotal >= Decimal(str(coupon.min_order_amount)):
-                    if coupon.discount_type == 'percentage':
-                        discount_amount = subtotal * Decimal(str(coupon.discount_value)) / Decimal("100")
-                    else:
-                        discount_amount = Decimal(str(coupon.discount_value))
-                    discount_amount = min(discount_amount, subtotal)
-                    coupon.current_uses += 1
-
-    total_payable = subtotal + shipping - discount_amount
-
-    # --- Step 6: Generate unique order reference ---
-    order_ref = generate_order_ref()
-    # Ensure uniqueness
-    while db.query(Order).filter(Order.order_ref == order_ref).first():
-        order_ref = generate_order_ref()
-
-    # --- Step 7: Encrypt PII before database write ---
-    encrypted_phone = encrypt_pii(phone_raw)
-    encrypted_address = encrypt_pii(address_raw)
-
-    # --- Step 8: Create order record ---
-    new_order = Order(
-        order_ref=order_ref,
-        customer_name=customer_name,
-        phone=encrypted_phone,
-        province=province,
-        city=city,
-        address=encrypted_address,
-        payment_method=payment_method,
-        payment_txid=payment_txid,
-        total_payable=float(total_payable),
-        discount_amount=float(discount_amount),
-        discount_code=order_data.discount_code.upper() if order_data.discount_code else None,
-        status="Pending_Verify"
-    )
-    db.add(new_order)
-    db.flush()  # Get the order ID
-
-    # --- Step 9: Create order items ---
-    for item_data in order_items_data:
-        order_item = OrderItem(
-            order_id=new_order.id,
-            **item_data
+    try:
+        # Lock requested perfume rows in deterministic sorted ID order to prevent deadlocks and stock races
+        perfume_ids = sorted(qty_by_id.keys())
+        perfumes = (
+            db.query(Perfume)
+            .filter(Perfume.id.in_(perfume_ids))
+            .order_by(Perfume.id.asc())
+            .with_for_update()
+            .all()
         )
-        db.add(order_item)
+        perfume_map = {perfume.id: perfume for perfume in perfumes}
 
-    # --- Step 9b: Deduct stock quantities ---
-    for item in order_data.items:
-        perfume = db.query(Perfume).filter(Perfume.id == item.perfume_id).first()
-        if perfume:
-            perfume.stock_quantity -= item.qty
+        # Verify every requested perfume exists and has sufficient stock for the aggregated quantity
+        for pid in perfume_ids:
+            perfume = perfume_map.get(pid)
+            if not perfume:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Perfume with ID {pid} not found."
+                )
+            if perfume.stock_quantity < qty_by_id[pid]:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"\"{perfume.name}\" is out of stock or has insufficient quantity. Available: {perfume.stock_quantity}"
+                )
 
-    db.commit()
-    db.refresh(new_order)
+        # Build order line items, compute subtotal server-side, and deduct stock on locked ORM objects
+        for item in order_data.items:
+            perfume = perfume_map[item.perfume_id]
+            unit_price = Decimal(str(perfume.price_pkr))
+            subtotal += unit_price * item.qty
+            order_items_data.append({
+                "perfume_id": perfume.id,
+                "qty": item.qty,
+                "unit_price": float(unit_price)
+            })
+
+        for pid in perfume_ids:
+            perfume_map[pid].stock_quantity -= qty_by_id[pid]
+
+        # Calculate shipping
+        shipping = Decimal("0.00") if subtotal >= FREE_SHIPPING_THRESHOLD else SHIPPING_FEE
+
+        # --- Step 5b: Apply discount code if provided (row-locked) ---
+        discount_amount = Decimal("0.00")
+        if discount_code:
+            coupon = (
+                db.query(Coupon)
+                .filter(Coupon.code == discount_code, Coupon.is_active == True)
+                .with_for_update()
+                .first()
+            )
+            if coupon and coupon.current_uses < coupon.max_uses:
+                if not (coupon.expires_at and datetime.utcnow() > coupon.expires_at):
+                    if subtotal >= Decimal(str(coupon.min_order_amount)):
+                        if coupon.discount_type == 'percentage':
+                            discount_amount = subtotal * Decimal(str(coupon.discount_value)) / Decimal("100")
+                        else:
+                            discount_amount = Decimal(str(coupon.discount_value))
+                        discount_amount = min(discount_amount, subtotal)
+                        coupon.current_uses += 1
+
+        total_payable = subtotal + shipping - discount_amount
+
+        # --- Step 6: Generate unique order reference ---
+        order_ref = generate_order_ref()
+        while db.query(Order).filter(Order.order_ref == order_ref).first():
+            order_ref = generate_order_ref()
+
+        # --- Step 7: Encrypt PII before database write ---
+        encrypted_phone = encrypt_pii(phone_raw)
+        encrypted_address = encrypt_pii(address_raw)
+
+        # --- Step 8: Create order record ---
+        new_order = Order(
+            order_ref=order_ref,
+            customer_name=customer_name,
+            phone=encrypted_phone,
+            province=province,
+            city=city,
+            address=encrypted_address,
+            payment_method=payment_method,
+            payment_txid=payment_txid,
+            total_payable=float(total_payable),
+            discount_amount=float(discount_amount),
+            discount_code=discount_code,
+            status="Pending_Verify"
+        )
+        db.add(new_order)
+        db.flush()  # Get the order ID
+
+        # --- Step 9: Create order items ---
+        for item_data in order_items_data:
+            order_item = OrderItem(
+                order_id=new_order.id,
+                **item_data
+            )
+            db.add(order_item)
+
+        db.commit()
+        db.refresh(new_order)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
 
     return OrderResponse(
         order_ref=new_order.order_ref,

@@ -11,7 +11,7 @@ import base64
 import json
 from typing import Optional, List
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Header, Request, status, Query
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
@@ -56,6 +56,8 @@ ADMIN_PASSWORD_HASH = _admin_password_hash
 # ---------------------------------------------------------------------------
 # Token validity: 2 hours (reduced from 12h for tighter session control)
 TOKEN_EXPIRY_SECONDS = 2 * 3600
+ADMIN_COOKIE_NAME = "scentice_admin_session"
+IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
 
 def generate_token(username: str) -> str:
     expiry = int(time.time()) + TOKEN_EXPIRY_SECONDS
@@ -65,8 +67,10 @@ def generate_token(username: str) -> str:
     token_raw = f"{payload}:{sig_b64}"
     return base64.urlsafe_b64encode(token_raw.encode()).decode().rstrip("=")
 
-def verify_token(token_b64: str) -> bool:
+def verify_and_decode_token(token_b64: str) -> Optional[dict]:
     try:
+        if not token_b64 or not isinstance(token_b64, str):
+            return None
         # Add padding back if missing
         missing_padding = len(token_b64) % 4
         if missing_padding:
@@ -74,11 +78,13 @@ def verify_token(token_b64: str) -> bool:
         token_raw = base64.urlsafe_b64decode(token_b64.encode()).decode()
         parts = token_raw.split(":")
         if len(parts) != 3:
-            return False
+            return None
         username, expiry_str, sig_b64 = parts
+        if not hmac.compare_digest(username, ADMIN_USERNAME):
+            return None
         expiry = int(expiry_str)
         if time.time() > expiry:
-            return False
+            return None
         # Verify signature
         payload = f"{username}:{expiry}"
         expected_sig = hmac.new(SECRET_KEY, payload.encode(), hashlib.sha256).digest()
@@ -87,31 +93,33 @@ def verify_token(token_b64: str) -> bool:
         if sig_padding:
             sig_b64 += '=' * (4 - sig_padding)
         actual_sig = base64.urlsafe_b64decode(sig_b64.encode())
-        return hmac.compare_digest(expected_sig, actual_sig)
+        if not hmac.compare_digest(expected_sig, actual_sig):
+            return None
+        return {"username": username, "expires_at": expiry}
     except Exception:
-        return False
+        return None
+
+def verify_token(token_b64: str) -> bool:
+    return verify_and_decode_token(token_b64) is not None
 
 # ---------------------------------------------------------------------------
 # Security Dependency
 # ---------------------------------------------------------------------------
-def require_admin(authorization: Optional[str] = Header(None)):
-    """Authorize administrative requests using X-Admin-Token or Authorization Bearer header."""
-    if not authorization:
+def require_admin(session_token: Optional[str] = Cookie(None, alias=ADMIN_COOKIE_NAME)) -> dict:
+    """Authorize administrative requests using the HttpOnly admin session cookie."""
+    if not session_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authorization header is required."
+            detail="Authentication required."
         )
-    
-    token = authorization
-    if authorization.startswith("Bearer "):
-        token = authorization[7:]
-        
-    if not verify_token(token):
+
+    admin = verify_and_decode_token(session_token)
+    if not admin:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session expired or invalid token. Please log in again."
         )
-    return True
+    return admin
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -153,8 +161,8 @@ class OrderStatusUpdate(BaseModel):
 # ---------------------------------------------------------------------------
 @router.post("/login")
 @limiter.limit("100/minute")
-def login(login_data: AdminLogin, request: Request):
-    """Authenticate admin credentials and issue a signed session token."""
+def login(login_data: AdminLogin, request: Request, response: Response):
+    """Authenticate admin credentials and set an HttpOnly signed session cookie."""
     username = sanitize_input(login_data.username)
     password = login_data.password
     
@@ -165,18 +173,48 @@ def login(login_data: AdminLogin, request: Request):
         )
     
     token = generate_token(username)
-    return {"token": token, "message": "Authenticated successfully"}
+    response.set_cookie(
+        key=ADMIN_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=IS_PRODUCTION,
+        samesite="lax",
+        max_age=TOKEN_EXPIRY_SECONDS,
+        path="/",
+    )
+    return {"message": "Authenticated successfully", "username": username}
+
+@router.post("/logout")
+def logout(response: Response):
+    """Clear the HttpOnly admin session cookie."""
+    response.delete_cookie(
+        key=ADMIN_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=IS_PRODUCTION,
+        samesite="lax",
+    )
+    return {"message": "Logged out successfully"}
+
+@router.get("/me")
+def get_current_admin(admin: dict = Depends(require_admin)):
+    """Return authenticated admin identity and session expiry."""
+    return {
+        "authenticated": True,
+        "username": admin["username"],
+        "expires_at": admin["expires_at"],
+    }
 
 @router.get("/verify")
-def verify(authorized: bool = Depends(require_admin)):
-    """Check if the admin session token is valid."""
+def verify(admin: dict = Depends(require_admin)):
+    """Check if the admin session cookie is valid."""
     return {"status": "authorized"}
 
 # ---------------------------------------------------------------------------
 # Dashboard Analytics
 # ---------------------------------------------------------------------------
 @router.get("/dashboard")
-def get_dashboard_stats(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def get_dashboard_stats(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     """Retrieve overview metrics for the admin landing dashboard."""
     total_perfumes = db.query(Perfume).count()
     total_collections = db.query(Collection).count()
@@ -198,11 +236,11 @@ def get_dashboard_stats(db: Session = Depends(get_db), authorized: bool = Depend
 # Perfume CRUD
 # ---------------------------------------------------------------------------
 @router.get("/perfumes")
-def admin_list_perfumes(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_list_perfumes(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     return db.query(Perfume).all()
 
 @router.post("/perfumes")
-def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     # Check if collection exists if id is provided
     if data.collection_id:
         collection = db.query(Collection).filter(Collection.id == data.collection_id).first()
@@ -231,7 +269,7 @@ def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db)
     return perfume
 
 @router.put("/perfumes/{id}")
-def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     perfume = db.query(Perfume).filter(Perfume.id == id).first()
     if not perfume:
         raise HTTPException(status_code=404, detail="Perfume not found")
@@ -261,7 +299,7 @@ def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depend
     return perfume
 
 @router.delete("/perfumes/{id}")
-def admin_delete_perfume(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_delete_perfume(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     perfume = db.query(Perfume).filter(Perfume.id == id).first()
     if not perfume:
         raise HTTPException(status_code=404, detail="Perfume not found")
@@ -273,11 +311,11 @@ def admin_delete_perfume(id: int, db: Session = Depends(get_db), authorized: boo
 # Collection CRUD
 # ---------------------------------------------------------------------------
 @router.get("/collections")
-def admin_list_collections(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_list_collections(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     return db.query(Collection).all()
 
 @router.post("/collections")
-def admin_create_collection(data: CollectionAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_create_collection(data: CollectionAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     name_sanitized = sanitize_input(data.name)
     existing = db.query(Collection).filter(Collection.name == name_sanitized).first()
     if existing:
@@ -294,7 +332,7 @@ def admin_create_collection(data: CollectionAdminCreate, db: Session = Depends(g
     return collection
 
 @router.put("/collections/{id}")
-def admin_update_collection(id: int, data: CollectionAdminCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_update_collection(id: int, data: CollectionAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     collection = db.query(Collection).filter(Collection.id == id).first()
     if not collection:
         raise HTTPException(status_code=404, detail="Collection not found")
@@ -308,7 +346,7 @@ def admin_update_collection(id: int, data: CollectionAdminCreate, db: Session = 
     return collection
 
 @router.delete("/collections/{id}")
-def admin_delete_collection(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_delete_collection(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     collection = db.query(Collection).filter(Collection.id == id).first()
     if not collection:
         raise HTTPException(status_code=404, detail="Collection not found")
@@ -324,7 +362,7 @@ def admin_delete_collection(id: int, db: Session = Depends(get_db), authorized: 
 # Pages Content CRUD
 # ---------------------------------------------------------------------------
 @router.put("/pages/{page_key}")
-def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     page_key = sanitize_input(page_key)
     if page_key not in ('about', 'contact', 'policies'):
         raise HTTPException(status_code=400, detail="Invalid page key")
@@ -359,7 +397,7 @@ class CouponCreate(BaseModel):
     is_active: bool = True
 
 @router.get("/coupons")
-def admin_list_coupons(db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_list_coupons(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     """List all coupons."""
     coupons = db.query(Coupon).all()
     return [{
@@ -371,7 +409,7 @@ def admin_list_coupons(db: Session = Depends(get_db), authorized: bool = Depends
     } for c in coupons]
 
 @router.post("/coupons")
-def admin_create_coupon(data: CouponCreate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_create_coupon(data: CouponCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     """Create a new coupon."""
     coupon = Coupon(
         code=sanitize_input(data.code).upper(),
@@ -387,7 +425,7 @@ def admin_create_coupon(data: CouponCreate, db: Session = Depends(get_db), autho
     return {"message": f"Coupon '{coupon.code}' created.", "id": coupon.id}
 
 @router.delete("/coupons/{coupon_id}")
-def admin_delete_coupon(coupon_id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_delete_coupon(coupon_id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     """Delete a coupon."""
     coupon = db.query(Coupon).filter(Coupon.id == coupon_id).first()
     if not coupon:
@@ -404,7 +442,7 @@ def admin_list_orders(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
-    authorized: bool = Depends(require_admin)
+    admin: dict = Depends(require_admin)
 ):
     """Retrieve all orders, fully decrypting encrypted customer phone and address data."""
     orders = db.query(Order).order_by(Order.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
@@ -449,7 +487,7 @@ def admin_list_orders(
     return decrypted_orders
 
 @router.put("/orders/{id}/status")
-def admin_update_order_status(id: int, data: OrderStatusUpdate, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_update_order_status(id: int, data: OrderStatusUpdate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     order = db.query(Order).filter(Order.id == id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -460,7 +498,7 @@ def admin_update_order_status(id: int, data: OrderStatusUpdate, db: Session = De
     return {"message": f"Order status updated to {data.status}"}
 
 @router.delete("/orders/{id}")
-def admin_delete_order(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_delete_order(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     order = db.query(Order).filter(Order.id == id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -473,7 +511,7 @@ def admin_delete_order(id: int, db: Session = Depends(get_db), authorized: bool 
 # Review Moderation
 # ---------------------------------------------------------------------------
 @router.delete("/reviews/{id}")
-def admin_delete_review(id: int, db: Session = Depends(get_db), authorized: bool = Depends(require_admin)):
+def admin_delete_review(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     review = db.query(Review).filter(Review.id == id).first()
     if not review:
         raise HTTPException(status_code=404, detail="Review not found")

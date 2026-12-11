@@ -14,6 +14,9 @@ import subprocess
 import concurrent.futures
 from pathlib import Path
 
+os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+os.environ["no_proxy"] = "127.0.0.1,localhost"
+
 try:
     import requests
 except ImportError:
@@ -21,6 +24,21 @@ except ImportError:
     sys.exit(1)
 
 BASE_URL = "http://127.0.0.1:8080"
+BACKEND_DIR = Path(__file__).resolve().parent.parent.parent / "backend"
+
+
+def _build_test_server_env():
+    env = os.environ.copy()
+    env.setdefault("ENCRYPTION_KEY", "fS4J9_0hYV-8fS-1G_S4J9_0hYV-8fS-1G_S4J9_0hY=")
+    env.setdefault("ADMIN_SECRET_KEY", "test-admin-secret-key-for-scentice-stress-tests-1234567890")
+    env.setdefault("ADMIN_USERNAME", "admin")
+    if not env.get("ADMIN_PASSWORD_HASH"):
+        if str(BACKEND_DIR) not in sys.path:
+            sys.path.insert(0, str(BACKEND_DIR))
+        os.environ["ENCRYPTION_KEY"] = env["ENCRYPTION_KEY"]
+        from security import hash_password
+        env["ADMIN_PASSWORD_HASH"] = hash_password("TestAdminPassword123!")
+    return env
 
 
 def is_port_open(port):
@@ -43,6 +61,7 @@ class ScenticeAdversarialTestSuite(unittest.TestCase):
             cls.server_process = subprocess.Popen(
                 [sys.executable, "main.py"],
                 cwd=str(root_dir / "backend"),
+                env=_build_test_server_env(),
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL
             )
@@ -64,11 +83,22 @@ class ScenticeAdversarialTestSuite(unittest.TestCase):
         """Stop server if started by us."""
         if cls.server_started_by_us and cls.server_process:
             print("[INFO] Stopping background server...")
-            cls.server_process.terminate()
+            if sys.platform.startswith("win"):
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(cls.server_process.pid)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            else:
+                cls.server_process.terminate()
+                try:
+                    cls.server_process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    cls.server_process.kill()
             try:
                 cls.server_process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                cls.server_process.kill()
+            except Exception:
+                pass
 
     # -----------------------------------------------------------------------
     # 1. Volume and Size Limit Bypass Attempts
@@ -227,33 +257,49 @@ class ScenticeAdversarialTestSuite(unittest.TestCase):
     # -----------------------------------------------------------------------
     
     def test_admin_endpoints_protection(self):
-        """Attempt to access admin endpoints with forged, SQLi, and path traversal headers."""
-        admin_urls = [
+        """Attempt to access admin and protected CMS endpoints with forged cookies and Bearer headers."""
+        admin_get_urls = [
             f"{BASE_URL}/api/admin/dashboard",
+            f"{BASE_URL}/api/admin/me",
             f"{BASE_URL}/api/admin/orders",
             f"{BASE_URL}/api/admin/perfumes",
-            f"{BASE_URL}/api/admin/collections"
+            f"{BASE_URL}/api/admin/collections",
         ]
 
-        fuzz_tokens = [
-            "Bearer invalid_token_value_here",
-            "Bearer admin' OR '1'='1",
-            "Bearer ",
-            "Bearer gAAAAAB...",
-            "invalid_prefix_token",
+        fuzz_values = [
+            "invalid_token_value_here",
+            "admin' OR '1'='1",
+            "",
+            "gAAAAAB...",
             "admin:2000000000:tamperedsignature",
         ]
 
-        for endpoint in admin_urls:
-            # Case A: Request without Authorization header
+        for endpoint in admin_get_urls:
+            # Case A: Request without cookie or Authorization header
             res = requests.get(endpoint)
             self.assertEqual(res.status_code, 401)
-            
-            # Case B: Request with various fuzzed tokens
-            for token in fuzz_tokens:
-                headers = {"Authorization": token}
-                res = requests.get(endpoint, headers=headers)
-                self.assertEqual(res.status_code, 401)
+
+            # Case B: Request with fuzzed session cookies and legacy Bearer headers
+            for val in fuzz_values:
+                res_cookie = requests.get(endpoint, cookies={"scentice_admin_session": val})
+                self.assertEqual(res_cookie.status_code, 401)
+
+                res_bearer = requests.get(endpoint, headers={"Authorization": f"Bearer {val}"})
+                self.assertEqual(res_bearer.status_code, 401)
+
+        # Case C: Protected CMS layout mutation endpoints must reject unauthenticated/forged requests
+        layout_payload = {"route": "/", "page": {"title": "Hacked"}, "components": []}
+        for method in (requests.post, requests.put):
+            self.assertEqual(method(f"{BASE_URL}/api/layout", json=layout_payload).status_code, 401)
+            for val in fuzz_values:
+                self.assertEqual(
+                    method(
+                        f"{BASE_URL}/api/layout",
+                        json=layout_payload,
+                        cookies={"scentice_admin_session": val},
+                    ).status_code,
+                    401,
+                )
 
     # -----------------------------------------------------------------------
     # 4. Stress and Concurrency Tests (DB Locks & Rate Limiter)

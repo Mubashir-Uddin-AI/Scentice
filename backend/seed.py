@@ -1,9 +1,10 @@
 """
 Scentice Database Seeder
-Populates perfumes, collections, reviews, and page contents.
-Re-initializes tables to ensure all new columns exist.
+Idempotently populates perfumes, collections, reviews, and CMS layouts.
+Use `python seed.py --reset` in development to explicitly drop and recreate tables.
 """
 
+import argparse
 import json
 from decimal import Decimal
 from database import SessionLocal, engine, Base
@@ -682,89 +683,95 @@ NAVIGATION_LINKS_DATA = [
 
 
 def seed_database():
-    """Drop and recreate all tables, then seed them."""
-    print("[Scentice] Resetting database tables to apply schema...")
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    
+    """Idempotently seed missing initial data without wiping existing rows."""
     db = SessionLocal()
     try:
         # 1. Seed Collections
-        collections_map = {}
+        collections_map = {c.name: c.id for c in db.query(Collection).all()}
         for col_data in COLLECTIONS_DATA:
-            collection = Collection(**col_data)
-            db.add(collection)
-            db.flush()
-            collections_map[collection.name] = collection.id
-        
-        # 2. Seed Perfumes
-        perfumes_map = {}
+            if col_data["name"] not in collections_map:
+                collection = Collection(**col_data)
+                db.add(collection)
+                db.flush()
+                collections_map[collection.name] = collection.id
+
+        # 2. Seed Perfumes (do not mutate PERFUMES_DATA)
+        perfumes_map = {p.name: p.id for p in db.query(Perfume).all()}
+        newly_seeded_perfumes = set()
         for perf_data in PERFUMES_DATA:
-            col_name = perf_data.pop("collection_name")
-            collection_id = collections_map.get(col_name)
-            
-            perfume = Perfume(**perf_data, collection_id=collection_id)
-            db.add(perfume)
-            db.flush()
-            perfumes_map[perfume.name] = perfume.id
-            
-        # 3. Seed Reviews
+            if perf_data["name"] not in perfumes_map:
+                col_name = perf_data["collection_name"]
+                collection_id = collections_map.get(col_name)
+                perfume_fields = {k: v for k, v in perf_data.items() if k != "collection_name"}
+                perfume = Perfume(**perfume_fields, collection_id=collection_id)
+                db.add(perfume)
+                db.flush()
+                perfumes_map[perfume.name] = perfume.id
+                newly_seeded_perfumes.add(perfume.name)
+
+        # 3. Seed Reviews (only for newly seeded perfumes)
         for perf_name, reviews in REVIEWS_DATA.items():
-            perf_id = perfumes_map.get(perf_name)
-            if perf_id:
-                for rev_data in reviews:
-                    review = Review(**rev_data, perfume_id=perf_id)
-                    db.add(review)
+            if perf_name in newly_seeded_perfumes:
+                perf_id = perfumes_map.get(perf_name)
+                if perf_id:
+                    for rev_data in reviews:
+                        review = Review(**rev_data, perfume_id=perf_id)
+                        db.add(review)
 
         # 4. Seed Page Contents (legacy)
+        existing_page_keys = {p.page_key for p in db.query(PageContent).all()}
         for page_data in PAGES_DATA:
-            page = PageContent(**page_data)
-            db.add(page)
+            if page_data["page_key"] not in existing_page_keys:
+                db.add(PageContent(**page_data))
 
         # 5. Seed Component Registry
-        components_map = {}
+        components_map = {c.name: c.id for c in db.query(ComponentRegistry).all()}
         for registry_data in COMPONENTS_REGISTRY_DATA:
-            comp = ComponentRegistry(**registry_data)
-            db.add(comp)
-            db.flush()
-            components_map[comp.name] = comp.id
+            if registry_data["name"] not in components_map:
+                comp = ComponentRegistry(**registry_data)
+                db.add(comp)
+                db.flush()
+                components_map[comp.name] = comp.id
 
         # 6. Seed Pages & Page Components
+        existing_routes = {p.route for p in db.query(Page).all()}
         for page_rel in PAGES_RELATIONAL_DATA:
-            page_obj = Page(
-                route=page_rel["route"],
-                title=page_rel["title"],
-                seo_description=page_rel.get("seo_description"),
-                seo_keywords=page_rel.get("seo_keywords"),
-                is_published=page_rel["is_published"]
-            )
-            db.add(page_obj)
-            db.flush()
+            if page_rel["route"] not in existing_routes:
+                page_obj = Page(
+                    route=page_rel["route"],
+                    title=page_rel["title"],
+                    seo_description=page_rel.get("seo_description"),
+                    seo_keywords=page_rel.get("seo_keywords"),
+                    is_published=page_rel["is_published"],
+                )
+                db.add(page_obj)
+                db.flush()
 
-            for comp_item in page_rel["components"]:
-                comp_id = components_map.get(comp_item["component_name"])
-                if comp_id:
-                    page_comp = PageComponent(
-                        page_id=page_obj.id,
-                        component_id=comp_id,
-                        sort_order=comp_item["sort_order"],
-                        content_json=json.dumps(comp_item["content"]),
-                        is_active=comp_item["is_active"]
-                    )
-                    db.add(page_comp)
+                for comp_item in page_rel["components"]:
+                    comp_id = components_map.get(comp_item["component_name"])
+                    if comp_id:
+                        page_comp = PageComponent(
+                            page_id=page_obj.id,
+                            component_id=comp_id,
+                            sort_order=comp_item["sort_order"],
+                            content_json=json.dumps(comp_item["content"]),
+                            is_active=comp_item["is_active"],
+                        )
+                        db.add(page_comp)
 
         # 7. Seed Design Tokens
+        existing_token_keys = {t.token_key for t in db.query(DesignToken).all()}
         for token_data in DESIGN_TOKENS_DATA:
-            token = DesignToken(**token_data)
-            db.add(token)
+            if token_data["token_key"] not in existing_token_keys:
+                db.add(DesignToken(**token_data))
 
-        # 8. Seed Navigation Links
-        for nav_data in NAVIGATION_LINKS_DATA:
-            nav = NavigationLink(**nav_data)
-            db.add(nav)
+        # 8. Seed Navigation Links (only if table is empty)
+        if db.query(NavigationLink).count() == 0:
+            for nav_data in NAVIGATION_LINKS_DATA:
+                db.add(NavigationLink(**nav_data))
 
         db.commit()
-        print("[SUCCESS] Database fully seeded with collections, perfumes, reviews, page contents, components registry, relational layouts, design tokens, and navigation links!")
+        print("[SUCCESS] Database seed check complete.")
 
     except Exception as e:
         db.rollback()
@@ -774,5 +781,23 @@ def seed_database():
         db.close()
 
 
-if __name__ == "__main__":
+def reset_database():
+    """Explicit dev-only reset: drop and recreate all tables, then seed."""
+    print("[Scentice] Resetting database tables to apply schema (--reset)...")
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     seed_database()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Seed Scentice database.")
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Drop and recreate all tables before seeding (dev only).",
+    )
+    args = parser.parse_args()
+    if args.reset:
+        reset_database()
+    else:
+        seed_database()

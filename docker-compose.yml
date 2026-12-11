@@ -1,9 +1,24 @@
 # ── Scentice Docker Compose ──
 # Usage: docker-compose up --build
 
-version: '3.8'
-
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: scentice-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scentice}
+      POSTGRES_USER: ${POSTGRES_USER:-scentice}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scentice_dev_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scentice} -d ${POSTGRES_DB:-scentice}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   scentice-app:
     build:
       context: .
@@ -13,17 +28,21 @@ services:
       - "8080:8080"
     env_file:
       - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-scentice}:${POSTGRES_PASSWORD:-scentice_dev_password}@db:5432/${POSTGRES_DB:-scentice}
     volumes:
-      - sqlite-data:/app/backend
       - ./frontend:/app/frontend:ro
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 15s
 
 volumes:
-  sqlite-data:
+  postgres-data:
     driver: local

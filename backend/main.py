@@ -45,26 +45,29 @@ PORT = int(os.getenv("PORT", 8080))
 
 
 # ---------------------------------------------------------------------------
+# Environment Detection
+# ---------------------------------------------------------------------------
+IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
+
+
+# ---------------------------------------------------------------------------
 # Application Lifespan
 # ---------------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize database and seed data on startup."""
-    if os.getenv("SCENTICE_ENV") == "testing":
+    """Initialize database and seed data on startup in local SQLite dev only."""
+    env = os.getenv("SCENTICE_ENV", "development").lower()
+    if env == "testing":
         print("[Scentice] Skipping database initialization and seeding (testing mode)")
-    else:
+    elif not IS_PRODUCTION and os.getenv("DATABASE_URL", "sqlite:///./scentice.db").startswith("sqlite"):
         print("[Scentice] Initializing database...")
         init_db()
         seed_database()
+    else:
+        print("[Scentice] Skipping init_db/seed_database (production or non-SQLite database; use Alembic migrations)")
     print(f"[Scentice] Server ready at http://localhost:{PORT}")
     yield
     print("[Scentice] Shutting down...")
-
-
-# ---------------------------------------------------------------------------
-# Environment Detection
-# ---------------------------------------------------------------------------
-IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
 
 
 # ---------------------------------------------------------------------------
@@ -89,16 +92,20 @@ app.add_middleware(SlowAPIMiddleware)
 # ---------------------------------------------------------------------------
 # CORS Middleware
 # ---------------------------------------------------------------------------
-ALLOWED_ORIGINS = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000"
-).split(",")
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000"
+    ).split(",")
+    if origin.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in ALLOWED_ORIGINS],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Authorization"],
     max_age=3600,
 )
@@ -218,8 +225,9 @@ async def security_headers_middleware(request: Request, call_next):
     # Prevent Clickjacking
     response.headers["X-Frame-Options"] = "DENY"
 
-    # Force HTTPS (with preload directive for HSTS lists)
-    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
+    if IS_PRODUCTION:
+        # Force HTTPS (with preload directive for HSTS lists)
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
 
     # Prevent MIME type sniffing
     response.headers["X-Content-Type-Options"] = "nosniff"

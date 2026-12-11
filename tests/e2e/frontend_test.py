@@ -34,10 +34,22 @@ class ScenticeFrontendTestCase(unittest.TestCase):
             backend_dir = Path(__file__).resolve().parent.parent.parent / "backend"
             main_py = backend_dir / "main.py"
             
-            # Start backend server subprocess
+            # Start backend server subprocess with test security defaults if .env is absent
+            server_env = os.environ.copy()
+            server_env.setdefault("ENCRYPTION_KEY", "fS4J9_0hYV-8fS-1G_S4J9_0hYV-8fS-1G_S4J9_0hY=")
+            server_env.setdefault("ADMIN_SECRET_KEY", "test-admin-secret-key-for-scentice-frontend-tests-1234567890")
+            server_env.setdefault("ADMIN_USERNAME", "admin")
+            if not server_env.get("ADMIN_PASSWORD_HASH"):
+                if str(backend_dir) not in sys.path:
+                    sys.path.insert(0, str(backend_dir))
+                os.environ["ENCRYPTION_KEY"] = server_env["ENCRYPTION_KEY"]
+                from security import hash_password
+                server_env["ADMIN_PASSWORD_HASH"] = hash_password("TestAdminPassword123!")
+
             cls.server_process = subprocess.Popen(
                 [sys.executable, str(main_py)],
                 cwd=str(backend_dir),
+                env=server_env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL
             )
@@ -68,8 +80,18 @@ class ScenticeFrontendTestCase(unittest.TestCase):
         
         if cls.server_process:
             print("[INFO] Stopping background server...")
-            cls.server_process.terminate()
-            cls.server_process.wait()
+            if sys.platform.startswith("win"):
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(cls.server_process.pid)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            else:
+                cls.server_process.terminate()
+            try:
+                cls.server_process.wait(timeout=5)
+            except Exception:
+                pass
             print("[INFO] Background server stopped.")
 
     @classmethod
@@ -82,20 +104,39 @@ class ScenticeFrontendTestCase(unittest.TestCase):
     def setUp(self):
         """Initialize browser page and register console/page error listeners."""
         self.context = self.browser.new_context()
+
+        # Short-circuit external analytics/font CDNs so tests are deterministic offline/under flaky CDN connections
+        def handle_external_route(route):
+            url = route.request.url
+            if any(host in url for host in (
+                "googletagmanager.com",
+                "google-analytics.com",
+                "fonts.googleapis.com",
+                "fonts.gstatic.com",
+            )):
+                route.fulfill(status=200, content_type="text/css", body="")
+            else:
+                route.continue_()
+
+        self.context.route("**/*", handle_external_route)
         self.page = self.context.new_page()
-        
+
         # Track console errors
         self.console_errors = []
         self.page.on("pageerror", lambda err: self.console_errors.append(f"JS Uncaught Exception: {err}"))
-        
+
         def handle_console(msg):
             if msg.type == "error":
                 text = msg.text
+                loc_url = (msg.location or {}).get("url", "")
                 # Filter out expected validation errors triggered during the tests
                 if "status of 422" in text or "Invalid city" in text:
                     return
+                # Filter out transient third-party CDN network failures when not coming from localhost
+                if loc_url and not loc_url.startswith("http://127.0.0.1") and not loc_url.startswith("http://localhost"):
+                    return
                 self.console_errors.append(f"Console ERROR: {text}")
-                
+
         self.page.on("console", handle_console)
 
     def tearDown(self):
@@ -109,7 +150,7 @@ class ScenticeFrontendTestCase(unittest.TestCase):
         """Main integration test covering catalog, quiz, cart, shipping tier, and checkout validation."""
         
         print("\n--- Step 1: Navigating to Server & Verifying Catalog Rendering ---")
-        self.page.goto("http://127.0.0.1:8080")
+        self.page.goto("http://127.0.0.1:8080", wait_until="domcontentloaded")
         
         # Wait for catalog grid and cards to render
         self.page.wait_for_selector("#product-grid")

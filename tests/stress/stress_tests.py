@@ -4,12 +4,16 @@ Executes empirical challenges against Scentice API endpoints under load
 and validates boundary limits and input sanitization correctness.
 """
 
+import os
 import sys
 import time
 import json
 import unittest
 import concurrent.futures
 from pathlib import Path
+
+os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+os.environ["no_proxy"] = "127.0.0.1,localhost"
 
 try:
     import requests
@@ -212,40 +216,54 @@ class ScenticeStressTestSuite(unittest.TestCase):
             self.assertIn(res.status_code, (404, 400))
 
     def test_admin_authentication_and_tampering(self):
-        """Verify the admin interface prevents token manipulation or access without authentication."""
-        print("\n[SECURITY] Testing Admin Route Protection and Token Tampering...")
-        
-        # Case A: Requesting dashboard without header
-        res = requests.get(f"{BASE_URL}/api/admin/dashboard")
-        print(f"  - No Authorization Header Status: {res.status_code} (Expected 401)")
-        self.assertEqual(res.status_code, 401)
-
-        # Case B: Requesting dashboard with empty bearer token
-        headers_empty = {"Authorization": "Bearer "}
-        res = requests.get(f"{BASE_URL}/api/admin/dashboard", headers=headers_empty)
-        print(f"  - Empty Bearer Token Status: {res.status_code} (Expected 401)")
-        self.assertEqual(res.status_code, 401)
-
-        # Case C: Requesting dashboard with tampered token
-        # Valid tokens are base64-encoded strings: username:expiry:signature
-        # Let's craft a fake token
-        fake_token_payload = "admin:2000000000:tamperedsignature123"
+        """Verify admin and CMS write routes reject missing, tampered, expired cookies and Bearer headers."""
+        print("\n[SECURITY] Testing Admin Cookie Auth Protection and Token Tampering...")
         import base64
-        fake_token = base64.urlsafe_b64encode(fake_token_payload.encode()).decode().rstrip("=")
-        headers_fake = {"Authorization": f"Bearer {fake_token}"}
-        res = requests.get(f"{BASE_URL}/api/admin/dashboard", headers=headers_fake)
-        print(f"  - Tampered Token Status: {res.status_code} (Expected 401)")
-        self.assertEqual(res.status_code, 401)
 
-        # Case D: Requesting dashboard with expired token
-        # An expired token would have an expiry timestamp in the past
-        past_time = int(time.time()) - 1000
-        expired_token_payload = f"admin:{past_time}:validadminhashsignature"
-        expired_token = base64.urlsafe_b64encode(expired_token_payload.encode()).decode().rstrip("=")
-        headers_expired = {"Authorization": f"Bearer {expired_token}"}
-        res = requests.get(f"{BASE_URL}/api/admin/dashboard", headers=headers_expired)
-        print(f"  - Expired Token Status: {res.status_code} (Expected 401)")
-        self.assertEqual(res.status_code, 401)
+        protected_gets = [
+            f"{BASE_URL}/api/admin/dashboard",
+            f"{BASE_URL}/api/admin/me",
+        ]
+        for url in protected_gets:
+            # Case A: No cookie or header
+            res = requests.get(url)
+            print(f"  - No Auth Cookie ({url}) Status: {res.status_code} (Expected 401)")
+            self.assertEqual(res.status_code, 401)
+
+            # Case B: Empty session cookie
+            res = requests.get(url, cookies={"scentice_admin_session": ""})
+            self.assertEqual(res.status_code, 401)
+
+            # Case C: Tampered session cookie
+            fake_token_payload = "admin:2000000000:tamperedsignature123"
+            fake_token = base64.urlsafe_b64encode(fake_token_payload.encode()).decode().rstrip("=")
+            res = requests.get(url, cookies={"scentice_admin_session": fake_token})
+            print(f"  - Tampered Cookie ({url}) Status: {res.status_code} (Expected 401)")
+            self.assertEqual(res.status_code, 401)
+
+            # Case D: Expired session cookie
+            past_time = int(time.time()) - 1000
+            expired_token_payload = f"admin:{past_time}:validadminhashsignature"
+            expired_token = base64.urlsafe_b64encode(expired_token_payload.encode()).decode().rstrip("=")
+            res = requests.get(url, cookies={"scentice_admin_session": expired_token})
+            self.assertEqual(res.status_code, 401)
+
+            # Case E: Legacy Bearer header rejected
+            res = requests.get(url, headers={"Authorization": f"Bearer {fake_token}"})
+            self.assertEqual(res.status_code, 401)
+
+        # Case F: POST/PUT /api/layout protected by require_admin cookie
+        layout_payload = {"route": "/", "page": {"title": "Tampered"}, "components": []}
+        for method in (requests.post, requests.put):
+            self.assertEqual(method(f"{BASE_URL}/api/layout", json=layout_payload).status_code, 401)
+            self.assertEqual(
+                method(
+                    f"{BASE_URL}/api/layout",
+                    json=layout_payload,
+                    cookies={"scentice_admin_session": fake_token},
+                ).status_code,
+                401,
+            )
 
 
 if __name__ == "__main__":

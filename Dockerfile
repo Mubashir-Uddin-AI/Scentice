@@ -14,20 +14,19 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
+    libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend source
+# Copy backend source (includes alembic.ini, alembic/, entrypoint.sh)
 COPY backend/ ./backend/
+RUN sed -i 's/\r$//' /app/backend/entrypoint.sh && chmod +x /app/backend/entrypoint.sh
 
-# Copy frontend static files
+# Copy frontend static files (includes canonical frontend/images/)
 COPY frontend/ ./frontend/
-
-# Copy images
-COPY images/ ./images/ 2>/dev/null || true
 
 # Expose port
 EXPOSE 8080
@@ -36,6 +35,6 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')" || exit 1
 
-# Run with Uvicorn
+# Run migrations and start Uvicorn
 WORKDIR /app/backend
-CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "2"]
+CMD ["./entrypoint.sh"]
