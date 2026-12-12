@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Scentice Canonical Design Tokens (Obsidian Dark + Warm Editorial Ivory) */
+    --obsidian-bg: #070709;
+    --obsidian-surface: #0E0E12;
+    --obsidian-card: #141419;
+    --obsidian-text: #F5F2EB;
+    --obsidian-muted: #A19B91;
+    --obsidian-border: rgba(212, 175, 55, 0.20);
+    --obsidian-hairline: rgba(255, 255, 255, 0.12);
+
+    --ivory-bg: #FAF8F5;
+    --ivory-surface: #F5F2EB;
+    --ivory-elevated: #FFFFFF;
+    --ivory-ink: #1C1917;
+    --ivory-muted: #57534E;
+    --ivory-border: #E5E0D8;
+
+    --gold-primary: #D4AF37;
+    --gold-hover: #E3C35A;
+    --gold-ink: #9A7414;
+    --gold-accent: #D4AF37;
+
+    /* Default Semantic Tokens (Obsidian Dark) */
+    --background: 240 12% 3%;
+    --foreground: 43 31% 94%;
+    --card: 240 11% 9%;
+    --card-foreground: 43 31% 94%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 43 31% 94%;
+    --primary: 46 65% 52%;
+    --primary-foreground: 240 12% 3%;
+    --secondary: 240 12% 6%;
+    --secondary-foreground: 43 31% 94%;
+    --muted: 240 11% 9%;
+    --muted-foreground: 37 8% 60%;
+    --accent: 46 65% 52%;
+    --accent-foreground: 240 12% 3%;
+    --destructive: 0 91% 71%;
+    --destructive-foreground: 240 12% 3%;
+    --border: 46 65% 52%;
+    --input: 240 8% 20%;
+    --ring: 46 65% 52%;
+    --radius: 0px;
+
+    /* Obsidian Semantic Status */
+    --status-success: #34D399;
+    --status-warning: #FBBF24;
+    --status-error: #F87171;
+    --status-info: #60A5FA;
+  }
+
+  .surface-obsidian {
+    --background: 240 12% 3%;
+    --foreground: 43 31% 94%;
+    --card: 240 11% 9%;
+    --card-foreground: 43 31% 94%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 43 31% 94%;
+    --primary: 46 65% 52%;
+    --primary-foreground: 240 12% 3%;
+    --secondary: 240 12% 6%;
+    --secondary-foreground: 43 31% 94%;
+    --muted: 240 11% 9%;
+    --muted-foreground: 37 8% 60%;
+    --accent: 46 65% 52%;
+    --accent-foreground: 240 12% 3%;
+    --destructive: 0 91% 71%;
+    --destructive-foreground: 240 12% 3%;
+    --border: 240 8% 18%;
+    --input: 240 8% 22%;
+    --ring: 46 65% 52%;
+
+    --status-success: #34D399;
+    --status-warning: #FBBF24;
+    --status-error: #F87171;
+    --status-info: #60A5FA;
+
+    background-color: var(--obsidian-bg);
+    color: var(--obsidian-text);
+  }
+
+  .surface-ivory {
+    --background: 36 33% 97%;
+    --foreground: 24 10% 10%;
+    --card: 43 31% 94%;
+    --card-foreground: 24 10% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 24 10% 10%;
+    --primary: 24 10% 10%;
+    --primary-foreground: 36 33% 97%;
+    --secondary: 43 31% 94%;
+    --secondary-foreground: 24 10% 10%;
+    --muted: 43 31% 94%;
+    --muted-foreground: 25 5% 32%;
+    --accent: 46 65% 52%;
+    --accent-foreground: 24 10% 10%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 22% 88%;
+    --input: 36 22% 88%;
+    --ring: 43 77% 34%;
+
+    --status-success: #15803D;
+    --status-warning: #B45309;
+    --status-error: #B91C1C;
+    --status-info: #1D4ED8;
+
+    background-color: var(--ivory-bg);
+    color: var(--ivory-ink);
+  }
+
+  * {
+    border-color: var(--obsidian-hairline);
+  }
+
+  .surface-ivory * {
+    border-color: var(--ivory-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--obsidian-bg);
+    color: var(--obsidian-text);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .border-obsidian-gold {
+    border-color: var(--obsidian-border);
+  }
+
+  .border-obsidian-hairline {
+    border-color: var(--obsidian-hairline);
+  }
+
+  .border-ivory-hairline {
+    border-color: var(--ivory-border);
+  }
+
+  .architectural-frame {
+    border-radius: 0px;
+    border: 1px solid var(--obsidian-hairline);
+  }
+
+  .architectural-frame-gold {
+    border-radius: 0px;
+    border: 1px solid var(--obsidian-border);
+  }
+
+  .architectural-pill {
+    border-radius: 2px;
+  }
+
+  .eyebrow-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .nav-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .hero-display {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .section-heading {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.875rem, 3.2vw, 3rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+}
