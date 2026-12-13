@@ -229,7 +229,7 @@ export function ToastViewport({ className }: ToastViewportProps) {
       aria-live="polite"
       aria-label="Notifications"
       className={cn(
-        'fixed bottom-5 right-5 z-60 flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2.5 pointer-events-none',
+        'fixed top-4 left-4 right-4 sm:left-auto sm:top-auto sm:bottom-5 sm:right-5 z-60 flex sm:w-[calc(100%-2.5rem)] sm:max-w-sm flex-col gap-2.5 pointer-events-none',
         className
       )}
     >

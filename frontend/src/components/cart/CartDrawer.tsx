@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Check,
+  Loader2,
   Minus,
   Plus,
   ShoppingBag,
   Sparkles,
+  Tag,
   Trash2,
   Truck,
+  X,
 } from 'lucide-react';
 import {
   Sheet,
@@ -17,18 +21,23 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { MAX_CART_BOTTLES, useCart } from '@/context/CartContext';
-import { fetchPerfumes, safeUrl } from '@/lib/api';
+import { ApiError, fetchPerfumes, safeUrl, validateCoupon } from '@/lib/api';
 import { cn, formatPKR } from '@/lib/utils';
 import type { PerfumeResponse } from '@/types/api';
 
-export function CartDrawerPreview() {
+interface AppliedPromoPreview {
+  code: string;
+  discountAmount: number;
+  message: string;
+}
+
+export function CartDrawer() {
   const navigate = useNavigate();
   const {
     items,
     totalBottles,
     subtotal,
     shippingFee,
-    total,
     freeShippingThreshold,
     remainingForFreeShipping,
     freeShippingProgress,
@@ -38,16 +47,24 @@ export function CartDrawerPreview() {
     addItem,
     updateQty,
     removeItem,
+    syncCatalogStock,
   } = useCart();
 
   const [catalog, setCatalog] = useState<PerfumeResponse[]>([]);
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromoPreview | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoValidating, setPromoValidating] = useState(false);
+  const lastValidatedPromoKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!isDrawerOpen || catalog.length > 0) return;
     let active = true;
     fetchPerfumes({ limit: 12 })
       .then((data) => {
-        if (active) setCatalog(data);
+        if (!active) return;
+        setCatalog(data);
+        syncCatalogStock(data);
       })
       .catch(() => {
         // Cross-sell rail degrades gracefully when offline
@@ -56,7 +73,52 @@ export function CartDrawerPreview() {
     return () => {
       active = false;
     };
-  }, [isDrawerOpen, catalog.length]);
+  }, [isDrawerOpen, catalog.length, syncCatalogStock]);
+
+  // Keep previewed promo discount aligned if cart subtotal changes
+  useEffect(() => {
+    if (!appliedPromo) return;
+    if (subtotal <= 0) {
+      lastValidatedPromoKeyRef.current = null;
+      setAppliedPromo(null);
+      setPromoError(null);
+      return;
+    }
+
+    const code = appliedPromo.code;
+    const validationKey = `${code}:${subtotal}`;
+    if (lastValidatedPromoKeyRef.current === validationKey) {
+      return;
+    }
+
+    let active = true;
+    validateCoupon({ code, subtotal })
+      .then((res) => {
+        if (!active) return;
+        if (res.valid) {
+          lastValidatedPromoKeyRef.current = `${res.code}:${subtotal}`;
+          setAppliedPromo({
+            code: res.code,
+            discountAmount: Number(res.discount_amount ?? 0),
+            message: res.message,
+          });
+          setPromoError(null);
+        } else {
+          lastValidatedPromoKeyRef.current = null;
+          setAppliedPromo(null);
+          setPromoError(res.message);
+        }
+      })
+      .catch(() => {
+        // Keep last preview if background re-check fails temporarily
+      });
+
+    return () => {
+      active = false;
+    };
+    // Intentionally re-run only when subtotal or applied code changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal, appliedPromo?.code]);
 
   const crossSellSuggestions = useMemo(() => {
     const inBagIds = new Set(items.map((item) => item.id));
@@ -65,9 +127,60 @@ export function CartDrawerPreview() {
       .slice(0, 3);
   }, [catalog, items]);
 
+  const discountAmount = appliedPromo ? appliedPromo.discountAmount : 0;
+  const estimatedTotal = Math.max(0, subtotal + shippingFee - discountAmount);
+
+  const handleApplyPromo = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleaned = promoInput.trim().toUpperCase();
+    if (!cleaned || subtotal <= 0) return;
+
+    setPromoValidating(true);
+    setPromoError(null);
+
+    try {
+      const res = await validateCoupon({ code: cleaned, subtotal });
+      if (res.valid) {
+        lastValidatedPromoKeyRef.current = `${res.code}:${subtotal}`;
+        setAppliedPromo({
+          code: res.code,
+          discountAmount: Number(res.discount_amount ?? 0),
+          message: res.message,
+        });
+        setPromoInput(res.code);
+        setPromoError(null);
+      } else {
+        lastValidatedPromoKeyRef.current = null;
+        setAppliedPromo(null);
+        setPromoError(res.message || 'Promo code is not valid for this order.');
+      }
+    } catch (err) {
+      lastValidatedPromoKeyRef.current = null;
+      setAppliedPromo(null);
+      if (err instanceof ApiError) {
+        setPromoError(err.message);
+      } else {
+        setPromoError('Unable to validate promo code right now.');
+      }
+    } finally {
+      setPromoValidating(false);
+    }
+  };
+
+  const handleClearPromo = () => {
+    lastValidatedPromoKeyRef.current = null;
+    setAppliedPromo(null);
+    setPromoInput('');
+    setPromoError(null);
+  };
+
   const handleCheckoutNavigate = () => {
     closeDrawer();
-    navigate('/checkout');
+    if (appliedPromo?.code) {
+      navigate(`/checkout?coupon=${encodeURIComponent(appliedPromo.code)}`);
+    } else {
+      navigate('/checkout');
+    }
   };
 
   const handleQuickPair = (perfume: PerfumeResponse) => {
@@ -90,10 +203,10 @@ export function CartDrawerPreview() {
     <Sheet open={isDrawerOpen} onOpenChange={(open) => (!open ? closeDrawer() : undefined)}>
       <SheetContent
         side="right"
-        className="flex h-full w-full max-w-md flex-col border-l border-gold-primary/25 bg-obsidian-surface p-0 text-obsidian-text md:max-w-[660px]"
+        className="surface-obsidian flex h-full w-full max-w-md flex-col border-l border-gold-primary/25 bg-obsidian-surface p-0 text-obsidian-text md:max-w-[660px]"
       >
         <div className="flex h-full min-h-0 flex-1 flex-col md:flex-row">
-          {/* Desktop Left Vertical Cross-Sell Rail (Initio-inspired dual pane) */}
+          {/* Desktop Left Vertical Cross-Sell Rail */}
           <aside className="hidden w-[220px] shrink-0 flex-col border-r border-white/10 bg-obsidian-bg/85 md:flex">
             <div className="border-b border-white/10 px-4 py-5">
               <p className="eyebrow-label text-gold-primary">Layering Edit</p>
@@ -406,15 +519,95 @@ export function CartDrawerPreview() {
               ) : null}
             </div>
 
-            {/* Pinned Summary Footer */}
-            <div className="border-t border-white/15 bg-obsidian-bg/90 p-6">
+            {/* Pinned Summary Footer with Inline Promo Code Preview */}
+            <div className="border-t border-white/15 bg-obsidian-bg/90 p-5 sm:p-6">
+              {items.length > 0 ? (
+                <div className="mb-4 border-b border-white/10 pb-4">
+                  {appliedPromo ? (
+                    <div className="flex items-center justify-between gap-2 border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <span className="font-mono font-semibold uppercase tracking-wider text-emerald-300">
+                            {appliedPromo.code}
+                          </span>
+                          <span className="ml-2 text-[11px] text-obsidian-muted">
+                            -{formatPKR(appliedPromo.discountAmount)}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleClearPromo}
+                        aria-label="Clear promo code"
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian-muted hover:text-obsidian-text"
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                        <span>Clear</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleApplyPromo} className="flex gap-2">
+                      <label htmlFor="drawer-promo-input" className="sr-only">
+                        Promo code
+                      </label>
+                      <div className="relative min-w-0 flex-1">
+                        <Tag
+                          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-obsidian-muted"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="drawer-promo-input"
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => {
+                            setPromoInput(e.target.value.toUpperCase());
+                            if (promoError) setPromoError(null);
+                          }}
+                          maxLength={50}
+                          placeholder="Promo code"
+                          className="h-9 w-full rounded-none border border-white/15 bg-obsidian-card pl-8 pr-3 font-mono text-xs uppercase tracking-wider text-obsidian-text placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-obsidian-muted focus:border-gold-primary focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={promoValidating || !promoInput.trim()}
+                        className="inline-flex h-9 items-center justify-center border border-gold-primary/40 bg-obsidian-card px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        {promoValidating ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          'Apply'
+                        )}
+                      </button>
+                    </form>
+                  )}
+
+                  {promoError ? (
+                    <p role="alert" className="mt-1.5 text-[11px] text-red-400">
+                      {promoError}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between text-obsidian-muted">
-                  <span>Subtotal ({totalBottles} {totalBottles === 1 ? 'bottle' : 'bottles'})</span>
+                  <span>
+                    Subtotal ({totalBottles} {totalBottles === 1 ? 'bottle' : 'bottles'})
+                  </span>
                   <span className="font-mono text-obsidian-text">
                     {formatPKR(subtotal)}
                   </span>
                 </div>
+
+                {appliedPromo && discountAmount > 0 ? (
+                  <div className="flex items-center justify-between text-emerald-300">
+                    <span>Promo ({appliedPromo.code})</span>
+                    <span className="font-mono">-{formatPKR(discountAmount)}</span>
+                  </div>
+                ) : null}
+
                 <div className="flex items-center justify-between text-obsidian-muted">
                   <span>Nationwide Shipping</span>
                   <span
@@ -432,10 +625,13 @@ export function CartDrawerPreview() {
                         : formatPKR(shippingFee)}
                   </span>
                 </div>
+
                 <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-sm font-medium text-obsidian-text">
-                  <span className="uppercase tracking-[0.16em] text-xs">Estimated Total</span>
+                  <span className="text-xs uppercase tracking-[0.16em]">
+                    Estimated Total
+                  </span>
                   <span className="font-mono text-base text-gold-primary">
-                    {formatPKR(total)}
+                    {formatPKR(estimatedTotal)}
                   </span>
                 </div>
               </div>
@@ -446,12 +642,12 @@ export function CartDrawerPreview() {
                 disabled={items.length === 0}
                 className="mt-4 flex w-full items-center justify-center gap-2 bg-gold-primary px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <span>Checkout (Coming in Phase 2)</span>
+                <span>Proceed to Checkout</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <p className="mt-2.5 text-center text-[11px] text-obsidian-muted">
-                COD, EasyPaisa, JazzCash &amp; Meezan IBFT checkout opens in Phase 2.
+                COD, EasyPaisa, JazzCash &amp; IBFT across Pakistan.
               </p>
             </div>
           </div>
@@ -460,3 +656,5 @@ export function CartDrawerPreview() {
     </Sheet>
   );
 }
+
+export default CartDrawer;
