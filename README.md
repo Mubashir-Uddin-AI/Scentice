@@ -2,61 +2,62 @@
 
 > *Every Scent Tells A Story*
 
-Scentice is a production-ready, full-stack luxury e-commerce platform tailored for the Pakistani fragrance market. Built with a **React + TypeScript + Vite + Tailwind CSS + shadcn/ui** storefront and a security-hardened **FastAPI + SQLAlchemy + Alembic** backend, it pairs high-contrast editorial craftsmanship with localized Pakistani checkout, encrypted customer PII storage, transactional inventory locking, and a schema-driven headless CMS.
+Scentice is a production-ready, full-stack luxury e-commerce platform tailored for the Pakistani fragrance market. Built with a **React + TypeScript + Vite + Tailwind CSS + shadcn/ui** storefront and a security-hardened **FastAPI + SQLAlchemy + Alembic** backend, it pairs modernized editorial craftsmanship with localized Pakistani Cash on Delivery checkout, WhatsApp online payment concierge, encrypted customer PII storage, transactional inventory locking, and a schema-driven headless CMS.
 
 ---
 
 ## 1. Overview & Brand Positioning
 
-Scentice uses a **Dual-Surface Luxury Architecture** designed around dramatic fragrance discovery and crisp daylight utility:
+Scentice uses a **Modernized Dual-Surface Luxury Architecture** designed around dramatic fragrance discovery and crisp daylight utility:
 
 | Surface | Routes | Palette Tokens | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Obsidian Dark** | `/`, `/collections`, `/quiz`, `/about`, Slide-Over Cart Drawer, Global Header & Footer | `#070709` canvas, `#0E0E12` surface, `#141419` cards, `#F5F2EB` ivory text, `#D4AF37` Champagne Gold | Sensory atmosphere, editorial fragrance discovery, and visual storytelling |
 | **Warm Editorial Ivory** | `/product/:id`, `/checkout`, `/track-order`, `/contact`, `/policies`, `/admin` | `#FAF8F5` parchment, `#F5F2EB` surface, `#FFFFFF` inputs, `#1C1917` espresso ink, `#9A7414` / `#D4AF37` gold | Daylight readability for olfactory pyramids, checkout forms, tracking timelines, and admin tables |
 
-- **Typography**: `Cormorant Garamond` / `Playfair Display` serif headings, `Inter` sans-serif UI & micro-labels, and monospace formatting for order references (`SCT-KHI-...`), IBANs, and transaction IDs.
-- **Architectural Geometry**: Crisp `0px` corners (`rounded-none`) on cards, buttons, and inputs with `1px` champagne/stone hairline borders and `2px` status/progress pills.
+- **Typography**: `Cormorant Garamond` / `Playfair Display` serif headings, `Inter` sans-serif UI & micro-labels, and monospace formatting for order references (`SCT-KHI-...`) and tabular pricing.
+- **Modernized Luxury Geometry**: Soft rounded cards, modals, and buttons (`rounded-2xl` / `rounded-xl` / `rounded-full` pills) framed by subtle `1px` champagne and stone hairline borders, dark photography scrims, and restrained gold accents.
 
 ---
 
 ## 2. Key Features
 
 ### Storefront (`/`)
-- **Atmospheric Hero & Lineup**: Full-bleed hero showcase, scent-family quick filter tabs (`All`, `Woody`, `Floral`, `Spicy`, `Citrus`), and dark hairline product cards with hover studio image swaps.
+- **Atmospheric Hero & Lineup**: Full-bleed hero showcase, scent-family quick filter tabs (`All`, `Woody`, `Floral`, `Spicy`, `Citrus`), and dark hairline product cards with hover studio image swaps and direct **Add to Cart** actions.
 - **Curated Scent Duos & Trios**: Multi-bottle pairing sets (*The Floral Oasis Duo*, *The Fresh Ascent Trio*, *The Noir Trilogy*, *The Warm Luxury Trio*) adding real constituent `perfume_id` items at exact server PKR prices while enforcing the 10-bottle order cap.
-- **Scent Finder Banner, Brand Story & Quick Lookup**: Editorial story chapters, quiz callout, and inline order reference tracker.
+- **Scent Finder Banner, Editorial Lineup Strip & Brand Story**: Quiz callout, full-width collection lineup banner, and brand story chapters, paired with an **icon-only WhatsApp concierge button** in the global footer.
 
 ### Faceted Catalog & Collections (`/collections`)
-- **Collection Story Strip**: One-click filtering across seeded series (*The Noir Series*, *The Floral Oasis*, *The Fresh Ascent*).
+- **Editorial Image-Forward Collection Cards**: Full-bleed `4:5` dark-scrim photography cards (`All Collections`, *The Noir Series*, *The Floral Oasis*, *The Fresh Ascent*) with floating series badges, gold active ring states, and one-click collection filtering.
 - **Search, Facets & Sorting**: 300ms debounced search (`GET /api/perfumes/search`), server-backed filters (`scent_group`, `intensity`, `collection_id`, `min_price`, `max_price`), client-side refinement facets (performance tier, season, in-stock only), and multi-mode sorting (`Featured`, `Price: Low to High`, `Price: High to Low`, `Top Rated`, `Name: A–Z`, `Newest`).
 
 ### Product Detail Page (`/product/:id` & `/product?id=:id`)
 - **4:5 Interactive Gallery**: Primary bottle photography with thumbnail switcher (`image_url`, `image_url_2`, `image_url_3`).
+- **Database-Backed Fragrance Descriptions**: Rich editorial perfume copy stored in the `perfumes.description` column and editable directly from Admin Inventory.
 - **3-Tier Olfactory Pyramid**: Structured Top, Heart, and Base note breakdown with timing descriptors.
 - **Performance Matrix**: `1–10` progress bars for **Longevity** and **Sillage**, paired with **Season** and **Occasion** tiles.
 - **Customer Impressions**: Aggregate star rating, paginated review feed, and live review submission (`POST /api/perfumes/{id}/reviews`).
-- **Frequently Bought Together & Related Creations**: Complementary scent duo 1-click add-to-bag widget, up to 4 related fragrances (`GET /api/perfumes/{id}/related`), sticky mobile Add-to-Bag bar, and Schema.org Product JSON-LD (`GET /api/perfumes/{id}/schema`).
+- **Frequently Bought Together & Related Creations**: Complementary scent duo 1-click **Add to Cart** widget, up to 4 related fragrances (`GET /api/perfumes/{id}/related`), sticky mobile **Add to Cart** bar, and Schema.org Product JSON-LD (`GET /api/perfumes/{id}/schema`).
 
 ### 4-Step Scent Finder Quiz (`/quiz`)
 - Interactive diagnostic ritual across **Occasion**, **Olfactory Mood**, **Pakistani Climate / Season**, and **Projection & Intensity**.
-- Scores the live catalog to present a **Primary Signature Match** (full note pyramid, performance summary, direct Add-to-Bag & PDP link) alongside **2 Complementary Recommendations**.
+- Scores the live catalog to present a **Primary Signature Match** (full note pyramid, performance summary, direct **Add to Cart** & PDP link) alongside **2 Complementary Recommendations**.
 
 ### Dual-Pane Cart Drawer
-- **Desktop Dual-Pane Layout**: `220px` vertical cross-sell rail (*"You May Also Pair"*) beside a `440px` main bag pane (collapses to a single scrollable sheet on mobile).
+- **Desktop Dual-Pane Layout**: `220px` vertical cross-sell rail (*"You May Also Pair"*) beside a `440px` main cart pane (collapses to a single scrollable sheet on mobile).
 - **PKR 5,000 Free Shipping Bar**: Live progress tracker synced with `GET /api/shipping-info` (`PKR 200` standard nationwide shipping below threshold).
 - **Promo Code Preview & Guardrails**: Real-time coupon validation (`POST /api/coupons/validate`), quantity steppers enforcing available `stock_quantity` and the **10-bottle per-order cap**, and `scentice_cart` `localStorage` persistence for non-sensitive product IDs/quantities only.
 
-### Localized Pakistani Checkout (`/checkout`) & Order Tracking (`/track-order`)
+### Localized Pakistani Checkout (`/checkout`) & Dedicated Order Tracking (`/track-order`)
 - **Pakistani Form Validation**: `03XXXXXXXXX` (`^03[0-9]{9}$`) mobile number validation and cascading **Province → City** dropdowns across 7 Pakistani regions (`GET /api/provinces`).
-- **Local Payment Methods**: Supports **Cash on Delivery (`COD`)**, **EasyPaisa**, **JazzCash** (both require a `payment_txid`), and **IBFT** bank transfer, with server-recalculated subtotals, shipping, and coupon discounts.
-- **Order Tracking**: Generates high-entropy references (`SCT-KHI-XXXXXXXXXX`) and supports `?ref=` prefill or manual lookup (`GET /api/orders/verify/{reference_id}`) on a 4-stage timeline (`Pending_Verify` → `Verified` → `Shipped` → `Delivered`, plus `Cancelled`).
+- **Payments**: Supports **Cash on Delivery (`COD`)** directly at checkout (with server-recalculated subtotals, shipping, and coupon discounts) alongside **Online Payment via WhatsApp Concierge**, which opens a pre-filled WhatsApp chat with the Scentice team.
+- **Dedicated Order Tracking (`/track-order`)**: Standalone tracking page (not embedded inline on `/`) generating high-entropy references (`SCT-KHI-XXXXXXXXXX`) with `?ref=` prefill and manual lookup (`GET /api/orders/verify/{reference_id}`) on a 4-stage timeline (`Pending_Verify` → `Verified` → `Shipped` → `Delivered`, plus `Cancelled`).
 
 ### 7-Module Admin Studio Console (`/admin`)
-Protected by `HttpOnly` session cookies (`GET /api/admin/me`, `POST /api/admin/login`, `POST /api/admin/logout`):
+Accessible strictly via the direct `/admin` URL (intentionally omitted from public header and footer navigation) and protected by `HttpOnly` session cookies (`GET /api/admin/me`, `POST /api/admin/login`, `POST /api/admin/logout`):
 1. **Overview**: Real-time KPI telemetry (`Total Sales PKR`, `Orders`, `Pending Verifications`, `Perfumes`, `Collections`) and quick navigation.
-2. **Orders**: Searchable/filterable order queue, slide-over detail sheet displaying decrypted customer `phone` and `address`, payment `TxID`, status workflow updates, and order deletion.
-3. **Perfumes & Stock**: Full catalog CRUD with scent family, concentration, PKR pricing, olfactory notes, `1–10` longevity/sillage sliders, stock quantities, and image selection.
+2. **Orders**: Searchable/filterable order queue, slide-over detail sheet displaying decrypted customer `phone` and `address`, status workflow updates, and order deletion.
+3. **Perfumes & Stock**: Full catalog CRUD with database-backed `description` editor, scent family, concentration, PKR pricing, olfactory notes, `1–10` longevity/sillage sliders, stock quantities, and image selection.
 4. **Collections**: Create, edit, and delete fragrance collections.
 5. **Coupons**: Create and delete `percentage` or `fixed` PKR promo codes with minimum order thresholds and redemption caps (`current_uses / max_uses`).
 6. **Review Moderation**: Inspect customer ratings/comments per fragrance and delete inappropriate or spam reviews.
@@ -93,65 +94,66 @@ Scentice/
 ├── backend/
 │   ├── alembic/
 │   │   ├── versions/
-│   │   │   └── 0001_initial_schema.py  # Initial 12-table PostgreSQL/SQLite migration
-│   │   ├── env.py                      # Alembic environment wired to DATABASE_URL
+│   │   │   ├── 0001_initial_schema.py          # Initial 12-table PostgreSQL/SQLite migration
+│   │   │   └── 0002_add_perfume_description.py # Adds nullable perfumes.description column
+│   │   ├── env.py                              # Alembic environment wired to DATABASE_URL
 │   │   └── script.py.mako
 │   ├── routes/
-│   │   ├── admin.py                    # HttpOnly cookie auth, orders (PII decrypt), CRUD, coupons, reviews
-│   │   ├── cms.py                      # Layout resolver, component registry, admin-protected layout writes
-│   │   ├── orders.py                   # Transactional checkout, row locking, order tracking, shipping info
-│   │   └── perfumes.py                 # Catalog filters, search, related scents, JSON-LD, reviews, coupons
-│   ├── .env.example                    # Backend environment template
-│   ├── alembic.ini                     # Alembic configuration
-│   ├── database.py                     # SQLAlchemy engine (SQLite dev / PostgreSQL pool in prod)
-│   ├── entrypoint.sh                   # Runs `alembic upgrade head` then starts Uvicorn
-│   ├── main.py                         # FastAPI app, security middleware, API mounts, SPA serving
-│   ├── models.py                       # 12 SQLAlchemy ORM models
-│   ├── schemas.py                      # Pydantic request/response schemas & validators
-│   ├── security.py                     # Fernet PII crypto, PBKDF2 hashing, nh3 sanitization, SlowAPI limiter
-│   └── seed.py                         # Idempotent development seeder (catalog, collections, CMS defaults)
+│   │   ├── admin.py                            # HttpOnly cookie auth, orders (PII decrypt), CRUD, coupons, reviews
+│   │   ├── cms.py                              # Layout resolver, component registry, admin-protected layout writes
+│   │   ├── orders.py                           # Transactional COD checkout, row locking, order tracking, shipping info
+│   │   └── perfumes.py                         # Catalog filters, search, related scents, JSON-LD, reviews, coupons
+│   ├── .env.example                            # Backend environment template
+│   ├── alembic.ini                             # Alembic configuration
+│   ├── database.py                             # SQLAlchemy engine (SQLite dev / PostgreSQL pool in prod)
+│   ├── entrypoint.sh                           # Runs `alembic upgrade head` then starts Uvicorn
+│   ├── main.py                                 # FastAPI app, security middleware, API mounts, SPA serving
+│   ├── models.py                               # 12 SQLAlchemy ORM models (including Perfume.description)
+│   ├── schemas.py                              # Pydantic request/response schemas & validators
+│   ├── security.py                             # Fernet PII crypto, PBKDF2 hashing, nh3 sanitization, SlowAPI limiter
+│   └── seed.py                                 # Idempotent development seeder (catalog, collections, CMS defaults)
 ├── frontend/
-│   ├── images/                         # Canonical product & editorial PNG assets (/static/images/*)
+│   ├── images/                                 # Canonical product & editorial PNG assets (/static/images/*)
 │   ├── public/
-│   │   └── _redirects                  # SPA fallback rule for static hosts
+│   │   └── _redirects                          # SPA fallback rule for static hosts
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── admin/                  # 7 Admin Studio modules (Overview, Orders, Inventory, etc.)
-│   │   │   ├── cart/                   # Dual-pane CartDrawer
-│   │   │   ├── catalog/                # CollectionStrip, CatalogFacetPanel, MobileFilterSheet
-│   │   │   ├── common/                 # ProductCard, ToastViewport
-│   │   │   ├── layout/                 # AnnouncementBar, SiteHeader, MobileDrawer, SearchModal, SiteFooter
-│   │   │   ├── product/                # Gallery, OlfactoryPyramid, PerformanceMatrix, Reviews, Duos, Related
-│   │   │   ├── quiz/                   # QuizOptionCard, QuizRecommendation
-│   │   │   ├── storefront/             # Hero, CollectionGrid, CuratedDuos, QuizBanner, Story, TrackOrder
-│   │   │   └── ui/                     # shadcn/ui Radix primitives
-│   │   ├── config/                     # Localized payment & support configuration (payment.ts)
-│   │   ├── context/                    # CartContext (bag state, shipping progress, stock/10-bottle caps)
-│   │   ├── lib/                        # Typed API client (api.ts), metadata, quizEngine, utils
-│   │   ├── pages/                      # Route views (Home, Collections, ProductDetail, Quiz, Checkout, etc.)
-│   │   ├── types/                      # TypeScript API contracts (api.ts)
-│   │   ├── App.tsx                     # React Router & global app shell
-│   │   ├── index.css                   # Dual-surface CSS tokens & Tailwind base
-│   │   └── main.tsx                    # React entry point
-│   ├── .env.example                    # Frontend Vite environment template
-│   ├── components.json                 # shadcn/ui configuration
-│   ├── index.html                      # Vite HTML entry
-│   ├── package.json                    # Frontend dependencies & scripts
+│   │   │   ├── admin/                          # 7 Admin Studio modules (Overview, Orders, Inventory, etc.)
+│   │   │   ├── cart/                           # Dual-pane CartDrawer
+│   │   │   ├── catalog/                        # Editorial CollectionStrip, CatalogFacetPanel, MobileFilterSheet
+│   │   │   ├── common/                         # ProductCard, ToastViewport
+│   │   │   ├── layout/                         # AnnouncementBar, SiteHeader, MobileDrawer, SearchModal, SiteFooter
+│   │   │   ├── product/                        # Gallery, OlfactoryPyramid, PerformanceMatrix, Reviews, Duos, Related
+│   │   │   ├── quiz/                           # QuizOptionCard, QuizRecommendation
+│   │   │   ├── storefront/                     # Hero, CollectionGrid, CuratedDuos, QuizBanner, Story
+│   │   │   └── ui/                             # shadcn/ui Radix primitives
+│   │   ├── config/                             # WhatsApp concierge & support config (payment.ts)
+│   │   ├── context/                            # CartContext (cart state, shipping progress, stock/10-bottle caps)
+│   │   ├── lib/                                # Typed API client (api.ts), metadata, quizEngine, utils
+│   │   ├── pages/                              # Route views (Home, Collections, ProductDetail, Quiz, Checkout, TrackOrder, Admin, etc.)
+│   │   ├── types/                              # TypeScript API contracts (api.ts)
+│   │   ├── App.tsx                             # React Router & global app shell
+│   │   ├── index.css                           # Dual-surface CSS tokens & Tailwind base
+│   │   └── main.tsx                            # React entry point
+│   ├── .env.example                            # Frontend Vite environment template
+│   ├── components.json                         # shadcn/ui configuration
+│   ├── index.html                              # Vite HTML entry
+│   ├── package.json                            # Frontend dependencies & scripts
 │   ├── postcss.config.js
-│   ├── tailwind.config.ts              # Obsidian, Ivory, and Champagne Gold theme tokens
+│   ├── tailwind.config.ts                      # Obsidian, Ivory, and Champagne Gold theme tokens
 │   ├── tsconfig.json
-│   ├── vercel.json                     # Vercel SPA rewrite rules
-│   └── vite.config.ts                  # Dev proxy (/api, /static -> 127.0.0.1:8080)
+│   ├── vercel.json                             # Vercel SPA rewrite rules
+│   └── vite.config.ts                          # Dev proxy (/api, /static -> 127.0.0.1:8080)
 ├── tests/
-│   ├── e2e/                            # CMS & Playwright frontend E2E tests
-│   ├── integration/                    # Backend API, security, and DB integration test suite
-│   ├── security/                       # XSS, price tampering, encryption, and rate-limit tests
-│   ├── stress/                         # Concurrency and adversarial stress suites
-│   └── run_all_tests.py                # Unified test orchestrator
-├── DESIGN.md                           # Dual-surface design tokens, page blueprints & API contracts
-├── Dockerfile                          # Multi-stage Python 3.12 production container
-├── docker-compose.yml                  # PostgreSQL 16 + Scentice web service stack
-└── requirements.txt                    # Python backend dependencies
+│   ├── e2e/                                    # CMS & Playwright frontend E2E tests
+│   ├── integration/                            # Backend API, security, and DB integration test suite
+│   ├── security/                               # XSS, price tampering, encryption, and rate-limit tests
+│   ├── stress/                                 # Concurrency and adversarial stress suites
+│   └── run_all_tests.py                        # Unified test orchestrator
+├── DESIGN.md                                   # Dual-surface design tokens, page blueprints & API contracts
+├── Dockerfile                                  # Python 3.12 production container
+├── docker-compose.yml                          # PostgreSQL 16 + Scentice web service stack
+└── requirements.txt                            # Python backend dependencies
 ```
 
 ---
@@ -206,7 +208,7 @@ python -c "from security import hash_password; print('ADMIN_PASSWORD_HASH=' + ha
 Paste the generated `ENCRYPTION_KEY`, `ADMIN_SECRET_KEY`, and `ADMIN_PASSWORD_HASH` into `backend/.env`, along with `ADMIN_USERNAME=admin`. Keep `SCENTICE_ENV=development` and `DATABASE_URL=sqlite:///./scentice.db` for local development.
 
 > [!NOTE]
-> `frontend/.env` configures localized wallet/bank display details (`VITE_WALLET_ACCOUNT_NAME`, `VITE_WALLET_NUMBER`, `VITE_BANK_NAME`, `VITE_BANK_ACCOUNT_TITLE`, `VITE_BANK_IBAN`, `VITE_SUPPORT_WHATSAPP`, `VITE_SUPPORT_PHONE`).
+> `frontend/.env` configures WhatsApp concierge and customer support contact details (`VITE_SUPPORT_WHATSAPP`, `VITE_SUPPORT_PHONE`).
 
 ### Step 3: Install Frontend Dependencies
 
@@ -224,14 +226,14 @@ Run FastAPI and Vite in two separate terminals:
 cd backend
 uvicorn main:app --host 127.0.0.1 --port 8080 --reload
 ```
-On SQLite startup in `development` mode, FastAPI automatically creates tables (`init_db()`) and seeds the catalog, collections, reviews, and default CMS layouts (`seed_database()`).
+On SQLite startup in `development` mode, FastAPI automatically creates tables (`init_db()`), ensures the `perfumes.description` column is present on existing local SQLite databases, and seeds the catalog, collections, reviews, and default CMS layouts (`seed_database()`).
 
 **Terminal 2 — Vite Frontend (`http://localhost:5173`):**
 ```bash
 cd frontend
 npm run dev
 ```
-Vite proxies `/api` and `/static` to `http://127.0.0.1:8080` (`changeOrigin: false`), keeping the `HttpOnly` admin session cookie same-origin on `http://localhost:5173`.
+Vite proxies `/api` and `/static` to `http://127.0.0.1:8080` (`changeOrigin: false`), keeping the `HttpOnly` admin session cookie same-origin on `http://localhost:5173`. Navigate directly to `http://localhost:5173/admin` to access the Admin Studio Console.
 
 ### Step 5: Build `frontend/dist` for FastAPI Single-Port SPA Serving
 
@@ -298,7 +300,7 @@ docker compose up --build -d
 
 What happens on container startup:
 1. PostgreSQL (`postgres:16-alpine`) starts and passes its `pg_isready` health check.
-2. `scentice-app` runs `backend/entrypoint.sh`, which executes **`alembic upgrade head`** to apply database migrations (`0001_initial_schema.py` and any subsequent revisions).
+2. `scentice-app` runs `backend/entrypoint.sh`, which executes **`alembic upgrade head`** to apply all database migrations (`0001_initial_schema` and `0002_add_perfume_description`).
 3. Uvicorn launches `main:app` on `0.0.0.0:8080` (configurable via `PORT` and `UVICORN_WORKERS`).
 4. Container health is verified via `GET /api/health`.
 
