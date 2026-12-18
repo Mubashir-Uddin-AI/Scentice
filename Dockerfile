@@ -1,9 +1,20 @@
 # ── Scentice Production Dockerfile ──
-# Multi-stage build for minimal image size
+# Multi-stage build: Node 20 frontend builder + Python 3.12 FastAPI runtime
 
-FROM python:3.12-slim AS base
+# ── Stage 1: Build React/Vite SPA ──
+FROM node:20-alpine AS frontend-builder
 
-# Set environment variables
+WORKDIR /app/frontend
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+# ── Stage 2: FastAPI Python Runtime ──
+FROM python:3.12-slim AS runtime
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -11,13 +22,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
@@ -25,16 +34,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./backend/
 RUN sed -i 's/\r$//' /app/backend/entrypoint.sh && chmod +x /app/backend/entrypoint.sh
 
-# Copy frontend static files (includes canonical frontend/images/)
-COPY frontend/ ./frontend/
+# Copy canonical product/editorial images and built SPA bundle
+COPY frontend/images/ ./frontend/images/
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-# Expose port
 EXPOSE 8080
 
-# Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')" || exit 1
+    CMD python -c "import os, urllib.request; port = os.environ.get('PORT', '8080'); urllib.request.urlopen(f'http://localhost:{port}/api/health')" || exit 1
 
-# Run migrations and start Uvicorn
 WORKDIR /app/backend
 CMD ["./entrypoint.sh"]

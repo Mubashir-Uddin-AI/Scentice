@@ -151,7 +151,7 @@ Scentice/
 │   ├── stress/                                 # Concurrency and adversarial stress suites
 │   └── run_all_tests.py                        # Unified test orchestrator
 ├── DESIGN.md                                   # Dual-surface design tokens, page blueprints & API contracts
-├── Dockerfile                                  # Python 3.12 production container
+├── Dockerfile                                  # Multi-stage Node 20 + Python 3.12 production container
 ├── docker-compose.yml                          # PostgreSQL 16 + Scentice web service stack
 └── requirements.txt                            # Python backend dependencies
 ```
@@ -286,22 +286,18 @@ When `SCENTICE_ENV=production`, the backend enforces PostgreSQL (`DATABASE_URL` 
 | `ADMIN_PASSWORD_HASH` | PBKDF2-SHA256 `salt_hex:hash_hex` generated via `security.hash_password(...)` |
 | `ALLOWED_ORIGINS` | Comma-separated production origin(s), e.g., `https://scentice.pk` |
 
-### Build Frontend & Launch with Docker Compose
+### Launch with Docker / Cloud Deployments (Render & Railway)
 
-`Dockerfile` uses a `python:3.12-slim` image and copies `frontend/` directly without running Node inside the container. **Always build `frontend/dist` before building or starting the Docker image:**
+`Dockerfile` runs a **multi-stage build** (`node:20-alpine` installs dependencies and compiles `frontend/dist`, then `python:3.12-slim` copies `frontend/images/` and `frontend/dist/`), so Render, Railway, and Docker Compose deployments build straight from GitHub without committing `frontend/dist/`:
 
 ```bash
-cd frontend
-npm ci
-npm run build
-cd ..
 docker compose up --build -d
 ```
 
 What happens on container startup:
 1. PostgreSQL (`postgres:16-alpine`) starts and passes its `pg_isready` health check.
 2. `scentice-app` runs `backend/entrypoint.sh`, which executes **`alembic upgrade head`** to apply all database migrations (`0001_initial_schema` and `0002_add_perfume_description`).
-3. Uvicorn launches `main:app` on `0.0.0.0:8080` (configurable via `PORT` and `UVICORN_WORKERS`).
+3. Uvicorn launches `main:app` on `0.0.0.0:${PORT:-8080}` (respecting Render/Railway's dynamic `PORT` environment variable and `UVICORN_WORKERS`).
 4. Container health is verified via `GET /api/health`.
 
 ### Running Alembic Migrations Manually
