@@ -23,7 +23,7 @@ export function QuizOptionCard({
       onClick={() => onSelect(option.value)}
       aria-pressed={selected}
       className={cn(
-        'group relative flex h-full w-full flex-col justify-between rounded-none border p-5 text-left transition-all duration-300 sm:p-6',
+        'group relative flex h-full w-full flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6',
         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-primary',
         selected
           ? 'border-gold-primary bg-gold-primary/[0.08] shadow-[0_0_0_1px_rgba(212,175,55,0.35)]'
@@ -55,7 +55,7 @@ export function QuizOptionCard({
           <span
             aria-hidden="true"
             className={cn(
-              'flex h-5 w-5 shrink-0 items-center justify-center rounded-none border transition-colors duration-300',
+              'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-300',
               selected
                 ? 'border-gold-primary bg-gold-primary text-obsidian-bg'
                 : 'border-white/25 bg-transparent text-transparent group-hover:border-gold-primary/60'

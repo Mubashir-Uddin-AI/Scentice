@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { fetchCollections, safeUrl } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { CollectionResponse } from '@/types/api';
@@ -12,7 +12,7 @@ export interface CollectionStripProps {
   className?: string;
 }
 
-const ALL_COLLECTIONS_IMAGE = '/static/images/collection_lineup.png';
+const ALL_COLLECTIONS_IMAGE = '/static/images/expanded_hero_banner.png';
 
 function formatSeriesIndex(index: number): string {
   return `Series ${String(index + 1).padStart(2, '0')}`;
@@ -66,7 +66,7 @@ export function CollectionStrip({
       aria-label="House Fragrance Collections"
       className={cn('w-full', className)}
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <Sparkles
             className="h-3.5 w-3.5 text-gold-primary"
@@ -80,7 +80,7 @@ export function CollectionStrip({
           <button
             type="button"
             onClick={() => onSelectCollection(null)}
-            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-muted transition-colors hover:text-gold-primary"
+            className="rounded-full border border-white/15 bg-obsidian-card px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-muted transition-colors hover:border-gold-primary/60 hover:text-gold-primary"
           >
             View All Collections
           </button>
@@ -89,34 +89,36 @@ export function CollectionStrip({
 
       {isLoading ? (
         <div
-          className="flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0"
+          className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4"
           aria-busy="true"
           aria-label="Loading collections"
         >
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-36 min-w-[240px] shrink-0 animate-pulse border border-white/10 bg-obsidian-card p-5 lg:min-w-0"
+              className="relative aspect-[4/5] w-full animate-pulse overflow-hidden rounded-2xl border border-white/10 bg-obsidian-card sm:aspect-[4/4.6]"
             >
-              <div className="h-2.5 w-20 bg-white/10" />
-              <div className="mt-3 h-6 w-36 bg-white/10" />
-              <div className="mt-3 h-3 w-full bg-white/5" />
-              <div className="mt-1.5 h-3 w-4/5 bg-white/5" />
+              <div className="absolute inset-0 bg-gradient-to-t from-obsidian-bg via-obsidian-surface/60 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 space-y-2.5 p-4 sm:p-5">
+                <div className="h-2.5 w-16 rounded-full bg-white/15" />
+                <div className="h-6 w-3/4 rounded bg-white/15" />
+                <div className="h-3 w-full rounded bg-white/10" />
+              </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0">
-          {/* All Collections Reset Card */}
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+          {/* All Collections Editorial Card */}
           <button
             type="button"
             onClick={() => onSelectCollection(null)}
             aria-pressed={isAllActive}
             className={cn(
-              'group relative flex min-h-[144px] min-w-[235px] shrink-0 snap-start flex-col justify-between overflow-hidden border p-5 text-left transition-all duration-300 lg:min-w-0',
+              'group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-2xl border text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-primary sm:aspect-[4/4.6]',
               isAllActive
-                ? 'border-gold-primary bg-obsidian-card shadow-[inset_0_2px_0_0_#D4AF37]'
-                : 'border-white/15 bg-obsidian-surface hover:border-gold-primary/50'
+                ? 'border-gold-primary bg-obsidian-card ring-2 ring-gold-primary/70 ring-offset-2 ring-offset-obsidian-bg shadow-[0_14px_34px_-14px_rgba(212,175,55,0.35)]'
+                : 'border-white/15 bg-obsidian-surface hover:border-gold-primary/60'
             )}
           >
             <img
@@ -125,49 +127,55 @@ export function CollectionStrip({
               aria-hidden="true"
               loading="lazy"
               className={cn(
-                'pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-700',
-                isAllActive
-                  ? 'opacity-25 scale-105'
-                  : 'opacity-15 group-hover:opacity-25 group-hover:scale-105'
+                'pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105',
+                isAllActive ? 'opacity-95' : 'opacity-85 group-hover:opacity-95'
               )}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-bg via-obsidian-bg/85 to-obsidian-bg/65"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-bg via-obsidian-bg/55 to-obsidian-bg/10"
             />
 
-            <div className="relative z-10">
-              <span
-                className={cn(
-                  'block text-[10px] font-semibold uppercase tracking-[0.22em]',
-                  isAllActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                )}
-              >
+            {/* Top Floating Eyebrow Badge + Active Check */}
+            <div className="relative z-10 flex items-center justify-between gap-1.5 p-3 sm:p-4">
+              <span className="whitespace-nowrap rounded-full border border-gold-primary/40 bg-obsidian-bg/80 px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em] text-gold-primary backdrop-blur-md sm:px-2.5 sm:text-[10px] sm:tracking-[0.18em]">
                 Full Archive
               </span>
-              <h2 className="mt-1.5 font-serif text-xl font-normal tracking-tight text-obsidian-text transition-colors group-hover:text-gold-primary">
-                All Collections
-              </h2>
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-obsidian-muted">
-                Every signature Extrait and Eau de Parfum crafted by Scentice.
-              </p>
+              {isAllActive ? (
+                <span
+                  aria-hidden="true"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-primary text-obsidian-bg shadow sm:h-6 sm:w-6"
+                >
+                  <Check className="h-3 w-3 stroke-[2.5] sm:h-3.5 sm:w-3.5" />
+                </span>
+              ) : null}
             </div>
 
-            <div className="relative z-10 mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.2em]">
-              <span
-                className={
-                  isAllActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                }
-              >
-                {isAllActive ? 'Active View' : 'Reset Selection'}
-              </span>
-              <ArrowRight
-                className={cn(
-                  'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5',
-                  isAllActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                )}
-                aria-hidden="true"
-              />
+            {/* Bottom Dark Scrim Editorial Title & Action */}
+            <div className="relative z-10 mt-auto p-4 sm:p-5">
+              <h2 className="font-serif text-lg font-normal leading-tight tracking-tight text-obsidian-text transition-colors group-hover:text-gold-primary sm:text-2xl">
+                All Collections
+              </h2>
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-obsidian-text/80 sm:text-xs">
+                Every signature Extrait and Eau de Parfum crafted by Scentice.
+              </p>
+
+              <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] sm:text-[10px]">
+                <span
+                  className={
+                    isAllActive ? 'text-gold-primary' : 'text-obsidian-text/75'
+                  }
+                >
+                  {isAllActive ? 'Active View' : 'Explore All'}
+                </span>
+                <ArrowRight
+                  className={cn(
+                    'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1',
+                    isAllActive ? 'text-gold-primary' : 'text-obsidian-text/75'
+                  )}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </button>
 
@@ -188,10 +196,10 @@ export function CollectionStrip({
                 }
                 aria-pressed={isActive}
                 className={cn(
-                  'group relative flex min-h-[144px] min-w-[245px] shrink-0 snap-start flex-col justify-between overflow-hidden border p-5 text-left transition-all duration-300 lg:min-w-0',
+                  'group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-2xl border text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-primary sm:aspect-[4/4.6]',
                   isActive
-                    ? 'border-gold-primary bg-obsidian-card shadow-[inset_0_2px_0_0_#D4AF37]'
-                    : 'border-white/15 bg-obsidian-surface hover:border-gold-primary/50'
+                    ? 'border-gold-primary bg-obsidian-card ring-2 ring-gold-primary/70 ring-offset-2 ring-offset-obsidian-bg shadow-[0_14px_34px_-14px_rgba(212,175,55,0.35)]'
+                    : 'border-white/15 bg-obsidian-surface hover:border-gold-primary/60'
                 )}
               >
                 <img
@@ -200,49 +208,55 @@ export function CollectionStrip({
                   aria-hidden="true"
                   loading="lazy"
                   className={cn(
-                    'pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-700',
-                    isActive
-                      ? 'opacity-30 scale-105'
-                      : 'opacity-15 group-hover:opacity-25 group-hover:scale-105'
+                    'pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105',
+                    isActive ? 'opacity-95' : 'opacity-85 group-hover:opacity-95'
                   )}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-bg via-obsidian-bg/85 to-obsidian-bg/65"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-bg via-obsidian-bg/55 to-obsidian-bg/10"
                 />
 
-                <div className="relative z-10">
-                  <span
-                    className={cn(
-                      'block text-[10px] font-semibold uppercase tracking-[0.22em]',
-                      isActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                    )}
-                  >
+                {/* Top Floating Index Pill + Active Ring Indicator */}
+                <div className="relative z-10 flex items-center justify-between gap-1.5 p-3 sm:p-4">
+                  <span className="whitespace-nowrap rounded-full border border-white/20 bg-obsidian-bg/80 px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em] text-gold-primary backdrop-blur-md sm:px-2.5 sm:text-[10px] sm:tracking-[0.18em]">
                     {formatSeriesIndex(index)}
                   </span>
-                  <h2 className="mt-1.5 font-serif text-xl font-normal tracking-tight text-obsidian-text transition-colors group-hover:text-gold-primary">
-                    {collection.name}
-                  </h2>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-obsidian-muted">
-                    {collection.description}
-                  </p>
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-primary text-obsidian-bg shadow sm:h-6 sm:w-6"
+                    >
+                      <Check className="h-3 w-3 stroke-[2.5] sm:h-3.5 sm:w-3.5" />
+                    </span>
+                  ) : null}
                 </div>
 
-                <div className="relative z-10 mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.2em]">
-                  <span
-                    className={
-                      isActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                    }
-                  >
-                    {isActive ? 'Selected Series' : 'Filter Series'}
-                  </span>
-                  <ArrowRight
-                    className={cn(
-                      'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5',
-                      isActive ? 'text-gold-primary' : 'text-obsidian-muted'
-                    )}
-                    aria-hidden="true"
-                  />
+                {/* Bottom Dark Scrim Editorial Title & Action */}
+                <div className="relative z-10 mt-auto p-4 sm:p-5">
+                  <h2 className="font-serif text-lg font-normal leading-tight tracking-tight text-obsidian-text transition-colors group-hover:text-gold-primary sm:text-2xl">
+                    {collection.name}
+                  </h2>
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-obsidian-text/80 sm:text-xs">
+                    {collection.description}
+                  </p>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] sm:text-[10px]">
+                    <span
+                      className={
+                        isActive ? 'text-gold-primary' : 'text-obsidian-text/75'
+                      }
+                    >
+                      {isActive ? 'Selected Series' : 'Explore Series'}
+                    </span>
+                    <ArrowRight
+                      className={cn(
+                        'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1',
+                        isActive ? 'text-gold-primary' : 'text-obsidian-text/75'
+                      )}
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               </button>
             );
@@ -251,7 +265,7 @@ export function CollectionStrip({
       )}
 
       {loadError ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-white/15 bg-obsidian-surface px-4 py-2.5 text-xs text-obsidian-muted">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-obsidian-surface px-4 py-2.5 text-xs text-obsidian-muted">
           <span>Could not refresh house collections ({loadError}).</span>
           <button
             type="button"

@@ -45,7 +45,7 @@
     --border: 46 65% 52%;
     --input: 240 8% 20%;
     --ring: 46 65% 52%;
-    --radius: 0px;
+    --radius: 0.5rem;
 
     /* Obsidian Semantic Status */
     --status-success: #34D399;
@@ -124,6 +124,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
 
   body {
@@ -148,17 +149,17 @@
   }
 
   .architectural-frame {
-    border-radius: 0px;
+    border-radius: 1rem;
     border: 1px solid var(--obsidian-hairline);
   }
 
   .architectural-frame-gold {
-    border-radius: 0px;
+    border-radius: 1rem;
     border: 1px solid var(--obsidian-border);
   }
 
   .architectural-pill {
-    border-radius: 2px;
+    border-radius: 9999px;
   }
 
   .eyebrow-label {

@@ -132,7 +132,7 @@ export function RelatedPerfumes({
           return (
             <article
               key={item.id}
-              className="group flex min-w-0 flex-col justify-between rounded-none border border-ivory-border bg-ivory-elevated transition-colors duration-300 hover:border-gold-accent"
+              className="group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-gold-accent"
             >
               <div>
                 <Link
@@ -145,10 +145,10 @@ export function RelatedPerfumes({
                     alt={`${item.name} 50ml bottle`}
                     loading="lazy"
                     className={cn(
-                      'h-full w-full object-cover transition-all duration-700',
+                      'h-full w-full object-cover transition-[transform,opacity] duration-500',
                       hasHover
-                        ? 'group-hover:opacity-0 group-hover:scale-105'
-                        : 'group-hover:scale-105',
+                        ? 'group-hover:scale-[1.03] group-hover:opacity-0'
+                        : 'group-hover:scale-[1.03]',
                       isOutOfStock && 'opacity-60 grayscale-[25%]'
                     )}
                   />
@@ -162,18 +162,18 @@ export function RelatedPerfumes({
                         setFailedSecondary((prev) => ({ ...prev, [item.id]: true }))
                       }
                       className={cn(
-                        'absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105',
+                        'absolute inset-0 h-full w-full object-cover opacity-0 transition-[transform,opacity] duration-500 group-hover:scale-[1.03] group-hover:opacity-100',
                         isOutOfStock && 'grayscale-[25%]'
                       )}
                     />
                   ) : null}
 
-                  <span className="absolute left-2.5 top-2.5 z-10 rounded-pill border border-gold-accent/45 bg-ivory-bg/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-gold-ink backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:text-[10px]">
+                  <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-gold-accent/45 bg-ivory-bg/95 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-gold-ink backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:text-[10px]">
                     {item.scent_group}
                   </span>
 
                   {isOutOfStock ? (
-                    <span className="absolute bottom-2.5 left-2.5 z-10 rounded-pill border border-red-700/35 bg-ivory-bg/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#B91C1C] sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:tracking-[0.16em]">
+                    <span className="absolute bottom-2.5 left-2.5 z-10 rounded-full border border-red-700/35 bg-ivory-bg/95 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#B91C1C] sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:tracking-[0.16em]">
                       Out of Stock
                     </span>
                   ) : null}
@@ -194,7 +194,7 @@ export function RelatedPerfumes({
                     {item.intensity} · 50ml
                   </p>
 
-                  <div className="mt-2 flex min-h-[1.1rem] items-center justify-center gap-1">
+                  <div className="mt-2 flex min-h-[1.1rem] items-center justify-center gap-1 tabular-nums">
                     {reviewsCount > 0 ? (
                       <>
                         <Star
@@ -209,7 +209,7 @@ export function RelatedPerfumes({
                         </span>
                       </>
                     ) : (
-                      <span className="text-[11px] italic text-ivory-muted">
+                      <span className="text-[11px] text-ivory-muted">
                         House Signature
                       </span>
                     )}
@@ -217,17 +217,17 @@ export function RelatedPerfumes({
                 </div>
               </div>
 
-              <Link
-                to={href}
-                className="flex items-stretch border-t border-ivory-border bg-ivory-surface text-[10px] font-semibold uppercase tracking-[0.08em] text-ivory-ink transition-colors hover:bg-ivory-ink hover:text-ivory-bg sm:text-[11px] sm:tracking-[0.16em]"
-              >
-                <span className="flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3 sm:px-2.5">
-                  Explore
-                </span>
-                <span className="flex items-center justify-center whitespace-nowrap border-l border-ivory-border px-2 py-3 font-mono tracking-[0.04em] group-hover:border-ivory-bg/20 sm:px-2.5 sm:tracking-[0.06em]">
+              <div className="px-3.5 pb-4 pt-1 sm:px-4">
+                <p className="mb-2.5 text-center font-mono text-sm font-semibold tabular-nums text-ivory-ink sm:text-base">
                   {formatPKR(item.price_pkr)}
-                </span>
-              </Link>
+                </p>
+                <Link
+                  to={href}
+                  className="flex h-10 w-full items-center justify-center whitespace-nowrap rounded-xl border border-ivory-border bg-ivory-surface px-3 text-[11px] font-semibold tracking-wide text-ivory-ink transition-colors hover:border-ivory-ink hover:bg-ivory-ink hover:text-ivory-bg"
+                >
+                  View Creation
+                </Link>
+              </div>
             </article>
           );
         })}

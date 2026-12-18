@@ -44,7 +44,7 @@ const FALLBACK_CHAPTERS: StoryChapter[] = [
     image_url: '/static/images/sassy_studio.png',
   },
   {
-    title: 'Millioms — Bold Spiced Reserve',
+    title: 'Millions — Bold Spiced Reserve',
     subtitle: 'Intense Spiced Leather',
     description:
       'A commanding blend of blood mandarin, warm Ceylon cinnamon, clove, and burnished leather designed for celebratory nights.',
@@ -189,7 +189,7 @@ export function StorySection({ content }: StorySectionProps) {
 
           {/* Right Interactive Chapter Slider */}
           <div className="lg:col-span-6">
-            <div className="border border-white/15 bg-obsidian-card">
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-obsidian-card">
               <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-obsidian-bg">
                 <img
                   src={chapterImage}
@@ -202,7 +202,7 @@ export function StorySection({ content }: StorySectionProps) {
                   className="absolute inset-0 bg-gradient-to-t from-obsidian-bg/85 via-transparent to-transparent"
                 />
                 <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between">
-                  <span className="rounded-pill border border-gold-primary/40 bg-obsidian-bg/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-primary">
+                  <span className="rounded-full border border-gold-primary/40 bg-obsidian-bg/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-primary">
                     Chapter {String(safeIndex + 1).padStart(2, '0')} /{' '}
                     {String(chapters.length).padStart(2, '0')}
                   </span>
@@ -212,7 +212,7 @@ export function StorySection({ content }: StorySectionProps) {
                       type="button"
                       onClick={handlePrev}
                       aria-label="Previous story chapter"
-                      className="flex h-9 w-9 items-center justify-center border border-white/25 bg-obsidian-bg/90 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-obsidian-bg/90 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -220,7 +220,7 @@ export function StorySection({ content }: StorySectionProps) {
                       type="button"
                       onClick={handleNext}
                       aria-label="Next story chapter"
-                      className="flex h-9 w-9 items-center justify-center border border-white/25 bg-obsidian-bg/90 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-obsidian-bg/90 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -256,7 +256,7 @@ export function StorySection({ content }: StorySectionProps) {
                       aria-label={`View chapter ${idx + 1}: ${chapter.title}`}
                       onClick={() => setChapterIndex(idx)}
                       className={cn(
-                        'h-1 flex-1 rounded-pill transition-colors',
+                        'h-1.5 flex-1 rounded-full transition-colors',
                         idx === safeIndex
                           ? 'bg-gold-primary'
                           : 'bg-white/15 hover:bg-white/30'

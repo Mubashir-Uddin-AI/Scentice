@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   Check,
   Compass,
   Copy,
@@ -11,12 +10,10 @@ import {
   Lock,
   MessageCircle,
   ShieldCheck,
-  ShoppingBag,
-  Smartphone,
+  ShoppingCart,
   Sparkles,
   Tag,
   Truck,
-  Wallet,
   X,
 } from 'lucide-react';
 import { toast } from '@/components/common/ToastViewport';
@@ -41,50 +38,10 @@ import {
 import { cn, formatPKR } from '@/lib/utils';
 import type {
   OrderResponse,
-  PaymentMethod,
   ProvinceCityMap,
 } from '@/types/api';
 
 const PAKISTANI_MOBILE_REGEX = /^03\d{9}$/;
-
-interface PaymentMethodMeta {
-  value: PaymentMethod;
-  title: string;
-  subtitle: string;
-  badge: string;
-  icon: typeof Truck;
-}
-
-const PAYMENT_METHODS: ReadonlyArray<PaymentMethodMeta> = [
-  {
-    value: 'COD',
-    title: 'Cash on Delivery',
-    subtitle: 'Pay in cash to our courier partner upon arrival.',
-    badge: 'Nationwide',
-    icon: Truck,
-  },
-  {
-    value: 'EasyPaisa',
-    title: 'EasyPaisa Mobile Wallet',
-    subtitle: 'Transfer via EasyPaisa app and enter your TxID.',
-    badge: 'TxID Required',
-    icon: Smartphone,
-  },
-  {
-    value: 'JazzCash',
-    title: 'JazzCash Mobile Wallet',
-    subtitle: 'Transfer via JazzCash app and enter your TxID.',
-    badge: 'TxID Required',
-    icon: Wallet,
-  },
-  {
-    value: 'IBFT',
-    title: 'Bank Transfer (IBFT)',
-    subtitle: `Direct IBFT transfer to ${PAYMENT_CONFIG.bankName}.`,
-    badge: 'Verified',
-    icon: Building2,
-  },
-];
 
 interface AppliedCouponState {
   code: string;
@@ -127,8 +84,6 @@ export function CheckoutPage() {
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
-  const [paymentTxid, setPaymentTxid] = useState('');
 
   // Promo code state
   const initialQueryCoupon = useMemo(
@@ -379,7 +334,6 @@ export function CheckoutPage() {
     const trimmedName = customerName.trim();
     const normalizedPhone = normalizePakistaniPhone(phone);
     const trimmedAddress = address.trim();
-    const trimmedTxid = paymentTxid.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       errors.customer_name = 'Enter your full name (at least 2 characters).';
@@ -397,12 +351,6 @@ export function CheckoutPage() {
     if (trimmedAddress.length < 5 || trimmedAddress.length > 500) {
       errors.address =
         'Provide your complete street address (at least 5 characters).';
-    }
-    if (
-      (paymentMethod === 'EasyPaisa' || paymentMethod === 'JazzCash') &&
-      trimmedTxid.length === 0
-    ) {
-      errors.payment_txid = `Transaction ID (TxID) is required for ${paymentMethod} orders.`;
     }
     if (totalBottles < 1 || totalBottles > MAX_CART_BOTTLES) {
       errors.items = `Order volume must be between 1 and ${MAX_CART_BOTTLES} bottles.`;
@@ -422,7 +370,6 @@ export function CheckoutPage() {
     }
 
     const normalizedPhone = normalizePakistaniPhone(phone);
-    const trimmedTxid = paymentTxid.trim();
 
     setIsSubmitting(true);
     try {
@@ -432,9 +379,8 @@ export function CheckoutPage() {
         province,
         city,
         address: address.trim(),
-        payment_method: paymentMethod,
-        payment_txid:
-          paymentMethod === 'COD' ? null : trimmedTxid ? trimmedTxid : null,
+        payment_method: 'COD',
+        payment_txid: null,
         discount_code: appliedCoupon?.code ?? null,
         items: items.map((item) => ({
           perfume_id: item.id,
@@ -461,6 +407,8 @@ export function CheckoutPage() {
   const whatsappDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '');
   const whatsappHref =
     safeUrl(`https://wa.me/${whatsappDigits}`, { fallback: '#' }) || '#';
+  const onlinePaymentWhatsappHref =
+    safeUrl(PAYMENT_CONFIG.onlinePaymentWhatsappUrl, { fallback: '#' }) || '#';
 
   // -------------------------------------------------------------------------
   // State 1: Order Confirmation Dossier
@@ -468,13 +416,13 @@ export function CheckoutPage() {
   if (confirmedOrder) {
     return (
       <section className="surface-ivory min-h-[75vh] bg-ivory-bg px-5 py-16 text-ivory-ink md:px-8 lg:px-20">
-        <div className="mx-auto max-w-3xl border border-ivory-border bg-ivory-elevated p-6 sm:p-12">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-12">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-border pb-6">
             <p className="eyebrow-label flex items-center gap-2 text-gold-ink">
               <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
               <span>Order Confirmed</span>
             </p>
-            <span className="rounded-pill border border-amber-700/30 bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">
+            <span className="rounded-full border border-amber-700/30 bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">
               {confirmedOrder.status.replace('_', ' ')}
             </span>
           </div>
@@ -487,7 +435,7 @@ export function CheckoutPage() {
           </p>
 
           {/* Highlighted Order Reference Card */}
-          <div className="mt-8 border border-gold-accent/45 bg-ivory-surface p-6">
+          <div className="mt-8 rounded-xl border border-gold-accent/45 bg-ivory-surface p-6">
             <p className="eyebrow-label text-gold-ink">
               Official Order Reference
             </p>
@@ -524,7 +472,7 @@ export function CheckoutPage() {
           </div>
 
           {/* Summary Breakdown */}
-          <dl className="mt-6 grid grid-cols-2 gap-4 border border-ivory-border bg-ivory-bg p-5 text-sm sm:grid-cols-4">
+          <dl className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-ivory-border bg-ivory-bg p-5 text-sm sm:grid-cols-4">
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
                 Payment Method
@@ -537,7 +485,7 @@ export function CheckoutPage() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
                 Line Items
               </dt>
-              <dd className="mt-1 font-mono text-ivory-ink">
+              <dd className="mt-1 font-mono tabular-nums text-ivory-ink">
                 {confirmedOrder.items_count}
               </dd>
             </div>
@@ -545,7 +493,7 @@ export function CheckoutPage() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
                 Discount Saved
               </dt>
-              <dd className="mt-1 font-mono text-emerald-700">
+              <dd className="mt-1 font-mono tabular-nums text-emerald-700">
                 {formatPKR(confirmedOrder.discount_amount)}
               </dd>
             </div>
@@ -553,29 +501,29 @@ export function CheckoutPage() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
                 Total Payable
               </dt>
-              <dd className="mt-1 font-mono font-semibold text-gold-ink">
+              <dd className="mt-1 font-mono font-semibold tabular-nums text-gold-ink">
                 {formatPKR(confirmedOrder.total_payable)}
               </dd>
             </div>
           </dl>
 
           {/* Concierge Verification Note */}
-          <div className="mt-6 flex items-start gap-3 border border-ivory-border bg-ivory-surface/70 p-4 text-xs leading-relaxed text-ivory-muted">
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-ivory-border bg-ivory-surface/70 p-4 text-xs leading-relaxed text-ivory-muted">
             <ShieldCheck
               className="mt-0.5 h-4 w-4 shrink-0 text-gold-ink"
               aria-hidden="true"
             />
             <p>
-              {confirmedOrder.payment_method === 'COD'
-                ? `Our dispatch team verifies Cash on Delivery requests via call or WhatsApp (${PAYMENT_CONFIG.supportPhone}) prior to courier handoff.`
-                : `Our finance desk is verifying your ${confirmedOrder.payment_method} transfer reference. Major cities (Lahore, Karachi, Islamabad) deliver in 2–4 working days.`}
+              Our dispatch team verifies Cash on Delivery requests via call or
+              WhatsApp ({PAYMENT_CONFIG.supportPhone}) prior to courier handoff.
+              Major cities (Lahore, Karachi, Islamabad) deliver in 2–4 working days.
             </p>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-ivory-border pt-6">
             <Link
               to={`/track-order?ref=${encodeURIComponent(confirmedOrder.order_ref)}`}
-              className="inline-flex items-center gap-2 bg-ivory-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-gold-ink"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-ivory-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-gold-ink"
             >
               <span>Track Order</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -583,7 +531,7 @@ export function CheckoutPage() {
 
             <Link
               to="/collections"
-              className="inline-flex items-center gap-2 border border-ivory-border bg-ivory-elevated px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-ivory-border bg-ivory-elevated px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
             >
               <Compass className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
               <span>Continue Shopping</span>
@@ -593,7 +541,7 @@ export function CheckoutPage() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-ivory-border px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:border-gold-ink hover:text-gold-ink"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-ivory-border px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:border-gold-ink hover:text-gold-ink"
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>WhatsApp Support</span>
@@ -610,13 +558,13 @@ export function CheckoutPage() {
   if (items.length === 0) {
     return (
       <section className="surface-ivory flex min-h-[75vh] items-center justify-center bg-ivory-bg px-5 py-16 text-ivory-ink md:px-8">
-        <div className="w-full max-w-xl border border-ivory-border bg-ivory-elevated p-8 text-center sm:p-12">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center border border-gold-accent/40 bg-ivory-surface">
-            <ShoppingBag className="h-6 w-6 text-gold-ink" aria-hidden="true" />
+        <div className="w-full max-w-xl rounded-2xl border border-ivory-border bg-ivory-elevated p-8 text-center sm:p-12">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-gold-accent/40 bg-ivory-surface">
+            <ShoppingCart className="h-6 w-6 text-gold-ink" aria-hidden="true" />
           </div>
           <p className="eyebrow-label text-gold-ink">Scentice Checkout</p>
           <h1 className="section-heading mt-3 text-ivory-ink">
-            Your Fragrance Bag Is Empty
+            Your Fragrance Cart Is Empty
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ivory-muted">
             Select at least one 50ml creation from our collection or complete our
@@ -626,14 +574,14 @@ export function CheckoutPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to="/collections"
-              className="inline-flex items-center gap-2 bg-ivory-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-gold-ink"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-ivory-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-gold-ink"
             >
               <span>Explore Catalog</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/quiz"
-              className="inline-flex items-center gap-2 border border-ivory-border bg-ivory-surface px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-ivory-border bg-ivory-surface px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
             >
               <Sparkles className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
               <span>Take Scent Quiz</span>
@@ -679,9 +627,9 @@ export function CheckoutPage() {
             <button
               type="button"
               onClick={openDrawer}
-              className="border border-ivory-border bg-ivory-elevated px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
+              className="rounded-xl border border-ivory-border bg-ivory-elevated px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-ink transition-colors hover:border-gold-ink hover:text-gold-ink"
             >
-              Edit Bag ({totalBottles}/{MAX_CART_BOTTLES})
+              Edit Cart ({totalBottles}/{MAX_CART_BOTTLES})
             </button>
           </div>
         </div>
@@ -692,12 +640,12 @@ export function CheckoutPage() {
           <form
             onSubmit={handleSubmitOrder}
             noValidate
-            className="min-w-0 space-y-8 border border-ivory-border bg-ivory-elevated p-6 sm:p-8"
+            className="min-w-0 space-y-8 rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-8"
           >
             {submitError ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 border border-red-700/35 bg-red-50 p-4 text-xs leading-relaxed text-red-800"
+                className="flex items-start gap-3 rounded-xl border border-red-700/35 bg-red-50 p-4 text-xs leading-relaxed text-red-800"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
@@ -913,7 +861,7 @@ export function CheckoutPage() {
                         });
                       }
                     }}
-                    className="flex w-full rounded-none border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/70 focus:border-gold-ink focus:outline-none focus:ring-1 focus:ring-gold-ink"
+                    className="flex w-full rounded-lg border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/70 focus:border-gold-ink focus:outline-none focus:ring-1 focus:ring-gold-ink"
                   />
                   {fieldErrors.address ? (
                     <p className="mt-1.5 text-xs text-red-700">
@@ -931,278 +879,74 @@ export function CheckoutPage() {
                   2. Payment Method
                 </h2>
                 <p className="mt-1 text-xs text-ivory-muted">
-                  Choose Cash on Delivery or prepay via Pakistani digital wallets
-                  or IBFT.
+                  Cash on Delivery is selected for checkout. Prefer online
+                  payment? Reach our team directly on WhatsApp.
                 </p>
               </div>
 
-              <div
-                role="radiogroup"
-                aria-label="Payment Method"
-                className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
-              >
-                {PAYMENT_METHODS.map((method) => {
-                  const Icon = method.icon;
-                  const isSelected = paymentMethod === method.value;
-
-                  return (
-                    <label
-                      key={method.value}
-                      className={cn(
-                        'flex cursor-pointer flex-col justify-between border p-4 transition-colors',
-                        isSelected
-                          ? 'border-gold-ink bg-ivory-surface'
-                          : 'border-ivory-border bg-ivory-bg/60 hover:border-gold-accent/60'
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="payment_method"
-                        value={method.value}
-                        checked={isSelected}
-                        onChange={() => {
-                          setPaymentMethod(method.value);
-                          if (method.value === 'COD') {
-                            setPaymentTxid('');
-                          }
-                          setFieldErrors((prev) => {
-                            const copy = { ...prev };
-                            delete copy.payment_txid;
-                            return copy;
-                          });
-                        }}
-                        className="sr-only"
-                      />
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={cn(
-                              'flex h-4 w-4 shrink-0 items-center justify-center border',
-                              isSelected
-                                ? 'border-gold-ink bg-gold-ink text-white'
-                                : 'border-ivory-muted/50 bg-ivory-elevated'
-                            )}
-                          >
-                            {isSelected ? (
-                              <Check className="h-3 w-3" aria-hidden="true" />
-                            ) : null}
-                          </span>
-                          <Icon className="h-4 w-4 text-gold-ink" aria-hidden="true" />
-                          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
-                            {method.title}
-                          </span>
-                        </div>
-                        <span className="rounded-pill border border-ivory-border bg-ivory-elevated px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-ink">
-                          {method.badge}
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* Selected COD Method */}
+                <div className="flex flex-col justify-between rounded-xl border border-gold-ink bg-ivory-surface p-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-gold-ink bg-gold-ink text-white">
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                        <Truck className="h-4 w-4 text-gold-ink" aria-hidden="true" />
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
+                          Cash on Delivery (COD)
                         </span>
                       </div>
-                      <p className="mt-2 pl-6 text-xs leading-relaxed text-ivory-muted">
-                        {method.subtitle}
-                      </p>
-                    </label>
-                  );
-                })}
+                      <span className="rounded-full border border-gold-ink/30 bg-ivory-elevated px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-ink">
+                        Selected
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-ivory-muted">
+                      Pay in cash to our courier partner upon arrival. No
+                      advance payment required.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Online Payment via WhatsApp Info Card */}
+                <div className="flex flex-col justify-between gap-4 rounded-xl border border-ivory-border bg-ivory-bg p-5">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <MessageCircle
+                        className="h-4 w-4 shrink-0 text-[#15803D]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
+                        Online Payment via WhatsApp
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-ivory-muted">
+                      Prefer to pay online? Contact our concierge on WhatsApp and
+                      we will assist you directly with online payment for your
+                      order.
+                    </p>
+                  </div>
+
+                  <a
+                    href={onlinePaymentWhatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#15803D] px-4 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-[#166534]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Pay Online on WhatsApp</span>
+                  </a>
+                </div>
               </div>
 
-              {/* Payment Instructions & Conditional TxID Panel */}
-              {paymentMethod === 'COD' ? (
-                <div className="mt-4 border border-ivory-border bg-ivory-surface/70 p-4 text-xs leading-relaxed text-ivory-muted">
-                  <strong className="font-semibold text-ivory-ink">
-                    Cash on Delivery Protocol:
-                  </strong>{' '}
-                  No advance payment required. Keep exact PKR change ready upon
-                  courier arrival; a verification call or WhatsApp message may
-                  precede dispatch.
-                </div>
-              ) : null}
-
-              {paymentMethod === 'EasyPaisa' || paymentMethod === 'JazzCash' ? (
-                <div className="mt-4 space-y-4 border border-gold-accent/45 bg-ivory-surface p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="eyebrow-label text-gold-ink">
-                        {paymentMethod} Wallet Instructions
-                      </p>
-                      <p className="mt-1 text-xs text-ivory-muted">
-                        Send{' '}
-                        <strong className="font-mono text-ivory-ink">
-                          {formatPKR(estimatedTotal)}
-                        </strong>{' '}
-                        to the official {paymentMethod} account below, then enter your
-                        Transaction ID (TxID).
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 border border-ivory-border bg-ivory-elevated p-4 text-xs sm:grid-cols-2">
-                    <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted">
-                        Account Name
-                      </span>
-                      <span className="mt-1 block font-medium text-ivory-ink">
-                        {PAYMENT_CONFIG.walletAccountName}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted">
-                          Mobile Wallet Number
-                        </span>
-                        <span className="mt-1 block font-mono text-sm font-semibold text-ivory-ink">
-                          {PAYMENT_CONFIG.walletNumber}
-                        </span>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          handleCopy(
-                            'wallet-num',
-                            PAYMENT_CONFIG.walletNumber,
-                            'Wallet Number'
-                          )
-                        }
-                        className="h-8 border-ivory-border bg-ivory-bg px-3 text-[10px] text-ivory-ink hover:border-gold-ink hover:text-gold-ink"
-                      >
-                        {copiedKey === 'wallet-num' ? (
-                          <>
-                            <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" aria-hidden="true" />
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="checkout-txid"
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-ink"
-                    >
-                      {paymentMethod} Transaction ID (TxID){' '}
-                      <span className="text-red-700">*</span>
-                    </label>
-                    <Input
-                      id="checkout-txid"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="e.g., EP-4920193847 or TID 109482716"
-                      value={paymentTxid}
-                      onChange={(e) => {
-                        setPaymentTxid(e.target.value);
-                        if (fieldErrors.payment_txid) {
-                          setFieldErrors((prev) => {
-                            const copy = { ...prev };
-                            delete copy.payment_txid;
-                            return copy;
-                          });
-                        }
-                      }}
-                      className="bg-ivory-elevated font-mono text-ivory-ink placeholder:font-sans placeholder:text-ivory-muted/70"
-                    />
-                    {fieldErrors.payment_txid ? (
-                      <p className="mt-1.5 text-xs text-red-700">
-                        {fieldErrors.payment_txid}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
-
-              {paymentMethod === 'IBFT' ? (
-                <div className="mt-4 space-y-4 border border-gold-accent/45 bg-ivory-surface p-5">
-                  <div>
-                    <p className="eyebrow-label text-gold-ink">
-                      Bank Transfer (IBFT) Coordinates
-                    </p>
-                    <p className="mt-1 text-xs text-ivory-muted">
-                      Transfer{' '}
-                      <strong className="font-mono text-ivory-ink">
-                        {formatPKR(estimatedTotal)}
-                      </strong>{' '}
-                      via IBFT or Raast using the bank details below.
-                    </p>
-                  </div>
-
-                  <div className="space-y-3 border border-ivory-border bg-ivory-elevated p-4 text-xs">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted">
-                          Bank Name
-                        </span>
-                        <span className="mt-1 block font-medium text-ivory-ink">
-                          {PAYMENT_CONFIG.bankName}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted">
-                          Account Title
-                        </span>
-                        <span className="mt-1 block font-medium text-ivory-ink">
-                          {PAYMENT_CONFIG.bankAccountTitle}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ivory-border pt-3">
-                      <div className="min-w-0">
-                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted">
-                          IBAN Number
-                        </span>
-                        <span className="mt-1 block break-all font-mono text-sm font-semibold text-ivory-ink">
-                          {PAYMENT_CONFIG.bankIban}
-                        </span>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          handleCopy('bank-iban', PAYMENT_CONFIG.bankIban, 'IBAN')
-                        }
-                        className="h-8 border-ivory-border bg-ivory-bg px-3 text-[10px] text-ivory-ink hover:border-gold-ink hover:text-gold-ink"
-                      >
-                        {copiedKey === 'bank-iban' ? (
-                          <>
-                            <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" aria-hidden="true" />
-                            <span>Copy IBAN</span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="checkout-ibft-ref"
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-ink"
-                    >
-                      Transfer Reference / Stan ID (Optional — Recommended)
-                    </label>
-                    <Input
-                      id="checkout-ibft-ref"
-                      type="text"
-                      maxLength={100}
-                      placeholder="e.g., IBFT reference or sender bank name"
-                      value={paymentTxid}
-                      onChange={(e) => setPaymentTxid(e.target.value)}
-                      className="bg-ivory-elevated font-mono text-ivory-ink placeholder:font-sans placeholder:text-ivory-muted/70"
-                    />
-                  </div>
-                </div>
-              ) : null}
+              <div className="mt-4 rounded-xl border border-ivory-border bg-ivory-surface/70 p-4 text-xs leading-relaxed text-ivory-muted">
+                <strong className="font-semibold text-ivory-ink">
+                  Cash on Delivery Protocol:
+                </strong>{' '}
+                Keep exact PKR change ready upon courier arrival; a quick
+                verification call or WhatsApp message may precede dispatch.
+              </div>
             </div>
 
             {fieldErrors.items ? (
@@ -1213,7 +957,7 @@ export function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || provincesLoading || totalBottles > MAX_CART_BOTTLES}
-                className="flex w-full items-center justify-center gap-2 bg-ivory-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-ivory-bg transition-colors hover:bg-gold-ink disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-ivory-ink px-6 text-xs font-semibold uppercase tracking-[0.2em] tabular-nums text-ivory-bg transition-colors hover:bg-gold-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -1231,12 +975,12 @@ export function CheckoutPage() {
           </form>
 
           {/* Right Column: Order Summary & Promo Code */}
-          <aside className="min-w-0 space-y-6 border border-ivory-border bg-ivory-elevated p-6 sm:p-8 lg:sticky lg:top-28">
+          <aside className="min-w-0 space-y-6 rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-8 lg:sticky lg:top-28">
             <div className="flex items-center justify-between border-b border-ivory-border pb-4">
               <h2 className="font-serif text-2xl font-normal text-ivory-ink">
                 Order Summary
               </h2>
-              <span className="font-mono text-xs text-ivory-muted">
+              <span className="font-mono text-xs tabular-nums text-ivory-muted">
                 {totalBottles}/{MAX_CART_BOTTLES} bottles
               </span>
             </div>
@@ -1251,7 +995,7 @@ export function CheckoutPage() {
 
                 return (
                   <li key={item.id} className="flex items-center gap-3.5 py-3.5 first:pt-0">
-                    <div className="h-16 w-14 shrink-0 overflow-hidden border border-ivory-border bg-ivory-surface">
+                    <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-ivory-border bg-ivory-surface">
                       <img
                         src={thumb}
                         alt={item.name}
@@ -1267,7 +1011,7 @@ export function CheckoutPage() {
                         <span className="font-mono text-ivory-ink">{item.qty}</span>
                       </p>
                     </div>
-                    <span className="font-mono text-xs font-medium text-ivory-ink">
+                    <span className="font-mono text-xs font-medium tabular-nums text-ivory-ink">
                       {formatPKR(item.price * item.qty)}
                     </span>
                   </li>
@@ -1282,7 +1026,7 @@ export function CheckoutPage() {
               </p>
 
               {appliedCoupon ? (
-                <div className="flex items-center justify-between gap-2 border border-emerald-700/35 bg-emerald-50 px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-700/35 bg-emerald-50 px-3.5 py-2.5 text-xs">
                   <div className="min-w-0">
                     <p className="font-mono font-semibold text-emerald-800">
                       {appliedCoupon.code}
@@ -1350,7 +1094,7 @@ export function CheckoutPage() {
             <div className="space-y-2.5 border-t border-ivory-border pt-5 text-xs">
               <div className="flex items-center justify-between text-ivory-muted">
                 <span>Subtotal</span>
-                <span className="font-mono text-ivory-ink">
+                <span className="font-mono tabular-nums text-ivory-ink">
                   {formatPKR(subtotal)}
                 </span>
               </div>
@@ -1358,7 +1102,7 @@ export function CheckoutPage() {
               {appliedCoupon && discountAmount > 0 ? (
                 <div className="flex items-center justify-between text-emerald-700">
                   <span>Discount ({appliedCoupon.code})</span>
-                  <span className="font-mono">-{formatPKR(discountAmount)}</span>
+                  <span className="font-mono tabular-nums">-{formatPKR(discountAmount)}</span>
                 </div>
               ) : null}
 
@@ -1371,7 +1115,7 @@ export function CheckoutPage() {
                 </span>
                 <span
                   className={cn(
-                    'font-mono',
+                    'font-mono tabular-nums',
                     qualifiesForFreeShipping ? 'text-emerald-700' : 'text-ivory-ink'
                   )}
                 >
@@ -1383,7 +1127,7 @@ export function CheckoutPage() {
                 <span className="text-xs uppercase tracking-[0.16em]">
                   Estimated Total
                 </span>
-                <span className="font-mono text-lg text-gold-ink">
+                <span className="font-mono text-lg tabular-nums text-gold-ink">
                   {formatPKR(estimatedTotal)}
                 </span>
               </div>

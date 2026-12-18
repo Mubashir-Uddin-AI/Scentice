@@ -57,6 +57,7 @@ interface PerfumeFormState {
   scent_group: string;
   intensity: string;
   price_pkr: string;
+  description: string;
   stock_quantity: string;
   collection_id: string;
   top_note: string;
@@ -74,6 +75,7 @@ const INITIAL_FORM_STATE: PerfumeFormState = {
   scent_group: 'Woody',
   intensity: 'Eau de Parfum',
   price_pkr: '3500',
+  description: '',
   stock_quantity: '50',
   collection_id: NONE_SENTINEL,
   top_note: '',
@@ -92,6 +94,7 @@ function toFormState(perfume: PerfumeResponse): PerfumeFormState {
     scent_group: perfume.scent_group,
     intensity: perfume.intensity,
     price_pkr: String(perfume.price_pkr),
+    description: perfume.description ?? '',
     stock_quantity: String(perfume.stock_quantity),
     collection_id:
       perfume.collection_id != null ? String(perfume.collection_id) : NONE_SENTINEL,
@@ -145,7 +148,7 @@ function ImageFieldPicker({
   const previewUrl = safeUrl(value);
 
   return (
-    <div className="space-y-2 border border-ivory-border bg-ivory-surface/70 p-3">
+    <div className="space-y-2 rounded-xl border border-ivory-border bg-ivory-surface/70 p-3">
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={id}
@@ -157,7 +160,7 @@ function ImageFieldPicker({
           <img
             src={previewUrl}
             alt=""
-            className="h-9 w-9 border border-ivory-border object-cover bg-ivory-elevated"
+            className="h-9 w-9 rounded-lg border border-ivory-border object-cover bg-ivory-elevated"
           />
         ) : null}
       </div>
@@ -303,6 +306,7 @@ export function AdminInventoryTab({
   const validateAndBuildPayload = (): PerfumeAdminCreate | null => {
     const nextErrors: Record<string, string> = {};
     const name = formState.name.trim();
+    const description = formState.description.trim();
     const scentGroup = formState.scent_group.trim();
     const intensity = formState.intensity.trim();
     const topNote = formState.top_note.trim();
@@ -316,6 +320,9 @@ export function AdminInventoryTab({
 
     if (name.length < 2 || name.length > 100) {
       nextErrors.name = 'Name must be between 2 and 100 characters.';
+    }
+    if (description.length > 2000) {
+      nextErrors.description = 'Description must be 2000 characters or fewer.';
     }
     if (scentGroup.length < 2 || scentGroup.length > 50) {
       nextErrors.scent_group = 'Scent group must be 2–50 characters.';
@@ -367,6 +374,7 @@ export function AdminInventoryTab({
       scent_group: scentGroup,
       intensity,
       price_pkr: price,
+      description: description.length > 0 ? description : null,
       top_note: topNote,
       heart_note: heartNote,
       base_note: baseNote,
@@ -481,7 +489,7 @@ export function AdminInventoryTab({
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 border border-ivory-border bg-ivory-elevated p-4 sm:grid-cols-[1fr_200px]">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-ivory-border bg-ivory-elevated p-4 sm:grid-cols-[1fr_200px]">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-muted"
@@ -516,10 +524,7 @@ export function AdminInventoryTab({
       </div>
 
       {error ? (
-        <div
-          role="alert"
-          className="border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C]"
-        >
+        <div className="border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C] rounded-xl" role="alert">
           {error}
         </div>
       ) : null}
@@ -529,12 +534,12 @@ export function AdminInventoryTab({
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-20 animate-pulse border border-ivory-border bg-ivory-elevated"
+              className="h-20 animate-pulse rounded-2xl border border-ivory-border bg-ivory-elevated"
             />
           ))}
         </div>
       ) : filteredPerfumes.length === 0 ? (
-        <div className="border border-ivory-border bg-ivory-elevated p-10 text-center">
+        <div className="rounded-2xl border border-ivory-border bg-ivory-elevated p-10 text-center">
           <p className="font-serif text-xl text-ivory-ink">No Perfumes Found</p>
           <p className="mt-1 text-xs text-ivory-muted">
             {perfumes.length === 0
@@ -545,7 +550,7 @@ export function AdminInventoryTab({
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden overflow-x-auto border border-ivory-border bg-ivory-elevated lg:block">
+          <div className="hidden overflow-x-auto rounded-2xl border border-ivory-border bg-ivory-elevated lg:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-ivory-border bg-ivory-surface text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
@@ -577,7 +582,7 @@ export function AdminInventoryTab({
                           <img
                             src={thumb}
                             alt={perfume.name}
-                            className="h-14 w-11 shrink-0 border border-ivory-border object-cover bg-ivory-surface"
+                            className="h-14 w-11 shrink-0 rounded-lg border border-ivory-border object-cover bg-ivory-surface"
                           />
                           <div>
                             <p className="font-serif text-base font-medium text-ivory-ink">
@@ -842,7 +847,7 @@ export function AdminInventoryTab({
                         }))
                       }
                       className={cn(
-                        'border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]',
+                        'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]',
                         formState.scent_group === preset
                           ? 'border-gold-accent bg-gold-accent/15 text-gold-ink'
                           : 'border-ivory-border bg-ivory-surface text-ivory-muted hover:text-ivory-ink'
@@ -889,7 +894,7 @@ export function AdminInventoryTab({
                         }))
                       }
                       className={cn(
-                        'border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]',
+                        'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]',
                         formState.intensity === preset
                           ? 'border-gold-accent bg-gold-accent/15 text-gold-ink'
                           : 'border-ivory-border bg-ivory-surface text-ivory-muted hover:text-ivory-ink'
@@ -964,6 +969,40 @@ export function AdminInventoryTab({
                   </p>
                 ) : null}
               </div>
+            </div>
+
+            {/* Product Description Narrative */}
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="perfume-description"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink"
+                >
+                  Product Description
+                </label>
+                <span className="font-mono text-[10px] text-ivory-muted">
+                  {formState.description.trim().length} / 2000
+                </span>
+              </div>
+              <textarea
+                id="perfume-description"
+                rows={3}
+                maxLength={2000}
+                value={formState.description}
+                onChange={(e) =>
+                  setFormState((prev) => ({
+                    ...prev,
+                    description: e.target.value,
+                  }))
+                }
+                placeholder="Describe the opening, dry-down, inspirations, and wear profile displayed on the Product Detail page..."
+                className="w-full rounded-lg border border-ivory-border bg-ivory-bg px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/60 focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+              />
+              {formErrors.description ? (
+                <p className="mt-1 text-xs text-[#B91C1C]">
+                  {formErrors.description}
+                </p>
+              ) : null}
             </div>
 
             {/* Olfactory Pyramid */}
@@ -1048,7 +1087,7 @@ export function AdminInventoryTab({
             </div>
 
             {/* Performance Sliders */}
-            <div className="grid grid-cols-1 gap-4 border border-ivory-border bg-ivory-surface p-3.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-ivory-border bg-ivory-surface p-3.5 sm:grid-cols-2">
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink">
@@ -1177,7 +1216,7 @@ export function AdminInventoryTab({
             </DialogDescription>
           </DialogHeader>
           {deleteTarget ? (
-            <div className="border border-ivory-border bg-ivory-surface p-3.5 text-xs">
+            <div className="rounded-xl border border-ivory-border bg-ivory-surface p-3.5 text-xs">
               <p className="font-serif text-base font-medium text-ivory-ink">
                 {deleteTarget.name}
               </p>

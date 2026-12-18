@@ -6,7 +6,7 @@ import {
   MessageSquare,
   Package,
   RefreshCw,
-  ShoppingBag,
+  ShoppingCart,
   Tag,
   TrendingUp,
   FileEdit,
@@ -98,7 +98,7 @@ export function AdminOverviewTab({
       {error ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C]"
         >
           <span>{error}</span>
           <Button
@@ -122,7 +122,7 @@ export function AdminOverviewTab({
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="animate-pulse border border-ivory-border bg-ivory-elevated p-5"
+              className="animate-pulse rounded-2xl border border-ivory-border bg-ivory-elevated p-5"
             >
               <div className="h-3 w-28 bg-ivory-surface" />
               <div className="mt-4 h-8 w-32 bg-ivory-surface" />
@@ -133,7 +133,7 @@ export function AdminOverviewTab({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* KPI 1: Total Revenue */}
-          <article className="border border-ivory-border bg-ivory-elevated p-5">
+          <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="eyebrow-label text-ivory-muted">Total Revenue</p>
               <TrendingUp className="h-4 w-4 text-gold-ink" aria-hidden="true" />
@@ -147,23 +147,23 @@ export function AdminOverviewTab({
           </article>
 
           {/* KPI 2: Total Orders */}
-          <article className="border border-ivory-border bg-ivory-elevated p-5">
+          <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="eyebrow-label text-ivory-muted">Total Orders</p>
-              <ShoppingBag className="h-4 w-4 text-gold-ink" aria-hidden="true" />
+              <ShoppingCart className="h-4 w-4 text-gold-ink" aria-hidden="true" />
             </div>
             <p className="mt-3 font-mono text-2xl font-semibold tracking-tight text-ivory-ink">
               {stats?.orders_count ?? 0}
             </p>
             <p className="mt-2 text-xs text-ivory-muted">
-              Nationwide COD &amp; digital wallet orders
+              Nationwide Cash on Delivery orders
             </p>
           </article>
 
           {/* KPI 3: Pending Payment Verify */}
           <article
             className={cn(
-              'border p-5',
+              'rounded-2xl border p-5',
               pendingCount > 0
                 ? 'border-gold-accent/70 bg-ivory-elevated'
                 : 'border-ivory-border bg-ivory-elevated'
@@ -197,7 +197,7 @@ export function AdminOverviewTab({
           </article>
 
           {/* KPI 4: Catalog & Collections */}
-          <article className="border border-ivory-border bg-ivory-elevated p-5">
+          <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="eyebrow-label text-ivory-muted">
                 Catalog &amp; Collections
@@ -236,11 +236,11 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('orders')}
-            className="group flex items-start justify-between gap-4 border border-ivory-border bg-ivory-elevated p-5 text-left transition-colors hover:border-gold-accent"
+            className="group flex items-start justify-between gap-4 rounded-2xl border border-ivory-border bg-ivory-elevated p-5 text-left transition-colors hover:border-gold-accent"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <ShoppingBag
+                <ShoppingCart
                   className="h-4 w-4 text-gold-ink"
                   aria-hidden="true"
                 />
@@ -252,7 +252,7 @@ export function AdminOverviewTab({
                 Manage Orders &amp; Payment Verification
               </p>
               <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
-                Inspect decrypted delivery addresses, EasyPaisa/JazzCash TxIDs,
+                Inspect decrypted delivery addresses, order details,
                 and advance fulfillment statuses.
               </p>
             </div>
@@ -265,7 +265,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('inventory')}
-            className="group flex items-start justify-between gap-4 border border-ivory-border bg-ivory-elevated p-5 text-left transition-colors hover:border-gold-accent"
+            className="group flex items-start justify-between gap-4 rounded-2xl border border-ivory-border bg-ivory-elevated p-5 text-left transition-colors hover:border-gold-accent"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -294,7 +294,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('collections')}
-            className="flex items-center justify-between border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
+            className="flex items-center justify-between rounded-xl border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
               <Layers className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('coupons')}
-            className="flex items-center justify-between border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
+            className="flex items-center justify-between rounded-xl border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
               <Tag className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('reviews')}
-            className="flex items-center justify-between border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
+            className="flex items-center justify-between rounded-xl border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
               <MessageSquare
@@ -333,7 +333,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={() => onNavigateTab('cms')}
-            className="flex items-center justify-between border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
+            className="flex items-center justify-between rounded-xl border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
               <FileEdit

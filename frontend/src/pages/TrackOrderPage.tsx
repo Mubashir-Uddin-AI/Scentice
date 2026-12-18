@@ -216,7 +216,7 @@ export function TrackOrderPage() {
         </div>
 
         {/* Lookup Card */}
-        <div className="mx-auto mt-10 max-w-3xl border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
+        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
           <form
             onSubmit={handleSubmit}
             className="flex flex-col gap-3 sm:flex-row"
@@ -233,12 +233,12 @@ export function TrackOrderPage() {
               placeholder="SCT-KHI-XXXXXXXXXX"
               autoComplete="off"
               spellCheck={false}
-              className="h-12 flex-1 border border-ivory-border bg-ivory-bg px-4 font-mono text-sm uppercase tracking-[0.08em] text-ivory-ink placeholder:text-ivory-muted/70 focus:border-gold-accent focus:outline-none"
+              className="h-12 flex-1 rounded-lg border border-ivory-border bg-ivory-bg px-4 font-mono text-sm uppercase tracking-[0.08em] text-ivory-ink placeholder:text-ivory-muted/70 focus:border-gold-accent focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 bg-ivory-ink px-8 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-[#292524] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-ivory-ink px-8 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-bg transition-colors hover:bg-[#292524] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -258,7 +258,7 @@ export function TrackOrderPage() {
           {error ? (
             <div
               role="alert"
-              className="mt-6 flex items-start gap-3 border border-red-700/30 bg-red-500/5 p-4 text-left"
+              className="mt-6 flex items-start gap-3 rounded-xl border border-red-700/30 bg-red-500/5 p-4 text-left"
             >
               <AlertCircle
                 className="mt-0.5 h-4 w-4 shrink-0 text-status-error"
@@ -277,7 +277,7 @@ export function TrackOrderPage() {
           {orderResult && statusMeta ? (
             <div
               aria-live="polite"
-              className="mt-8 border border-ivory-border bg-ivory-surface p-6 sm:p-8"
+              className="mt-8 rounded-2xl border border-ivory-border bg-ivory-surface p-6 sm:p-8"
             >
               {/* Top Reference & Status Badge */}
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ivory-border pb-5">
@@ -291,7 +291,7 @@ export function TrackOrderPage() {
                       type="button"
                       onClick={() => handleCopyRef(orderResult.order_ref)}
                       aria-label="Copy order reference"
-                      className="inline-flex items-center gap-1 border border-ivory-border bg-ivory-elevated px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory-muted transition-colors hover:border-gold-accent hover:text-gold-ink"
+                      className="inline-flex items-center gap-1 rounded-lg border border-ivory-border bg-ivory-elevated px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory-muted transition-colors hover:border-gold-accent hover:text-gold-ink"
                     >
                       {copiedRef ? (
                         <>
@@ -310,7 +310,7 @@ export function TrackOrderPage() {
 
                 <span
                   className={cn(
-                    'rounded-pill border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]',
+                    'rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]',
                     statusMeta.badgeClasses
                   )}
                 >
@@ -322,7 +322,7 @@ export function TrackOrderPage() {
               {statusMeta.isCancelled ? (
                 <div
                   role="status"
-                  className="mt-6 flex items-start gap-3 border border-red-700/35 bg-red-500/10 p-5"
+                  className="mt-6 flex items-start gap-3 rounded-xl border border-red-700/35 bg-red-500/10 p-5"
                 >
                   <ShieldAlert
                     className="mt-0.5 h-5 w-5 shrink-0 text-status-error"
@@ -351,7 +351,7 @@ export function TrackOrderPage() {
                         <li
                           key={step.key}
                           className={cn(
-                            'relative flex flex-col justify-between border p-3.5 transition-colors',
+                            'relative flex flex-col justify-between rounded-xl border p-3.5 transition-colors',
                             isCurrent
                               ? 'border-gold-accent bg-ivory-elevated'
                               : reached
@@ -460,14 +460,14 @@ export function TrackOrderPage() {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-gold-accent bg-ivory-surface px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
+                className="inline-flex items-center gap-2 rounded-lg border border-gold-accent bg-ivory-surface px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>WhatsApp Concierge</span>
               </a>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 border border-ivory-border bg-ivory-bg px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
+                className="inline-flex items-center gap-2 rounded-lg border border-ivory-border bg-ivory-bg px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
               >
                 <span>Contact &amp; Showroom</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

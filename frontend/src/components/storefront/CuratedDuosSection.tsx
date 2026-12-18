@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, ShoppingBag, Sparkles } from 'lucide-react';
+import { Layers, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPKR } from '@/lib/utils';
 import type { PerfumeResponse } from '@/types/api';
@@ -26,7 +26,7 @@ const CURATED_SETS: ReadonlyArray<CuratedSetBlueprint> = [
     description:
       'Layer morning-picked Bulgarian rose and silk peony over creamy nocturnal tuberose and Madagascar vanilla.',
     perfumeNames: ['Sassy', 'Flora'],
-    ctaLabel: 'Add Duo to Bag',
+    ctaLabel: 'Add Duo to Cart',
   },
   {
     id: 'fresh-ascent-trio',
@@ -37,7 +37,7 @@ const CURATED_SETS: ReadonlyArray<CuratedSetBlueprint> = [
     description:
       'Three luminous daytime signatures engineered for Pakistani summer heat, executive clarity, and coastal evenings.',
     perfumeNames: ['Destination', 'Imagination', 'Signature'],
-    ctaLabel: 'Add Trio to Bag',
+    ctaLabel: 'Add Trio to Cart',
   },
   {
     id: 'noir-trilogy',
@@ -47,8 +47,8 @@ const CURATED_SETS: ReadonlyArray<CuratedSetBlueprint> = [
     image: '/static/images/noir_trilogy.png',
     description:
       'Our highest-impact evening and festive creations distilled for 12-hour+ longevity and unmistakable room presence.',
-    perfumeNames: ['Aura Oud', 'Millioms', 'Twin Gold'],
-    ctaLabel: 'Add Trilogy to Bag',
+    perfumeNames: ['Aura Oud', 'Millions', 'Twin Gold'],
+    ctaLabel: 'Add Trilogy to Cart',
   },
   {
     id: 'warm-luxury-trio',
@@ -59,7 +59,7 @@ const CURATED_SETS: ReadonlyArray<CuratedSetBlueprint> = [
     description:
       'Architectural woods and precious resins crafted for black-tie galas, winter evenings, and signature gifting.',
     perfumeNames: ['Aura Oud', 'Twin Gold', 'Signature'],
-    ctaLabel: 'Add Set to Bag',
+    ctaLabel: 'Add Set to Cart',
   },
 ];
 
@@ -165,17 +165,17 @@ export function CuratedDuosSection({
             return (
               <article
                 key={setItem.id}
-                className="group flex flex-col overflow-hidden border border-white/15 bg-obsidian-card transition-colors duration-300 hover:border-gold-primary/50 lg:grid lg:grid-cols-12"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#121216] transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-gold-primary/35 lg:grid lg:grid-cols-12"
               >
                 {/* Visual Frame */}
-                <div className="relative aspect-[4/3] overflow-hidden border-b border-white/10 bg-obsidian-bg lg:col-span-5 lg:aspect-auto lg:border-b-0 lg:border-r">
+                <div className="relative aspect-[4/3] overflow-hidden border-b border-white/[0.06] bg-obsidian-bg lg:col-span-5 lg:aspect-auto lg:border-b-0 lg:border-r">
                   <img
                     src={setItem.image}
                     alt={`${setItem.title} — ${setItem.perfumeNames.join(', ')}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <span className="absolute left-3 top-3 rounded-pill border border-gold-primary/40 bg-obsidian-bg/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 rounded-full border border-gold-primary/40 bg-obsidian-bg/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary backdrop-blur-sm">
                     {setItem.badge}
                   </span>
                 </div>
@@ -194,15 +194,15 @@ export function CuratedDuosSection({
                     </p>
 
                     {/* Constituent Bottles Exact Breakdown */}
-                    <div className="mt-5 border-t border-white/10 pt-4">
+                    <div className="mt-5 border-t border-white/[0.06] pt-4">
                       <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-primary">
                         Included 50ml Creations
                       </p>
 
                       {loading && perfumes.length === 0 ? (
                         <div className="space-y-2">
-                          <div className="h-4 w-full animate-pulse bg-white/10" />
-                          <div className="h-4 w-5/6 animate-pulse bg-white/10" />
+                          <div className="h-4 w-full animate-pulse rounded bg-white/10" />
+                          <div className="h-4 w-5/6 animate-pulse rounded bg-white/10" />
                         </div>
                       ) : setItem.bottles.length > 0 ? (
                         <ul className="space-y-2">
@@ -215,16 +215,16 @@ export function CuratedDuosSection({
                                 to={`/product/${bottle.id}`}
                                 className="flex items-center gap-2 text-obsidian-text transition-colors hover:text-gold-primary"
                               >
-                                <Sparkles
-                                  className="h-3 w-3 text-gold-primary"
+                                <span
                                   aria-hidden="true"
+                                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-primary/70"
                                 />
                                 <span className="font-medium">{bottle.name}</span>
                                 <span className="text-[11px] text-obsidian-muted">
                                   ({bottle.scent_group})
                                 </span>
                               </Link>
-                              <span className="font-mono text-[11px] text-obsidian-muted">
+                              <span className="font-mono text-[11px] tabular-nums text-obsidian-muted">
                                 {formatPKR(bottle.price_pkr)}
                               </span>
                             </li>
@@ -238,30 +238,34 @@ export function CuratedDuosSection({
                     </div>
                   </div>
 
-                  {/* Split Add Set CTA */}
-                  <div className="mt-6 pt-2">
+                  {/* Clean Set Price + Full-Width Single-Line CTA */}
+                  <div className="mt-6 border-t border-white/[0.06] pt-5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs font-medium text-obsidian-muted">
+                        Set Total ({setItem.perfumeNames.length} × 50ml)
+                      </span>
+                      <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-obsidian-text">
+                        {setItem.exactTotalPkr > 0
+                          ? formatPKR(setItem.exactTotalPkr)
+                          : '—'}
+                      </span>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => handleAddSet(setItem.bottles)}
                       disabled={!canPurchase}
-                      className="flex w-full items-stretch border border-gold-primary/50 bg-obsidian-surface text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-50 group/btn"
+                      className="mt-3.5 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gold-primary px-5 text-xs font-semibold tracking-wide text-obsidian-bg transition-[background-color,transform] duration-200 hover:bg-gold-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-obsidian-muted disabled:opacity-60"
                     >
-                      <span className="flex flex-1 items-center justify-center gap-2 px-4 py-3.5">
-                        <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {loading && perfumes.length === 0
-                            ? 'Loading Set...'
-                            : setItem.outOfStockBottle
-                              ? `${setItem.outOfStockBottle.name} Sold Out`
-                              : !setItem.isComplete
-                                ? 'Set Unavailable'
-                                : setItem.ctaLabel}
-                        </span>
-                      </span>
-                      <span className="flex items-center justify-center border-l border-gold-primary/35 px-4 py-3.5 font-mono text-xs group-hover/btn:border-obsidian-bg/25">
-                        {setItem.exactTotalPkr > 0
-                          ? formatPKR(setItem.exactTotalPkr)
-                          : '—'}
+                      <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {loading && perfumes.length === 0
+                          ? 'Loading Set...'
+                          : setItem.outOfStockBottle
+                            ? `${setItem.outOfStockBottle.name} Sold Out`
+                            : !setItem.isComplete
+                              ? 'Set Unavailable'
+                              : setItem.ctaLabel}
                       </span>
                     </button>
                   </div>

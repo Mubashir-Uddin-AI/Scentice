@@ -19,6 +19,7 @@ class PerfumeResponse(BaseModel):
     scent_group: str
     intensity: str
     price_pkr: float
+    description: Optional[str] = None
     top_note: str
     heart_note: str
     base_note: str
@@ -105,7 +106,7 @@ class OrderCreate(BaseModel):
     province: str = Field(..., min_length=2, max_length=50)
     city: str = Field(..., min_length=2, max_length=50)
     address: str = Field(..., min_length=5, max_length=500)
-    payment_method: str = Field(..., pattern=r'^(COD|EasyPaisa|JazzCash|IBFT)$')
+    payment_method: str = Field(..., pattern=r'^COD$')
     payment_txid: Optional[str] = Field(None, max_length=100)
     discount_code: Optional[str] = Field(None, max_length=50)
     items: List[OrderItemCreate] = Field(..., min_length=1)
@@ -135,14 +136,12 @@ class OrderCreate(BaseModel):
 
     @field_validator('payment_txid')
     @classmethod
-    def validate_txid_for_wallet(cls, v, info):
-        """TxID is required for EasyPaisa and JazzCash payments."""
-        payment_method = info.data.get('payment_method', '')
-        if payment_method in ('EasyPaisa', 'JazzCash') and not v:
-            raise ValueError(
-                f'Transaction ID (TxID) is required for {payment_method} payments'
-            )
-        return v
+    def normalize_optional_txid(cls, v):
+        """Normalize optional payment reference strings."""
+        if v is None:
+            return None
+        cleaned = v.strip()
+        return cleaned if cleaned else None
 
 
 class OrderItemResponse(BaseModel):

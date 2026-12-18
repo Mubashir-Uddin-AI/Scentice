@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MessageCircle, Phone, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, MessageCircle, Phone, ShoppingCart } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -22,10 +22,9 @@ const MOBILE_NAV_LINKS: ReadonlyArray<MobileNavItem> = [
   { label: 'Collection', to: '/collections', subtitle: 'Full Olfactory Catalog' },
   { label: 'Scent Quiz', to: '/quiz', subtitle: '4-Step Personal Ritual' },
   { label: 'Our Story', to: '/#story', subtitle: 'Heritage & Craftsmanship' },
-  { label: 'Track Order', to: '/#track-order', subtitle: 'Live Dispatch Status' },
+  { label: 'Track Order', to: '/track-order', subtitle: 'Live Dispatch Status' },
   { label: 'About House', to: '/about', subtitle: 'House Manifesto' },
   { label: 'Contact', to: '/contact', subtitle: 'Lahore Showroom & Support' },
-  { label: 'Admin Studio', to: '/admin', subtitle: 'House Operations' },
 ];
 
 export interface MobileDrawerProps {
@@ -55,7 +54,7 @@ export function MobileDrawer({
     onNavigate?.(to);
   };
 
-  const handleOpenBag = () => {
+  const handleOpenCart = () => {
     onOpenChange(false);
     openCartDrawer();
   };
@@ -110,14 +109,14 @@ export function MobileDrawer({
         <div className="border-t border-white/10 bg-obsidian-bg/80 p-6">
           <button
             type="button"
-            onClick={handleOpenBag}
-            className="mb-4 flex w-full items-center justify-between border border-gold-primary/40 bg-obsidian-card px-4 py-3 text-left transition-colors hover:border-gold-primary"
+            onClick={handleOpenCart}
+            className="mb-4 flex w-full items-center justify-between rounded-xl border border-gold-primary/40 bg-obsidian-card px-4 py-3 text-left transition-colors hover:border-gold-primary"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text">
-              <ShoppingBag className="h-4 w-4 text-gold-primary" aria-hidden="true" />
-              <span>Your Bag</span>
+              <ShoppingCart className="h-4 w-4 text-gold-primary" aria-hidden="true" />
+              <span>Your Cart</span>
             </span>
-            <span className="font-mono text-xs text-gold-primary">
+            <span className="font-mono text-xs tabular-nums text-gold-primary">
               {totalBottles} {totalBottles === 1 ? 'Bottle' : 'Bottles'}
             </span>
           </button>
@@ -130,14 +129,14 @@ export function MobileDrawer({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 border border-white/15 bg-obsidian-card px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-obsidian-card px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
             >
               <MessageCircle className="h-3.5 w-3.5 text-gold-primary" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
             <a
               href={telHref}
-              className="flex items-center justify-center gap-2 border border-white/15 bg-obsidian-card px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-obsidian-card px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
             >
               <Phone className="h-3.5 w-3.5 text-gold-primary" aria-hidden="true" />
               <span>Call</span>

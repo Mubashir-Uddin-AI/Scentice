@@ -141,7 +141,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search Aura Oud, saffron, rose, citrus..."
               aria-label="Search fragrances"
-              className="h-12 w-full border border-white/15 bg-obsidian-bg pl-10 pr-10 text-sm text-obsidian-text placeholder:text-obsidian-muted focus:border-gold-primary focus:outline-none"
+              className="h-12 w-full rounded-lg border border-white/15 bg-obsidian-bg pl-10 pr-10 text-sm text-obsidian-text placeholder:text-obsidian-muted focus:border-gold-primary focus:outline-none"
             />
             {query ? (
               <button
@@ -169,7 +169,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                       key={keyword}
                       type="button"
                       onClick={() => setQuery(keyword)}
-                      className="border border-white/15 bg-obsidian-card px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+                      className="rounded-full border border-white/15 bg-obsidian-card px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
                     >
                       {keyword}
                     </button>
@@ -181,7 +181,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                 <Link
                   to="/collections"
                   onClick={() => onOpenChange(false)}
-                  className="flex items-center justify-between border border-white/10 bg-obsidian-card p-4 transition-colors hover:border-gold-primary/50"
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-obsidian-card p-4 transition-colors hover:border-gold-primary/50"
                 >
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text">
@@ -197,7 +197,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                 <Link
                   to="/quiz"
                   onClick={() => onOpenChange(false)}
-                  className="flex items-center justify-between border border-white/10 bg-obsidian-card p-4 transition-colors hover:border-gold-primary/50"
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-obsidian-card p-4 transition-colors hover:border-gold-primary/50"
                 >
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text">
@@ -222,7 +222,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
               </p>
             </div>
           ) : error ? (
-            <div className="border border-red-500/30 bg-red-500/10 p-4 text-center">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
               <p className="text-sm text-red-300">{error}</p>
             </div>
           ) : results.length > 0 ? (
@@ -240,7 +240,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                 </Link>
               </div>
 
-              <ul className="divide-y divide-white/10 border border-white/10 bg-obsidian-card">
+              <ul className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-obsidian-card">
                 {results.map((perfume) => {
                   const thumb =
                     safeUrl(perfume.image_url, {
@@ -255,7 +255,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                         onClick={() => handleSelectPerfume(perfume.id)}
                         className="group flex w-full items-center gap-4 p-3.5 text-left transition-colors hover:bg-obsidian-surface"
                       >
-                        <div className="h-16 w-12 shrink-0 overflow-hidden border border-white/10 bg-obsidian-bg">
+                        <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-obsidian-bg">
                           <img
                             src={thumb}
                             alt={perfume.name}
@@ -267,7 +267,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                             <span className="font-serif text-lg text-obsidian-text transition-colors group-hover:text-gold-primary">
                               {perfume.name}
                             </span>
-                            <span className="rounded-pill border border-gold-primary/35 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-gold-primary">
+                            <span className="rounded-full border border-gold-primary/35 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-gold-primary">
                               {perfume.scent_group}
                             </span>
                             {isOutOfStock ? (
@@ -296,7 +296,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
               </ul>
             </div>
           ) : hasSearched ? (
-            <div className="border border-white/10 bg-obsidian-card p-8 text-center">
+            <div className="rounded-2xl border border-white/10 bg-obsidian-card p-8 text-center">
               <p className="font-serif text-xl text-obsidian-text">
                 No Creations Matched &ldquo;{trimmedQuery}&rdquo;
               </p>
@@ -306,7 +306,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
               <Link
                 to="/collections"
                 onClick={() => onOpenChange(false)}
-                className="mt-5 inline-flex items-center gap-2 border border-gold-primary px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg border border-gold-primary px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
               >
                 <span>Browse All Fragrances</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

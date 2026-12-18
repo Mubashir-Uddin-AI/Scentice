@@ -804,7 +804,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                     maxLength={1000}
                     value={seoDescription}
                     onChange={(e) => setSeoDescription(e.target.value)}
-                    className="w-full rounded-none border border-ivory-border bg-ivory-bg px-3.5 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                    className="w-full rounded-lg border border-ivory-border bg-ivory-bg px-3.5 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                   />
                 </div>
               </section>
@@ -1023,7 +1023,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                                   }));
                                 }}
                                 aria-label={`${comp.name} content JSON`}
-                                className="w-full rounded-none border border-ivory-border bg-ivory-bg p-3 font-mono text-xs leading-relaxed text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                                className="w-full rounded-lg border border-ivory-border bg-ivory-bg p-3 font-mono text-xs leading-relaxed text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                               />
                               {comp.jsonError ? (
                                 <p className="text-xs font-medium text-[#B91C1C]">
@@ -1236,7 +1236,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                                                 e.target.value
                                               )
                                             }
-                                            className="w-full rounded-none border border-ivory-border bg-ivory-bg px-3 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                                            className="w-full rounded-lg border border-ivory-border bg-ivory-bg px-3 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                                           />
                                         ) : (
                                           <Input
@@ -1424,7 +1424,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                       const check = tryParseJsonObject(raw);
                       setRawPageJsonError(check.error);
                     }}
-                    className="w-full rounded-none border border-ivory-border bg-ivory-bg p-3.5 font-mono text-xs leading-relaxed text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                    className="w-full rounded-lg border border-ivory-border bg-ivory-bg p-3.5 font-mono text-xs leading-relaxed text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                   />
                   {rawPageJsonError ? (
                     <p className="text-xs font-medium text-[#B91C1C]">
@@ -1490,7 +1490,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                             }))
                           }
                           aria-label={`About paragraph ${idx + 1}`}
-                          className="w-full rounded-none border border-ivory-border bg-ivory-elevated px-3 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                          className="w-full rounded-lg border border-ivory-border bg-ivory-elevated px-3 py-2 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                         />
                         <Button
                           type="button"
@@ -1608,7 +1608,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                           founder_message: e.target.value,
                         }))
                       }
-                      className="w-full rounded-none border border-ivory-border bg-ivory-bg px-3.5 py-2.5 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                      className="w-full rounded-lg border border-ivory-border bg-ivory-bg px-3.5 py-2.5 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                     />
                   </div>
                 </div>
@@ -1822,7 +1822,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                                   },
                                 }))
                               }
-                              className="w-full rounded-none border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                              className="w-full rounded-lg border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
                             />
                           </div>
                         </div>

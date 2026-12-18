@@ -50,7 +50,7 @@ def create_order(
     city = sanitize_input(order_data.city)
     address_raw = sanitize_input(order_data.address)
     payment_method = sanitize_input(order_data.payment_method)
-    payment_txid = sanitize_input(order_data.payment_txid) if order_data.payment_txid else None
+    payment_txid = None
 
     # --- Step 2: Validate phone number (post-sanitization) ---
     if not validate_phone(phone_raw):
@@ -67,17 +67,11 @@ def create_order(
         )
 
     # --- Step 4: Validate payment method requirements ---
-    valid_methods = {"COD", "EasyPaisa", "JazzCash", "IBFT"}
+    valid_methods = {"COD"}
     if payment_method not in valid_methods:
         raise HTTPException(
             status_code=422,
-            detail=f"Invalid payment method. Must be one of: {', '.join(valid_methods)}"
-        )
-
-    if payment_method in ("EasyPaisa", "JazzCash") and not payment_txid:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Transaction ID is required for {payment_method} payments."
+            detail=f"Invalid payment method. Must be one of: {', '.join(sorted(valid_methods))}"
         )
 
     # --- Step 5: Aggregate quantities and execute transactional checkout ---

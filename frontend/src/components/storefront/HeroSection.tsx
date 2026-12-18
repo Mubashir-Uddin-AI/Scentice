@@ -122,11 +122,11 @@ export function HeroSection({ content }: HeroSectionProps) {
             {subtitle}
           </p>
 
-          {/* Dual Architectural CTAs */}
+          {/* Dual Editorial CTAs */}
           <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <Link
               to={primaryLink}
-              className="inline-flex items-center justify-center gap-2.5 bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors duration-300 hover:bg-gold-hover"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors duration-300 hover:bg-gold-hover"
             >
               <span>{primaryLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function HeroSection({ content }: HeroSectionProps) {
 
             <Link
               to={secondaryLink}
-              className="inline-flex items-center justify-center gap-2.5 border border-white/25 bg-obsidian-surface/75 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text backdrop-blur-sm transition-colors duration-300 hover:border-gold-primary hover:text-gold-primary"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/25 bg-obsidian-surface/75 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text backdrop-blur-sm transition-colors duration-300 hover:border-gold-primary hover:text-gold-primary"
             >
               <Sparkles className="h-3.5 w-3.5 text-gold-primary" aria-hidden="true" />
               <span>{secondaryLabel}</span>
@@ -158,7 +158,7 @@ export function HeroSection({ content }: HeroSectionProps) {
             <div>
               <p className="font-mono text-xs font-semibold text-gold-primary">PAKISTAN</p>
               <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-obsidian-muted">
-                COD &amp; Digital Pay
+                COD &amp; WhatsApp Pay
               </p>
             </div>
           </div>

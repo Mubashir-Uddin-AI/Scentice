@@ -328,18 +328,34 @@ def _serve_spa_index(
     legacy_filename: Optional[str] = None,
 ) -> Response:
     """Serve the React SPA entry point, falling back to legacy HTML only when dist is absent."""
+    no_cache_headers = {"Cache-Control": "no-cache, no-store, must-revalidate"}
     dist_index = dist_dir / "index.html"
     if dist_index.is_file():
-        return FileResponse(str(dist_index), media_type="text/html", status_code=status_code)
+        return FileResponse(
+            str(dist_index),
+            media_type="text/html",
+            status_code=status_code,
+            headers=no_cache_headers,
+        )
 
     if legacy_filename:
         legacy_path = frontend_dir / legacy_filename
         if legacy_path.is_file():
-            return FileResponse(str(legacy_path), media_type="text/html", status_code=status_code)
+            return FileResponse(
+                str(legacy_path),
+                media_type="text/html",
+                status_code=status_code,
+                headers=no_cache_headers,
+            )
 
     index_path = _resolve_frontend_index()
     if index_path is not None:
-        return FileResponse(str(index_path), media_type="text/html", status_code=status_code)
+        return FileResponse(
+            str(index_path),
+            media_type="text/html",
+            status_code=status_code,
+            headers=no_cache_headers,
+        )
 
     return JSONResponse({"message": missing_message}, status_code=missing_status_code)
 

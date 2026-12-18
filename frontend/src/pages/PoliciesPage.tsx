@@ -212,7 +212,7 @@ export function PoliciesPage() {
             </TabsList>
 
             <TabsContent value="shipping" className="mt-6">
-              <article className="border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
+              <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
                 <div className="flex items-center gap-3 border-b border-ivory-border pb-4">
                   <Truck className="h-5 w-5 text-gold-ink" aria-hidden="true" />
                   <h2 className="font-serif text-2xl font-normal text-ivory-ink sm:text-3xl">
@@ -225,7 +225,7 @@ export function PoliciesPage() {
                 </p>
 
                 <div className="mt-8 grid grid-cols-1 gap-4 border-t border-ivory-border pt-6 sm:grid-cols-3">
-                  <div className="border border-ivory-border bg-ivory-surface p-4">
+                  <div className="rounded-xl border border-ivory-border bg-ivory-surface p-4">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
                       Free Shipping Tier
                     </p>
@@ -233,7 +233,7 @@ export function PoliciesPage() {
                       Above PKR 5,000
                     </p>
                   </div>
-                  <div className="border border-ivory-border bg-ivory-surface p-4">
+                  <div className="rounded-xl border border-ivory-border bg-ivory-surface p-4">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
                       Standard Courier Fee
                     </p>
@@ -241,12 +241,12 @@ export function PoliciesPage() {
                       PKR 200 Flat
                     </p>
                   </div>
-                  <div className="border border-ivory-border bg-ivory-surface p-4">
+                  <div className="rounded-xl border border-ivory-border bg-ivory-surface p-4">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
-                      Major Cities SLA
+                      Accepted Payments
                     </p>
                     <p className="mt-1 text-sm font-semibold text-ivory-ink">
-                      2–4 Working Days
+                      COD &amp; Online Payment (WhatsApp)
                     </p>
                   </div>
                 </div>
@@ -254,7 +254,7 @@ export function PoliciesPage() {
             </TabsContent>
 
             <TabsContent value="returns" className="mt-6">
-              <article className="border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
+              <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
                 <div className="flex items-center gap-3 border-b border-ivory-border pb-4">
                   <RefreshCw className="h-5 w-5 text-gold-ink" aria-hidden="true" />
                   <h2 className="font-serif text-2xl font-normal text-ivory-ink sm:text-3xl">
@@ -280,7 +280,7 @@ export function PoliciesPage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 border border-gold-accent bg-ivory-surface px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
+                    className="inline-flex items-center gap-2 rounded-lg border border-gold-accent bg-ivory-surface px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>WhatsApp Support</span>
@@ -290,7 +290,7 @@ export function PoliciesPage() {
             </TabsContent>
 
             <TabsContent value="privacy" className="mt-6">
-              <article className="border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
+              <article className="rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-10">
                 <div className="flex items-center gap-3 border-b border-ivory-border pb-4">
                   <Lock className="h-5 w-5 text-gold-ink" aria-hidden="true" />
                   <h2 className="font-serif text-2xl font-normal text-ivory-ink sm:text-3xl">
@@ -303,7 +303,7 @@ export function PoliciesPage() {
                 </p>
 
                 <div className="mt-8 grid grid-cols-1 gap-4 border-t border-ivory-border pt-6 sm:grid-cols-2">
-                  <div className="border border-ivory-border bg-ivory-surface p-4">
+                  <div className="rounded-xl border border-ivory-border bg-ivory-surface p-4">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
                       Data At Rest
                     </p>
@@ -311,12 +311,12 @@ export function PoliciesPage() {
                       AES-256 Fernet PII Encryption
                     </p>
                   </div>
-                  <div className="border border-ivory-border bg-ivory-surface p-4">
+                  <div className="rounded-xl border border-ivory-border bg-ivory-surface p-4">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
                       Payment Hygiene
                     </p>
                     <p className="mt-1 text-sm font-semibold text-ivory-ink">
-                      Zero Card Credentials Stored
+                      COD &amp; WhatsApp Concierge · Zero Card Data Stored
                     </p>
                   </div>
                 </div>
@@ -325,21 +325,21 @@ export function PoliciesPage() {
           </Tabs>
 
           {/* Bottom Cross-Links */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-ivory-border bg-ivory-elevated p-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ivory-border bg-ivory-elevated p-6">
             <p className="text-xs text-ivory-muted sm:text-sm">
               Ready to verify an existing dispatch or speak with our Lahore team?
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/track-order"
-                className="inline-flex items-center gap-2 bg-ivory-ink px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-bg transition-colors hover:bg-[#292524]"
+                className="inline-flex items-center gap-2 rounded-lg bg-ivory-ink px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-bg transition-colors hover:bg-[#292524]"
               >
                 <span>Track Order</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 border border-ivory-border bg-ivory-bg px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
+                className="inline-flex items-center gap-2 rounded-lg border border-ivory-border bg-ivory-bg px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
               >
                 <span>Contact Us</span>
               </Link>

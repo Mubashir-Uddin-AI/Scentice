@@ -79,8 +79,8 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
       onKeyDown={handleGalleryKeyDown}
       className={cn('space-y-3', className)}
     >
-      {/* Main 4:5 Architectural Gallery Frame */}
-      <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-none border border-ivory-border bg-ivory-surface">
+      {/* Main 4:5 Editorial Gallery Frame */}
+      <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-ivory-border bg-ivory-surface">
         <img
           src={activeImageUrl}
           alt={`${perfume.name} — ${VIEW_LABELS[safeIndex] ?? `View ${safeIndex + 1}`}`}
@@ -92,21 +92,21 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
         />
 
         {/* Top-Left Scent Group Badge */}
-        <span className="absolute left-3.5 top-3.5 z-10 rounded-pill border border-gold-accent/50 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-ink backdrop-blur-sm">
+        <span className="absolute left-3.5 top-3.5 z-10 rounded-full border border-gold-accent/50 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-ink backdrop-blur-sm">
           {perfume.scent_group}
         </span>
 
         {/* Top-Right Stock Badge */}
         {isOutOfStock ? (
-          <span className="absolute right-3.5 top-3.5 z-10 rounded-pill border border-red-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B91C1C] backdrop-blur-sm">
+          <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-red-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B91C1C] backdrop-blur-sm">
             Out of Stock
           </span>
         ) : isLowStock ? (
-          <span className="absolute right-3.5 top-3.5 z-10 rounded-pill border border-amber-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B45309] backdrop-blur-sm">
+          <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-amber-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B45309] backdrop-blur-sm">
             Low Stock · {perfume.stock_quantity} Left
           </span>
         ) : (
-          <span className="absolute right-3.5 top-3.5 z-10 rounded-pill border border-emerald-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#15803D] backdrop-blur-sm">
+          <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-emerald-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#15803D] backdrop-blur-sm">
             In Stock
           </span>
         )}
@@ -114,7 +114,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
         {/* Sold Out Overlay Stamp */}
         {isOutOfStock ? (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-ivory-ink/15">
-            <span className="border border-ivory-ink/30 bg-ivory-bg/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory-ink">
+            <span className="rounded-full border border-ivory-ink/30 bg-ivory-bg/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory-ink">
               Currently Sold Out
             </span>
           </div>
@@ -127,7 +127,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
               type="button"
               onClick={handlePrev}
               aria-label="Previous product image"
-              className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-ivory-border bg-ivory-bg/90 text-ivory-ink opacity-90 transition-all hover:border-gold-accent hover:text-gold-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-ivory-border bg-ivory-bg/90 text-ivory-ink opacity-90 transition-all hover:border-gold-accent hover:text-gold-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -135,7 +135,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
               type="button"
               onClick={handleNext}
               aria-label="Next product image"
-              className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-ivory-border bg-ivory-bg/90 text-ivory-ink opacity-90 transition-all hover:border-gold-accent hover:text-gold-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-ivory-border bg-ivory-bg/90 text-ivory-ink opacity-90 transition-all hover:border-gold-accent hover:text-gold-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -143,7 +143,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
         ) : null}
 
         {/* Subtle Frame Counter */}
-        <div className="pointer-events-none absolute bottom-3 right-3 z-10 border border-ivory-border bg-ivory-bg/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory-muted backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full border border-ivory-border bg-ivory-bg/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory-muted backdrop-blur-sm">
           {safeIndex + 1} / {galleryImages.length}
         </div>
       </div>
@@ -171,7 +171,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
               aria-label={`Select ${viewLabel} (${index + 1} of ${galleryImages.length})`}
               onClick={() => setActiveIndex(index)}
               className={cn(
-                'group/thumb relative aspect-square w-full overflow-hidden rounded-none border bg-ivory-surface text-left transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent',
+                'group/thumb relative aspect-square w-full overflow-hidden rounded-xl border bg-ivory-surface text-left transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent',
                 isSelected
                   ? 'border-gold-accent ring-1 ring-gold-accent/60'
                   : 'border-ivory-border opacity-80 hover:border-ivory-ink/40 hover:opacity-100'

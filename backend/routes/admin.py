@@ -133,6 +133,7 @@ class PerfumeAdminCreate(BaseModel):
     scent_group: str = Field(..., min_length=2, max_length=50)
     intensity: str = Field(..., min_length=2, max_length=50)
     price_pkr: float = Field(..., gt=0)
+    description: Optional[str] = Field(None, max_length=2000)
     top_note: str = Field(..., min_length=2, max_length=100)
     heart_note: str = Field(..., min_length=2, max_length=100)
     base_note: str = Field(..., min_length=2, max_length=100)
@@ -252,6 +253,7 @@ def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db)
         scent_group=sanitize_input(data.scent_group),
         intensity=sanitize_input(data.intensity),
         price_pkr=Decimal(str(data.price_pkr)),
+        description=sanitize_input(data.description) if data.description and data.description.strip() else None,
         top_note=sanitize_input(data.top_note),
         heart_note=sanitize_input(data.heart_note),
         base_note=sanitize_input(data.base_note),
@@ -283,6 +285,11 @@ def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depend
     perfume.scent_group = sanitize_input(data.scent_group)
     perfume.intensity = sanitize_input(data.intensity)
     perfume.price_pkr = Decimal(str(data.price_pkr))
+    perfume.description = (
+        sanitize_input(data.description)
+        if data.description and data.description.strip()
+        else None
+    )
     perfume.top_note = sanitize_input(data.top_note)
     perfume.heart_note = sanitize_input(data.heart_note)
     perfume.base_note = sanitize_input(data.base_note)

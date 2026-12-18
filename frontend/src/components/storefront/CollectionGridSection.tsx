@@ -103,7 +103,7 @@ export function CollectionGridSection({
 
           <Link
             to="/collections"
-            className="inline-flex shrink-0 items-center gap-2 self-start border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary lg:self-auto"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary lg:self-auto"
           >
             <span>Full Catalog</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -154,19 +154,19 @@ export function CollectionGridSection({
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="flex flex-col border border-white/10 bg-obsidian-card"
+                className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#121216]"
               >
                 <div className="aspect-[4/5] w-full animate-pulse bg-obsidian-surface" />
                 <div className="space-y-3 p-5">
-                  <div className="mx-auto h-5 w-2/3 animate-pulse bg-white/10" />
-                  <div className="mx-auto h-3 w-1/2 animate-pulse bg-white/10" />
-                  <div className="h-10 w-full animate-pulse bg-white/10" />
+                  <div className="mx-auto h-5 w-2/3 animate-pulse rounded bg-white/10" />
+                  <div className="mx-auto h-3 w-1/2 animate-pulse rounded bg-white/10" />
+                  <div className="h-10 w-full animate-pulse rounded-xl bg-white/10" />
                 </div>
               </div>
             ))}
           </div>
         ) : error && perfumes.length === 0 ? (
-          <div className="mt-10 border border-white/15 bg-obsidian-card p-10 text-center">
+          <div className="mt-10 rounded-2xl border border-white/15 bg-obsidian-card p-10 text-center">
             <p className="font-serif text-2xl text-obsidian-text">
               Unable to Load Fragrance Showcase
             </p>
@@ -175,7 +175,7 @@ export function CollectionGridSection({
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-6 inline-flex items-center gap-2 bg-gold-primary px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg hover:bg-gold-hover"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gold-primary px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg hover:bg-gold-hover"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Retry Catalog</span>
@@ -183,14 +183,14 @@ export function CollectionGridSection({
             ) : null}
           </div>
         ) : visiblePerfumes.length === 0 ? (
-          <div className="mt-10 border border-white/15 bg-obsidian-card p-10 text-center">
+          <div className="mt-10 rounded-2xl border border-white/15 bg-obsidian-card p-10 text-center">
             <p className="font-serif text-2xl text-obsidian-text">
               No {activeTab} Fragrances Available
             </p>
             <button
               type="button"
               onClick={() => setActiveTab('All')}
-              className="mt-5 border border-gold-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-primary hover:bg-gold-primary hover:text-obsidian-bg"
+              className="mt-5 rounded-xl border border-gold-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-primary hover:bg-gold-primary hover:text-obsidian-bg"
             >
               Show All Creations
             </button>
@@ -211,7 +211,7 @@ export function CollectionGridSection({
         <div className="mt-12 flex flex-col items-center justify-center gap-3 text-center">
           <Link
             to={catalogTarget}
-            className="inline-flex items-center gap-3 bg-obsidian-card px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-text border border-gold-primary/40 transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg"
+            className="inline-flex items-center gap-3 rounded-xl border border-gold-primary/40 bg-[#121216] px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-text transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg"
           >
             <span>
               {activeTab === 'All'

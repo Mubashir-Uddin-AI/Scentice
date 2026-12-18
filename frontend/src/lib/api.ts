@@ -290,6 +290,12 @@ function normalizeOptionalImageUrl(url?: string | null): string | null {
   return trimmed.length >= 2 ? trimmed : null;
 }
 
+function normalizeOptionalText(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 // ---------------------------------------------------------------------------
 // Public Catalog, Discovery & Content Endpoints
 // ---------------------------------------------------------------------------
@@ -427,6 +433,7 @@ export async function adminCreatePerfume(
 ): Promise<PerfumeResponse> {
   const payload: PerfumeAdminCreate = {
     ...data,
+    description: normalizeOptionalText(data.description),
     image_url_2: normalizeOptionalImageUrl(data.image_url_2),
     image_url_3: normalizeOptionalImageUrl(data.image_url_3),
   };
@@ -444,6 +451,7 @@ export async function adminUpdatePerfume(
 ): Promise<PerfumeResponse> {
   const payload: PerfumeAdminCreate = {
     ...data,
+    description: normalizeOptionalText(data.description),
     image_url_2: normalizeOptionalImageUrl(data.image_url_2),
     image_url_3: normalizeOptionalImageUrl(data.image_url_3),
   };

@@ -250,7 +250,7 @@ export function ProductReviews({
       id="customer-impressions"
       aria-labelledby="customer-impressions-heading"
       className={cn(
-        'scroll-mt-24 rounded-none border border-ivory-border bg-ivory-elevated p-6 sm:p-8',
+        'scroll-mt-24 overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-8',
         className
       )}
     >
@@ -269,7 +269,7 @@ export function ProductReviews({
           </span>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 border border-ivory-border bg-ivory-surface p-5 sm:grid-cols-[auto_1fr] sm:items-center">
+        <div className="mt-6 grid grid-cols-1 gap-6 rounded-xl border border-ivory-border bg-ivory-surface p-5 sm:grid-cols-[auto_1fr] sm:items-center">
           {/* Numeric Average Callout */}
           <div className="flex flex-col items-start sm:border-r sm:border-ivory-border sm:pr-6">
             <div className="flex items-baseline gap-1.5">
@@ -316,9 +316,9 @@ export function ProductReviews({
                 <span className="w-8 font-mono text-[11px] font-medium text-ivory-ink">
                   {row.star} ★
                 </span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-ivory-border">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ivory-border">
                   <div
-                    className="h-full rounded-pill bg-gold-accent transition-all duration-300"
+                    className="h-full rounded-full bg-gold-accent transition-all duration-300"
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
@@ -338,20 +338,20 @@ export function ProductReviews({
             {Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
-                className="animate-pulse border border-ivory-border bg-ivory-surface p-4"
+                className="animate-pulse rounded-xl border border-ivory-border bg-ivory-surface p-4"
               >
-                <div className="h-4 w-36 bg-ivory-border" />
-                <div className="mt-2.5 h-3 w-full bg-ivory-border" />
-                <div className="mt-1.5 h-3 w-4/5 bg-ivory-border" />
+                <div className="h-4 w-36 rounded bg-ivory-border" />
+                <div className="mt-2.5 h-3 w-full rounded bg-ivory-border" />
+                <div className="mt-1.5 h-3 w-4/5 rounded bg-ivory-border" />
               </div>
             ))}
           </div>
         ) : loadError ? (
-          <div className="border border-ivory-border bg-ivory-surface p-5 text-sm text-[#B91C1C]">
+          <div className="rounded-xl border border-ivory-border bg-ivory-surface p-5 text-sm text-[#B91C1C]">
             {loadError}
           </div>
         ) : reviews.length === 0 ? (
-          <div className="border border-ivory-border bg-ivory-surface/70 p-6 text-center">
+          <div className="rounded-xl border border-ivory-border bg-ivory-surface/70 p-6 text-center">
             <p className="font-serif text-lg text-ivory-ink">
               Be the first to document your wear impression.
             </p>
@@ -364,7 +364,7 @@ export function ProductReviews({
             {visibleReviews.map((review) => (
               <article
                 key={review.id}
-                className="border border-ivory-border bg-ivory-bg p-4 sm:p-5"
+                className="rounded-xl border border-ivory-border bg-ivory-bg p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
@@ -492,7 +492,7 @@ export function ProductReviews({
               <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-ink">
                 Your Rating <span className="text-[#B91C1C]">*</span>
               </span>
-              <div className="flex min-h-[2.75rem] flex-wrap items-center justify-between gap-2 border border-ivory-border bg-ivory-elevated px-3.5 py-2">
+              <div className="flex min-h-[2.75rem] flex-wrap items-center justify-between gap-2 rounded-lg border border-ivory-border bg-ivory-elevated px-3.5 py-2">
                 <div
                   className="flex items-center gap-1"
                   role="radiogroup"
@@ -569,7 +569,7 @@ export function ProductReviews({
               required
               aria-invalid={Boolean(errors.comment)}
               aria-describedby={errors.comment ? 'review-comment-error' : undefined}
-              className="w-full rounded-none border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/60 focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+              className="w-full rounded-lg border border-ivory-border bg-ivory-elevated px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/60 focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
             />
             {errors.comment ? (
               <p id="review-comment-error" className="mt-1 text-xs text-[#B91C1C]">
@@ -581,7 +581,7 @@ export function ProductReviews({
           {errors.submit ? (
             <p
               role="alert"
-              className="border border-red-700/30 bg-red-50 px-3.5 py-2.5 text-xs text-[#B91C1C]"
+              className="rounded-lg border border-red-700/30 bg-red-50 px-3.5 py-2.5 text-xs text-[#B91C1C]"
             >
               {errors.submit}
             </p>

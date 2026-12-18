@@ -241,16 +241,15 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertEqual(data["status"], "Pending_Verify")
         self.assertEqual(data["total_payable"], 3700.00)  # 3500 + 200 shipping
 
-    def test_successful_checkout_wallet_with_txid(self):
-        """Test successful checkout using EasyPaisa with a transaction ID."""
+    def test_successful_checkout_cod_lahore(self):
+        """Test successful COD checkout for Lahore."""
         payload = {
             "customer_name": "Zainab Bibi",
             "phone": "03161744253",
             "province": "Punjab",
             "city": "Lahore",
             "address": "House 12, Street 3, Gulberg III",
-            "payment_method": "EasyPaisa",
-            "payment_txid": "TXN987654321",
+            "payment_method": "COD",
             "items": [
                 {"perfume_id": 2, "qty": 1}
             ]
@@ -259,6 +258,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("order_ref", data)
+        self.assertEqual(data["payment_method"], "COD")
         self.assertEqual(data["total_payable"], 3000.00)  # 2800 + 200 shipping
 
     def test_checkout_invalid_phone(self):
@@ -275,21 +275,21 @@ class ScenticeTestSuite(unittest.TestCase):
         response = self.client.post("/api/orders", json=payload)
         self.assertEqual(response.status_code, 422)
 
-    def test_checkout_missing_txid_for_wallet(self):
-        """Test checkout failure when TxID is missing for EasyPaisa/JazzCash."""
-        payload = {
-            "customer_name": "Ali Khan",
-            "phone": "03001234567",
-            "province": "Punjab",
-            "city": "Lahore",
-            "address": "Model Town",
-            "payment_method": "EasyPaisa",
-            # missing payment_txid
-            "items": [{"perfume_id": 1, "qty": 1}]
-        }
-        response = self.client.post("/api/orders", json=payload)
-        self.assertEqual(response.status_code, 422)
-        self.assertIn("Transaction ID is required", response.text)
+    def test_checkout_rejects_removed_wallet_methods(self):
+        """Test checkout failure for removed IBFT, EasyPaisa, and JazzCash payment methods."""
+        for method in ("IBFT", "EasyPaisa", "JazzCash"):
+            payload = {
+                "customer_name": "Ali Khan",
+                "phone": "03001234567",
+                "province": "Punjab",
+                "city": "Lahore",
+                "address": "Model Town",
+                "payment_method": method,
+                "payment_txid": "TXN123456",
+                "items": [{"perfume_id": 1, "qty": 1}]
+            }
+            response = self.client.post("/api/orders", json=payload)
+            self.assertEqual(response.status_code, 422)
 
     def test_checkout_invalid_province_city_combination(self):
         """Test checkout failure with mismatched province and city."""
@@ -891,7 +891,12 @@ class ScenticeTestSuite(unittest.TestCase):
                 "design_tokens", "alembic_version",
             }
             self.assertTrue(expected_tables.issubset(tables), f"Missing tables: {expected_tables - tables}")
-            self.assertEqual(version, "0001_initial_schema")
+            self.assertEqual(version, "0002_add_perfume_description")
+
+            conn2 = sqlite3.connect(str(tmp_db))
+            perfume_cols = {row[1] for row in conn2.execute("PRAGMA table_info(perfumes)").fetchall()}
+            conn2.close()
+            self.assertIn("description", perfume_cols)
 
             # Run seed_database() twice and verify non-destructive idempotency
             seed_script = (
@@ -901,7 +906,8 @@ class ScenticeTestSuite(unittest.TestCase):
                 "seed_database()\n"
                 "db = SessionLocal()\n"
                 "aura = db.query(Perfume).filter(Perfume.name == 'Aura Oud').first()\n"
-                "assert aura is not None\n"
+                "assert aura is not None and aura.description\n"
+                "assert db.query(Perfume).filter(Perfume.name == 'Millions').first() is not None\n"
                 "aura.stock_quantity = 17\n"
                 "db.add(Page(route='/custom-preserved', title='Custom Preserved'))\n"
                 "db.commit()\n"

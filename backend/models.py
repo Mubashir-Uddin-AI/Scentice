@@ -42,6 +42,7 @@ class Perfume(Base):
     scent_group = Column(String(50), nullable=False)       # Woody, Floral, Spicy, Citrus
     intensity = Column(String(50), nullable=False)          # Eau de Parfum, Extrait
     price_pkr = Column(DECIMAL(10, 2), nullable=False)
+    description = Column(Text, nullable=True)
     top_note = Column(String(100), nullable=False)
     heart_note = Column(String(100), nullable=False)
     base_note = Column(String(100), nullable=False)
@@ -115,7 +116,7 @@ class Order(Base):
     province = Column(String(50), nullable=False)
     city = Column(String(50), nullable=False)
     address = Column(Text, nullable=False)                  # Encrypted
-    payment_method = Column(String(50), nullable=False)     # COD, EasyPaisa, JazzCash, IBFT
+    payment_method = Column(String(50), nullable=False)     # COD
     payment_txid = Column(String(100), nullable=True)       # Transaction ID for wallet payments
     total_payable = Column(DECIMAL(10, 2), nullable=False)
     discount_amount = Column(DECIMAL(10, 2), nullable=False, default=0)

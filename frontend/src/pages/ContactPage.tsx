@@ -122,9 +122,9 @@ export function ContactPage() {
 
   return (
     <div className="surface-ivory min-h-[75vh] bg-ivory-bg text-ivory-ink">
-      <div className="mx-auto max-w-container px-5 py-12 md:px-8 lg:px-20 lg:py-20">
+      <div className="mx-auto max-w-container px-5 pb-14 pt-20 md:px-8 lg:px-20 lg:pb-20 lg:pt-28">
         {/* Header */}
-        <div className="max-w-2xl">
+        <div className="scroll-mt-24 max-w-2xl">
           <p className="eyebrow-label text-gold-ink">Client Concierge</p>
           <h1 className="section-heading mt-3 text-ivory-ink">
             Visit &amp; Reach Scentice
@@ -140,7 +140,7 @@ export function ContactPage() {
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <a
             href={telHref}
-            className="group flex flex-col justify-between border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
+            className="group flex flex-col justify-between rounded-2xl border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow-label text-gold-ink">Telephone</span>
@@ -163,7 +163,7 @@ export function ContactPage() {
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
+            className="group flex flex-col justify-between rounded-2xl border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow-label text-gold-ink">WhatsApp</span>
@@ -184,7 +184,7 @@ export function ContactPage() {
 
           <a
             href={mailHref}
-            className="group flex flex-col justify-between border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
+            className="group flex flex-col justify-between rounded-2xl border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow-label text-gold-ink">Email</span>
@@ -207,7 +207,7 @@ export function ContactPage() {
             href={instagramHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
+            className="group flex flex-col justify-between rounded-2xl border border-ivory-border bg-ivory-elevated p-6 transition-colors hover:border-gold-accent"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow-label text-gold-ink">Instagram</span>
@@ -229,7 +229,7 @@ export function ContactPage() {
 
         {/* Two-Column Showroom Details + Verified Map Panel */}
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col justify-between border border-ivory-border bg-ivory-elevated p-6 sm:p-8 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-8 lg:col-span-5">
             <div className="space-y-6">
               <div>
                 <p className="eyebrow-label text-gold-ink">Flagship Boutique</p>
@@ -274,7 +274,7 @@ export function ContactPage() {
             <div className="mt-8 space-y-3 border-t border-ivory-border pt-6">
               <Link
                 to="/track-order"
-                className="flex w-full items-center justify-between border border-ivory-border bg-ivory-surface px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
+                className="flex w-full items-center justify-between rounded-lg border border-ivory-border bg-ivory-surface px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
               >
                 <span className="flex items-center gap-2">
                   <PackageSearch className="h-4 w-4 text-gold-ink" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function ContactPage() {
 
               <Link
                 to="/policies"
-                className="flex w-full items-center justify-between border border-ivory-border bg-ivory-bg px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
+                className="flex w-full items-center justify-between rounded-lg border border-ivory-border bg-ivory-bg px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
               >
                 <span>Shipping &amp; Exchange Policies</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -293,7 +293,7 @@ export function ContactPage() {
             </div>
           </div>
 
-          <div className="border border-ivory-border bg-ivory-elevated lg:col-span-7">
+          <div className="overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated lg:col-span-7">
             {validatedMapUrl ? (
               <div className="h-full min-h-[340px] w-full">
                 <iframe
@@ -306,7 +306,7 @@ export function ContactPage() {
               </div>
             ) : (
               <div className="flex h-full min-h-[340px] flex-col items-center justify-center bg-ivory-surface p-8 text-center">
-                <div className="flex h-12 w-12 items-center justify-center border border-ivory-border bg-ivory-elevated">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-ivory-border bg-ivory-elevated">
                   <MapPin className="h-5 w-5 text-gold-ink" aria-hidden="true" />
                 </div>
                 <p className="eyebrow-label mt-4 text-gold-ink">
@@ -323,7 +323,7 @@ export function ContactPage() {
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 border border-gold-accent bg-ivory-elevated px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
+                  className="mt-6 inline-flex items-center gap-2 rounded-lg border border-gold-accent bg-ivory-elevated px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink transition-colors hover:bg-gold-primary hover:text-obsidian-bg"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Request Pin on WhatsApp</span>

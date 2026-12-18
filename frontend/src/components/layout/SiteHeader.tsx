@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Search, ShoppingBag } from 'lucide-react';
+import { Menu, Search, ShoppingCart } from 'lucide-react';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { SearchModal } from '@/components/layout/SearchModal';
 import { useCart } from '@/context/CartContext';
@@ -17,13 +17,7 @@ const DESKTOP_NAV_LINKS: ReadonlyArray<HeaderNavLink> = [
   { label: 'Collection', to: '/collections', matchPath: '/collections' },
   { label: 'Scent Quiz', to: '/quiz', matchPath: '/quiz' },
   { label: 'Our Story', to: '/#story', matchPath: '/', hash: '#story' },
-  {
-    label: 'Track Order',
-    to: '/#track-order',
-    matchPath: '/',
-    hash: '#track-order',
-  },
-  { label: 'Admin', to: '/admin', matchPath: '/admin' },
+  { label: 'Track Order', to: '/track-order', matchPath: '/track-order' },
 ];
 
 export function SiteHeader() {
@@ -64,7 +58,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center border border-white/15 bg-obsidian-bg/60 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:w-10 lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-obsidian-bg/60 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:w-10 lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -126,13 +120,13 @@ export function SiteHeader() {
             </nav>
           </div>
 
-          {/* Right: Search Trigger + Bag Trigger with Live Cart Count */}
+          {/* Right: Search Trigger + Cart Trigger with Live Cart Count */}
           <div className="flex items-center justify-end gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search fragrances"
-              className="inline-flex h-9 items-center justify-center gap-2 border border-white/15 bg-obsidian-bg/60 px-2.5 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:px-3"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-white/15 bg-obsidian-bg/60 px-2.5 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:px-3"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] xl:inline">
@@ -143,14 +137,14 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openDrawer}
-              aria-label={`Open shopping bag (${totalBottles} items)`}
-              className="relative inline-flex h-9 items-center justify-center gap-1.5 border border-gold-primary/40 bg-obsidian-bg/80 px-2.5 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:gap-2 sm:px-3"
+              aria-label={`Open shopping cart (${totalBottles} items)`}
+              className="relative inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-gold-primary/40 bg-obsidian-bg/80 px-2.5 text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:h-10 sm:gap-2 sm:px-3"
             >
-              <ShoppingBag className="h-4 w-4 text-gold-primary" aria-hidden="true" />
+              <ShoppingCart className="h-4 w-4 text-gold-primary" aria-hidden="true" />
               <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] sm:inline">
-                Bag
+                Cart
               </span>
-              <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-pill bg-gold-primary px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-obsidian-bg">
+              <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-gold-primary px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums text-obsidian-bg">
                 {totalBottles}
               </span>
             </button>

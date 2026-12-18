@@ -51,10 +51,10 @@ function MetricBar({ label, score, descriptor, icon }: MetricBarProps) {
         aria-valuemin={1}
         aria-valuemax={10}
         aria-valuenow={score}
-        className="relative h-2 w-full overflow-hidden rounded-pill bg-ivory-border"
+        className="relative h-2 w-full overflow-hidden rounded-full bg-ivory-border"
       >
         <div
-          className="h-full rounded-pill bg-gradient-to-r from-gold-ink to-gold-accent transition-all duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-gold-ink to-gold-accent transition-all duration-500"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -73,7 +73,7 @@ export function PerformanceMatrix({ perfume, className }: PerformanceMatrixProps
     <section
       aria-labelledby="performance-matrix-heading"
       className={cn(
-        'rounded-none border border-ivory-border bg-ivory-surface p-5 sm:p-6',
+        'overflow-hidden rounded-2xl border border-ivory-border bg-ivory-surface p-5 sm:p-6',
         className
       )}
     >
@@ -107,7 +107,7 @@ export function PerformanceMatrix({ perfume, className }: PerformanceMatrixProps
 
       {/* Season & Occasion Cards */}
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-none border border-ivory-border bg-ivory-elevated p-3.5">
+        <div className="rounded-xl border border-ivory-border bg-ivory-elevated p-3.5">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
             <Calendar className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
             <span>Ideal Season</span>
@@ -117,7 +117,7 @@ export function PerformanceMatrix({ perfume, className }: PerformanceMatrixProps
           </p>
         </div>
 
-        <div className="rounded-none border border-ivory-border bg-ivory-elevated p-3.5">
+        <div className="rounded-xl border border-ivory-border bg-ivory-elevated p-3.5">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">
             <Compass className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
             <span>Occasion</span>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { PAYMENT_CONFIG } from '@/config/payment';
 import { fetchLayout, safeUrl } from '@/lib/api';
 import type { NavigationLinkItem } from '@/types/api';
@@ -21,10 +21,10 @@ const FALLBACK_POLICY_LINKS: FooterLinkItem[] = [
   { label: 'Return & Exchange', to: '/policies' },
   { label: 'Shipping Policy', to: '/policies' },
   { label: 'Privacy Policy', to: '/policies' },
-  { label: 'Track Order', to: '/#track-order' },
+  { label: 'Track Order', to: '/track-order' },
 ];
 
-const PAYMENT_BADGES = ['COD', 'EasyPaisa', 'JazzCash', 'IBFT'] as const;
+const PAYMENT_BADGES = ['COD', 'Online Payment (WhatsApp)'] as const;
 
 function normalizeFooterUrl(rawUrl: string): string {
   const sanitized = safeUrl(rawUrl, { allowHash: true, fallback: '/' }) || '/';
@@ -33,6 +33,9 @@ function normalizeFooterUrl(rawUrl: string): string {
   }
   if (sanitized === '#quiz-section' || sanitized === '/#quiz-section') {
     return '/quiz';
+  }
+  if (sanitized === '#track-order' || sanitized === '/#track-order') {
+    return '/track-order';
   }
   return sanitized;
 }
@@ -44,10 +47,13 @@ function mapCmsLinks(
   if (!items || items.length === 0) {
     return fallback;
   }
-  return items.map((item) => ({
-    label: item.label,
-    to: normalizeFooterUrl(item.url),
-  }));
+  const filtered = items
+    .map((item) => ({
+      label: item.label,
+      to: normalizeFooterUrl(item.url),
+    }))
+    .filter((item) => !item.to.startsWith('/admin'));
+  return filtered.length > 0 ? filtered : fallback;
 }
 
 export function SiteFooter() {
@@ -81,11 +87,6 @@ export function SiteFooter() {
   const whatsappDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '');
   const whatsappHref =
     safeUrl(`https://wa.me/${whatsappDigits}`, { fallback: '#' }) || '#';
-  const telHref =
-    safeUrl(`tel:${PAYMENT_CONFIG.supportPhone.replace(/\s+/g, '')}`, {
-      allowTel: true,
-      fallback: '#',
-    }) || '#';
   const instagramHref =
     safeUrl('https://instagram.com/scentice.shop', { fallback: '#' }) || '#';
 
@@ -168,14 +169,6 @@ export function SiteFooter() {
                   Order Verification
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/admin"
-                  className="text-sm text-obsidian-muted transition-colors hover:text-obsidian-text"
-                >
-                  Admin Studio
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -188,22 +181,27 @@ export function SiteFooter() {
               <p className="text-xs leading-relaxed text-obsidian-muted">
                 Gulberg III, Lahore • Nationwide Pakistan Dispatch
               </p>
-              <div className="mt-3 space-y-2">
-                <a
-                  href={telHref}
-                  className="flex items-center gap-2 text-sm text-obsidian-text transition-colors hover:text-gold-primary"
-                >
-                  <Phone className="h-3.5 w-3.5 text-gold-primary" aria-hidden="true" />
-                  <span className="font-mono text-xs">{PAYMENT_CONFIG.supportPhone}</span>
-                </a>
+              <div className="mt-3">
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:text-gold-hover"
+                  aria-label="Chat with Scentice on WhatsApp"
+                  title="Chat with Scentice on WhatsApp"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gold-primary/35 bg-[#121216] text-gold-primary transition-colors duration-200 hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>WhatsApp Concierge</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-[18px] w-[18px]"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
                 </a>
               </div>
             </div>
@@ -217,7 +215,7 @@ export function SiteFooter() {
                 {PAYMENT_BADGES.map((method) => (
                   <span
                     key={method}
-                    className="rounded-pill border border-white/15 bg-obsidian-card px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian-text"
+                    className="rounded-full border border-white/15 bg-obsidian-card px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian-text"
                   >
                     {method}
                   </span>

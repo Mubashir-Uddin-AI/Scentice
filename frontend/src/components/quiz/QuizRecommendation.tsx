@@ -4,7 +4,7 @@ import {
   ArrowRight,
   Check,
   RotateCcw,
-  ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -77,9 +77,9 @@ function PerformanceBar({
           <span className="font-sans text-obsidian-muted">• {descriptor}</span>
         </span>
       </div>
-      <div className="mt-2 h-1.5 w-full rounded-pill bg-white/10">
+      <div className="mt-2 h-1.5 w-full rounded-full bg-white/10">
         <div
-          className="h-full rounded-pill bg-gold-primary transition-all duration-500"
+          className="h-full rounded-full bg-gold-primary transition-all duration-500"
           style={{ width: widthPct }}
         />
       </div>
@@ -105,7 +105,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
   const reviewsCount = Number(perfume.reviews_count ?? 0);
   const productHref = `/product/${perfume.id}`;
 
-  const handleAddToBag = () => {
+  const handleAddToCart = () => {
     if (stock.isOut) return;
     addItem({
       id: perfume.id,
@@ -119,7 +119,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
   };
 
   return (
-    <article className="rounded-none border border-gold-primary/40 bg-obsidian-card">
+    <article className="overflow-hidden rounded-2xl border border-gold-primary/35 bg-[#121216]">
       {/* Top Spotlight Header Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gold-primary/20 bg-obsidian-surface px-5 py-3.5 sm:px-7">
         <div className="flex items-center gap-2.5">
@@ -128,7 +128,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
             {roleLabel}
           </span>
         </div>
-        <span className="rounded-pill border border-gold-primary/40 bg-gold-primary/10 px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-gold-primary">
+        <span className="rounded-full border border-gold-primary/40 bg-gold-primary/10 px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-gold-primary">
           {matchPercentage}% Olfactory Match
         </span>
       </div>
@@ -164,13 +164,13 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
               />
             ) : null}
 
-            <span className="absolute left-4 top-4 z-10 rounded-pill border border-gold-primary/40 bg-obsidian-bg/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-primary backdrop-blur-sm">
+            <span className="absolute left-4 top-4 z-10 rounded-full border border-gold-primary/40 bg-obsidian-bg/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-primary backdrop-blur-sm">
               {perfume.scent_group}
             </span>
 
             <span
               className={cn(
-                'absolute right-4 top-4 z-10 rounded-pill border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-sm',
+                'absolute right-4 top-4 z-10 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-sm',
                 stock.badgeClass
               )}
             >
@@ -190,7 +190,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
                 </span>
                 <span>50ml Signature Flacon</span>
               </p>
-              <span className="rounded-pill border border-white/15 bg-obsidian-surface px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-text">
+              <span className="rounded-full border border-white/15 bg-obsidian-surface px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-text">
                 {metadata.season}
               </span>
             </div>
@@ -201,7 +201,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
                   {perfume.name}
                 </h3>
               </Link>
-              <span className="font-mono text-xl font-medium tracking-wide text-gold-primary sm:text-2xl">
+              <span className="font-mono text-xl font-medium tabular-nums tracking-wide text-gold-primary sm:text-2xl">
                 {formattedPrice}
               </span>
             </div>
@@ -239,7 +239,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
             ) : null}
 
             <p className="mt-4 text-sm leading-relaxed text-obsidian-muted">
-              {metadata.description}
+              {perfume.description?.trim() || metadata.description}
             </p>
 
             {/* Match Reason Tags */}
@@ -251,7 +251,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
                 {reasons.map((reason) => (
                   <li
                     key={reason}
-                    className="inline-flex items-center gap-1.5 rounded-pill border border-gold-primary/30 bg-gold-primary/[0.08] px-3 py-1.5 text-xs text-obsidian-text"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gold-primary/30 bg-gold-primary/[0.08] px-3 py-1.5 text-xs text-obsidian-text"
                   >
                     <Check
                       className="h-3 w-3 shrink-0 text-gold-primary"
@@ -310,30 +310,20 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={handleAddToBag}
+              onClick={handleAddToCart}
               disabled={stock.isOut}
               className={cn(
-                'flex flex-1 items-stretch border text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300',
+                'flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-6 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-200',
                 stock.isOut
                   ? 'cursor-not-allowed border-white/15 bg-obsidian-surface text-obsidian-muted opacity-60'
                   : 'border-gold-primary bg-gold-primary text-obsidian-bg hover:bg-gold-hover'
               )}
             >
-              <span className="flex flex-1 items-center justify-center gap-2 px-4 py-3.5">
-                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{stock.isOut ? 'Out of Stock' : 'Add to Bag'}</span>
-              </span>
-              <span
-                className={cn(
-                  'flex items-center justify-center border-l px-4 py-3.5 font-mono text-[11px] tracking-[0.08em]',
-                  stock.isOut ? 'border-white/15' : 'border-obsidian-bg/20'
-                )}
-              >
-                {formattedPrice}
-              </span>
+              <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{stock.isOut ? 'Out of Stock' : 'Add to Cart'}</span>
             </button>
 
-            <Button variant="obsidian" size="lg" asChild className="sm:min-w-[180px]">
+            <Button variant="obsidian" size="lg" asChild className="h-12 sm:min-w-[180px]">
               <Link to={productHref}>
                 <span>Explore Detail</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -357,7 +347,7 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
   const formattedPrice = formatPKR(perfume.price_pkr);
   const productHref = `/product/${perfume.id}`;
 
-  const handleAddToBag = () => {
+  const handleAddToCart = () => {
     if (stock.isOut) return;
     addItem({
       id: perfume.id,
@@ -371,7 +361,7 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
   };
 
   return (
-    <article className="flex flex-col justify-between rounded-none border border-white/15 bg-obsidian-card transition-colors duration-300 hover:border-gold-primary/45">
+    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.06] bg-[#121216] transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-gold-primary/35">
       <div>
         {/* Header Bar */}
         <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-obsidian-surface px-5 py-3">
@@ -399,12 +389,12 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
                 stock.isOut && 'opacity-50 grayscale-[35%]'
               )}
             />
-            <span className="absolute left-3 top-3 z-10 rounded-pill border border-gold-primary/40 bg-obsidian-bg/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary backdrop-blur-sm">
+            <span className="absolute left-3 top-3 z-10 rounded-full border border-gold-primary/40 bg-obsidian-bg/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary backdrop-blur-sm">
               {perfume.scent_group}
             </span>
             <span
               className={cn(
-                'absolute bottom-3 left-3 z-10 rounded-pill border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm',
+                'absolute bottom-3 left-3 z-10 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm',
                 stock.badgeClass
               )}
             >
@@ -421,7 +411,7 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
                     {perfume.name}
                   </h4>
                 </Link>
-                <span className="font-mono text-sm font-medium text-gold-primary">
+                <span className="font-mono text-sm font-medium tabular-nums text-gold-primary">
                   {formattedPrice}
                 </span>
               </div>
@@ -474,14 +464,14 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
                 type="button"
                 variant={stock.isOut ? 'obsidian' : 'gold'}
                 size="sm"
-                onClick={handleAddToBag}
+                onClick={handleAddToCart}
                 disabled={stock.isOut}
-                className="flex-1"
+                className="h-10 flex-1 whitespace-nowrap"
               >
-                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{stock.isOut ? 'Out of Stock' : 'Add to Bag'}</span>
+                <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{stock.isOut ? 'Out of Stock' : 'Add to Cart'}</span>
               </Button>
-              <Button variant="obsidian" size="sm" asChild className="flex-1">
+              <Button variant="obsidian" size="sm" asChild className="h-10 flex-1 whitespace-nowrap">
                 <Link to={productHref}>
                   <span>Explore Detail</span>
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -537,7 +527,7 @@ export function QuizRecommendation({
           {profileSummary.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-pill border border-white/15 bg-obsidian-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-text"
+              className="rounded-full border border-white/15 bg-obsidian-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-text"
             >
               {tag}
             </span>

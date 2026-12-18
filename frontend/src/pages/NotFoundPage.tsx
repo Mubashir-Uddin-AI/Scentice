@@ -7,7 +7,7 @@ export function NotFoundPage() {
       aria-labelledby="not-found-heading"
       className="surface-obsidian flex min-h-[72vh] items-center justify-center bg-obsidian-bg px-5 py-20 text-obsidian-text md:px-8"
     >
-      <div className="w-full max-w-xl border border-gold-primary/25 bg-obsidian-surface p-8 text-center sm:p-12">
+      <div className="w-full max-w-xl rounded-2xl border border-gold-primary/25 bg-obsidian-surface p-8 text-center sm:p-12">
         <p className="eyebrow-label text-gold-primary">404 &mdash; Route Not Found</p>
         <h1
           id="not-found-heading"
@@ -24,14 +24,14 @@ export function NotFoundPage() {
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 bg-gold-primary px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-gold-primary px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
           >
             <span>Return to Storefront</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
             to="/collections"
-            className="inline-flex items-center justify-center gap-2 border border-white/20 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
           >
             <Compass className="h-3.5 w-3.5 text-gold-primary" aria-hidden="true" />
             <span>Explore Catalog</span>

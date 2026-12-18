@@ -268,7 +268,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
         const normalized = normalizeCartProduct(productInput);
         if (!normalized) {
-          toast.error('Unable to add invalid fragrance item to bag.');
+          toast.error('Unable to add invalid fragrance item to cart.');
           return false;
         }
 
@@ -280,7 +280,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       if (currentTotalBottles + addedTotalBottles > MAX_CART_BOTTLES) {
         toast.error(
-          `Maximum ${MAX_CART_BOTTLES} bottles allowed per order. You currently have ${currentTotalBottles} in your bag.`
+          `Maximum ${MAX_CART_BOTTLES} bottles allowed per order. You currently have ${currentTotalBottles} in your cart.`
         );
         return false;
       }
@@ -322,9 +322,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setItems(nextItems);
 
       if (normalizedEntries.length === 1) {
-        toast.success(`${normalizedEntries[0].item.name} added to your bag.`);
+        toast.success(`${normalizedEntries[0].item.name} added to your cart.`);
       } else {
-        toast.success(`${addedTotalBottles} fragrances added to your bag.`);
+        toast.success(`${addedTotalBottles} fragrances added to your cart.`);
       }
 
       if (openDrawerOnAdd) {

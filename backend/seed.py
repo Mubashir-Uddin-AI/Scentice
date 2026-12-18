@@ -7,7 +7,7 @@ Use `python seed.py --reset` in development to explicitly drop and recreate tabl
 import argparse
 import json
 from decimal import Decimal
-from database import SessionLocal, engine, Base
+from database import SessionLocal, engine, Base, ensure_perfumes_description_column
 from models import (
     Perfume, Collection, Review, PageContent,
     Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
@@ -43,6 +43,7 @@ PERFUMES_DATA = [
         "scent_group": "Woody",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("3500.00"),
+        "description": "Aura Oud is an architectural study in rare dark agarwood, glowing saffron threads, and charred sandalwood. Opening with a luminous flash of golden spice and bergamot, it settles into velvet Damask rose before anchoring in resinous amber and obsidian woods.",
         "top_note": "Saffron, Bergamot",
         "heart_note": "Agarwood, Rose Absolute",
         "base_note": "Amber, Sandalwood, Musk",
@@ -54,10 +55,11 @@ PERFUMES_DATA = [
         "collection_name": "The Noir Series"
     },
     {
-        "name": "Millioms",
+        "name": "Millions",
         "scent_group": "Spicy",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("3200.00"),
+        "description": "Bold, theatrical, and unapologetically warm, Millions strikes with sun-ripened blood mandarin and crushed Ceylon cinnamon. A spiced rose and clove heart deepens into supple leather, ambergris, and smooth cashmeran that commands late-night rooms.",
         "top_note": "Blood Mandarin, Cinnamon",
         "heart_note": "Rose, Clove",
         "base_note": "Leather, Amber, Cashmeran",
@@ -73,6 +75,7 @@ PERFUMES_DATA = [
         "scent_group": "Floral",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("2800.00"),
+        "description": "Sassy captures the poise of twilight white florals against sheer skin musk. Crisp orchard pear and jasmine sambac awaken into creamy tuberose and nocturnal orchid, leaving a soft yet persistent ribbon of vanilla bean and pale cedarwood.",
         "top_note": "Jasmine Sambac, Pear",
         "heart_note": "Tuberose, Orchid",
         "base_note": "Vanilla, White Musk, Cedarwood",
@@ -88,6 +91,7 @@ PERFUMES_DATA = [
         "scent_group": "Floral",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("2800.00"),
+        "description": "An opulent botanical atrium distilled into 50ml glass. Flora unfolds with morning-picked Bulgarian rose petals and silk peony, blooming into jasmine and lily of the valley before resting upon warm benzoin, patchouli, and skin-soft musk.",
         "top_note": "Bulgarian Rose, Peony",
         "heart_note": "Jasmine, Lily of the Valley",
         "base_note": "Patchouli, Warm Musk, Benzoin",
@@ -103,6 +107,7 @@ PERFUMES_DATA = [
         "scent_group": "Citrus",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("3000.00"),
+        "description": "Precision-blended for effortless composure from dawn briefings to evening flights. Zesty Calabrian bergamot, lemon peel, and cracked black pepper transition into aromatic cardamom and geranium, grounded by dry Haitian vetiver, tonka bean, and salted driftwood.",
         "top_note": "Bergamot, Lemon Zest, Black Pepper",
         "heart_note": "Cardamom, Geranium",
         "base_note": "Vetiver, Tonka Bean, Driftwood",
@@ -118,6 +123,7 @@ PERFUMES_DATA = [
         "scent_group": "Woody",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("3500.00"),
+        "description": "Signature balances kinetic freshness with unmistakable authority. A chilled opening of green apple, crushed mint, and wild juniper berries deepens into rugged cedarwood and oakmoss, drying down to creamy sandalwood, smoky vetiver, and white amber.",
         "top_note": "Green Apple, Mint, Juniper",
         "heart_note": "Cedarwood, Oakmoss",
         "base_note": "Sandalwood, Vetiver, White Amber",
@@ -133,6 +139,7 @@ PERFUMES_DATA = [
         "scent_group": "Spicy",
         "intensity": "Extrait de Parfum",
         "price_pkr": Decimal("4500.00"),
+        "description": "Our highest-concentration Extrait de Parfum, aged for hypnotic density and trail. Luminous gold saffron and elemi resin wrap around sacred oud and crimson Damask rose, crystallizing into molten amber resin, labdanum, and radiant musk.",
         "top_note": "Gold Saffron, Elemi",
         "heart_note": "Oud, Damask Rose, Iris",
         "base_note": "Amber Resin, Labdanum, Musk",
@@ -148,6 +155,7 @@ PERFUMES_DATA = [
         "scent_group": "Citrus",
         "intensity": "Eau de Parfum",
         "price_pkr": Decimal("3000.00"),
+        "description": "Engineered to cut cleanly through warm Pakistani summers with crystalline clarity. Sparkling lime, pink grapefruit, and Atlantic sea salt glide into wild lavender and a cool aquatic breeze, supported by mineral ambergris, white cedar, and blue musk.",
         "top_note": "Sea Salt, Lime, Grapefruit",
         "heart_note": "Lavender, Aquatic Accord",
         "base_note": "Ambergris, Cedar, Blue Musk",
@@ -168,7 +176,7 @@ REVIEWS_DATA = {
         {"customer_name": "Zubair K.", "rating": 5, "comment": "Absolutely beast mode oud! Stays on my clothes for 2 days. The saffron note is spectacular."},
         {"customer_name": "Ayesha M.", "rating": 4, "comment": "Very premium projection. Smells exactly like niche fragrances costing 40k. Perfect for winter evenings."}
     ],
-    "Millioms": [
+    "Millions": [
         {"customer_name": "Kamran A.", "rating": 5, "comment": "Stunning spicy opening. Gets so many compliments. Highly recommended!"},
         {"customer_name": "Sana H.", "rating": 4, "comment": "Bold and warm. Best budget choice for formal functions."}
     ],
@@ -519,23 +527,12 @@ PAGES_RELATIONAL_DATA = [
                             "image_url": "/static/images/sassy.png"
                         },
                         {
-                            "title": "Millioms — Beast Mode Spice",
+                            "title": "Millions — Beast Mode Spice",
                             "subtitle": "Intense Woody Spicy",
                             "description": "An intense, room-filling signature fragrance. A bold blend of blood mandarin, warm cinnamon spice, clove, and rich leather base notes.",
                             "image_url": "/static/images/millions.png"
                         }
                     ]
-                }
-            },
-            {
-                "component_name": "TRACK_ORDER",
-                "sort_order": 50,
-                "is_active": True,
-                "content": {
-                    "title": "Track Your Order",
-                    "subtitle": "Enter your order reference number (e.g. ORD-XXXXXX) to check the current delivery status.",
-                    "placeholder": "ORD-XXXXXX",
-                    "button_label": "Track Order"
                 }
             }
         ]
@@ -578,7 +575,7 @@ PAGES_RELATIONAL_DATA = [
                             "image_url": "/static/images/sassy.png"
                         },
                         {
-                            "title": "Millioms — Beast Mode Spice",
+                            "title": "Millions — Beast Mode Spice",
                             "subtitle": "Intense Woody Spicy",
                             "description": "An intense, room-filling signature fragrance. A bold blend of blood mandarin, warm cinnamon spice, clove, and rich leather base notes.",
                             "image_url": "/static/images/millions.png"
@@ -662,7 +659,7 @@ DESIGN_TOKENS_DATA = [
     {"token_group": "fonts", "token_key": "font_family_serif", "token_value": "'Playfair Display', Georgia, serif", "description": "Heading font family"},
     {"token_group": "fonts", "token_key": "font_family_sans", "token_value": "'Inter', system-ui, sans-serif", "description": "Body font family"},
     {"token_group": "dimensions", "token_key": "container_max_width", "token_value": "1200px", "description": "Maximum width for container elements"},
-    {"token_group": "dimensions", "token_key": "border_radius_stitch", "token_value": "0px", "description": "Button and input border radius"}
+    {"token_group": "dimensions", "token_key": "border_radius_stitch", "token_value": "8px", "description": "Button and input border radius"}
 ]
 
 NAVIGATION_LINKS_DATA = [
@@ -684,6 +681,7 @@ NAVIGATION_LINKS_DATA = [
 
 def seed_database():
     """Idempotently seed missing initial data without wiping existing rows."""
+    ensure_perfumes_description_column()
     db = SessionLocal()
     try:
         # 1. Seed Collections
@@ -695,8 +693,22 @@ def seed_database():
                 db.flush()
                 collections_map[collection.name] = collection.id
 
-        # 2. Seed Perfumes (do not mutate PERFUMES_DATA)
-        perfumes_map = {p.name: p.id for p in db.query(Perfume).all()}
+        # 2. Seed Perfumes & safely fix legacy typo / missing descriptions
+        existing_perfumes = db.query(Perfume).all()
+        for existing in existing_perfumes:
+            if existing.name == "Millioms":
+                existing.name = "Millions"
+
+        descriptions_by_name = {
+            item["name"]: item.get("description")
+            for item in PERFUMES_DATA
+            if item.get("description")
+        }
+        for existing in existing_perfumes:
+            if (not existing.description or not existing.description.strip()) and existing.name in descriptions_by_name:
+                existing.description = descriptions_by_name[existing.name]
+
+        perfumes_map = {p.name: p.id for p in existing_perfumes}
         newly_seeded_perfumes = set()
         for perf_data in PERFUMES_DATA:
             if perf_data["name"] not in perfumes_map:
@@ -708,6 +720,14 @@ def seed_database():
                 db.flush()
                 perfumes_map[perfume.name] = perfume.id
                 newly_seeded_perfumes.add(perfume.name)
+
+        # Clean up legacy typo in existing CMS JSON blobs
+        for pc in db.query(PageComponent).all():
+            if pc.content_json and "Millioms" in pc.content_json:
+                pc.content_json = pc.content_json.replace("Millioms", "Millions")
+        for page_c in db.query(PageContent).all():
+            if page_c.content_json and "Millioms" in page_c.content_json:
+                page_c.content_json = page_c.content_json.replace("Millioms", "Millions")
 
         # 3. Seed Reviews (only for newly seeded perfumes)
         for perf_name, reviews in REVIEWS_DATA.items():

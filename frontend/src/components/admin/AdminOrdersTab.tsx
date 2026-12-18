@@ -212,7 +212,7 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="grid grid-cols-1 gap-3 border border-ivory-border bg-ivory-elevated p-4 sm:grid-cols-[1fr_220px]">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-ivory-border bg-ivory-elevated p-4 sm:grid-cols-[1fr_220px]">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-muted"
@@ -249,7 +249,7 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
       {error ? (
         <div
           role="alert"
-          className="border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C]"
+          className="rounded-xl border border-[#B91C1C]/30 bg-red-50/70 p-4 text-sm text-[#B91C1C]"
         >
           {error}
         </div>
@@ -260,12 +260,12 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-24 animate-pulse border border-ivory-border bg-ivory-elevated"
+              className="h-24 animate-pulse rounded-2xl border border-ivory-border bg-ivory-elevated"
             />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="border border-ivory-border bg-ivory-elevated p-10 text-center">
+        <div className="rounded-2xl border border-ivory-border bg-ivory-elevated p-10 text-center">
           <p className="font-serif text-xl text-ivory-ink">No Matching Orders</p>
           <p className="mt-1 text-xs text-ivory-muted">
             {orders.length === 0
@@ -283,7 +283,7 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden overflow-x-auto border border-ivory-border bg-ivory-elevated lg:block">
+          <div className="hidden overflow-x-auto rounded-2xl border border-ivory-border bg-ivory-elevated lg:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-ivory-border bg-ivory-surface text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-muted">

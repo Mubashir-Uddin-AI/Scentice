@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, ShoppingBag, Truck } from 'lucide-react';
+import { Plus, ShoppingCart, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { fetchRelatedPerfumes, safeUrl } from '@/lib/api';
 import { cn, formatPKR } from '@/lib/utils';
@@ -67,7 +67,7 @@ export function FrequentlyBoughtTogether({
       <div
         aria-label="Loading curated scent duo"
         className={cn(
-          'animate-pulse rounded-none border border-ivory-border bg-ivory-elevated p-5 sm:p-6',
+          'animate-pulse overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated p-5 sm:p-6',
           className
         )}
       >
@@ -136,7 +136,7 @@ export function FrequentlyBoughtTogether({
     <section
       aria-labelledby="frequently-bought-heading"
       className={cn(
-        'rounded-none border border-ivory-border bg-ivory-elevated p-5 sm:p-6',
+        'overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated p-5 sm:p-6',
         className
       )}
     >
@@ -158,8 +158,8 @@ export function FrequentlyBoughtTogether({
       {/* Duo Pair Row */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         {/* Current Bottle */}
-        <div className="flex items-center gap-3 border border-ivory-border bg-ivory-surface/70 p-2.5">
-          <div className="aspect-[4/5] w-14 shrink-0 overflow-hidden border border-ivory-border bg-ivory-bg">
+        <div className="flex items-center gap-3 rounded-xl border border-ivory-border bg-ivory-surface/70 p-2.5">
+          <div className="aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-lg border border-ivory-border bg-ivory-bg">
             <img
               src={currentImage}
               alt={currentPerfume.name}
@@ -174,7 +174,7 @@ export function FrequentlyBoughtTogether({
             <p className="truncate font-serif text-base font-medium text-ivory-ink">
               {currentPerfume.name}
             </p>
-            <p className="mt-0.5 font-mono text-xs text-ivory-muted">
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-ivory-muted">
               {formatPKR(currentPerfume.price_pkr)}
             </p>
           </div>
@@ -182,7 +182,7 @@ export function FrequentlyBoughtTogether({
 
         {/* Plus Connector */}
         <div className="flex items-center justify-center" aria-hidden="true">
-          <span className="flex h-7 w-7 items-center justify-center border border-ivory-border bg-ivory-bg text-ivory-muted">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ivory-border bg-ivory-bg text-ivory-muted">
             <Plus className="h-3.5 w-3.5" />
           </span>
         </div>
@@ -190,9 +190,9 @@ export function FrequentlyBoughtTogether({
         {/* Complementary Bottle */}
         <Link
           to={`/product/${complementaryPerfume.id}`}
-          className="group flex items-center gap-3 border border-ivory-border bg-ivory-surface/70 p-2.5 transition-colors hover:border-gold-accent"
+          className="group flex items-center gap-3 rounded-xl border border-ivory-border bg-ivory-surface/70 p-2.5 transition-colors hover:border-gold-accent"
         >
-          <div className="aspect-[4/5] w-14 shrink-0 overflow-hidden border border-ivory-border bg-ivory-bg">
+          <div className="aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-lg border border-ivory-border bg-ivory-bg">
             <img
               src={partnerImage}
               alt={complementaryPerfume.name}
@@ -207,7 +207,7 @@ export function FrequentlyBoughtTogether({
             <p className="truncate font-serif text-base font-medium text-ivory-ink transition-colors group-hover:text-gold-ink">
               {complementaryPerfume.name}
             </p>
-            <p className="mt-0.5 font-mono text-xs text-ivory-muted">
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-ivory-muted">
               {formatPKR(complementaryPerfume.price_pkr)}
             </p>
           </div>
@@ -228,7 +228,7 @@ export function FrequentlyBoughtTogether({
               </p>
             ) : null}
           </div>
-          <span className="font-mono text-lg font-semibold text-ivory-ink">
+          <span className="font-mono text-lg font-semibold tabular-nums text-ivory-ink">
             {formatPKR(combinedPrice)}
           </span>
         </div>
@@ -240,17 +240,17 @@ export function FrequentlyBoughtTogether({
           aria-label={
             isDuoUnavailable
               ? 'Duo unavailable due to stock'
-              : `Add ${currentPerfume.name} and ${complementaryPerfume.name} duo to bag for ${formatPKR(combinedPrice)}`
+              : `Add ${currentPerfume.name} and ${complementaryPerfume.name} duo to cart for ${formatPKR(combinedPrice)}`
           }
           className={cn(
-            'flex w-full items-center justify-center gap-2.5 rounded-none border px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors',
+            'flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors',
             isDuoUnavailable
               ? 'cursor-not-allowed border-ivory-border bg-ivory-surface text-ivory-muted opacity-70'
               : 'border-ivory-ink bg-ivory-surface text-ivory-ink hover:border-gold-accent hover:bg-ivory-ink hover:text-ivory-bg'
           )}
         >
-          <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isDuoUnavailable ? 'Duo Currently Unavailable' : 'Add Duo to Bag'}</span>
+          <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{isDuoUnavailable ? 'Duo Currently Unavailable' : 'Add Duo to Cart'}</span>
         </button>
       </div>
     </section>

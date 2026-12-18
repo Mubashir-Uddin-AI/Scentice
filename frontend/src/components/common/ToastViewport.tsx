@@ -238,7 +238,7 @@ export function ToastViewport({ className }: ToastViewportProps) {
           key={item.id}
           role={item.type === 'error' ? 'alert' : 'status'}
           className={cn(
-            'pointer-events-auto flex items-start gap-3 border bg-obsidian-surface/95 px-4 py-3.5 text-obsidian-text shadow-2xl backdrop-blur-md rounded-none transition-all',
+            'pointer-events-auto flex items-start gap-3 rounded-xl border bg-obsidian-surface/95 px-4 py-3.5 text-obsidian-text shadow-2xl backdrop-blur-md transition-all',
             TOAST_ACCENT_MAP[item.type]
           )}
         >

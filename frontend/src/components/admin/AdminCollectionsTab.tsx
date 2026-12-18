@@ -399,7 +399,7 @@ export function AdminCollectionsTab({
                   }))
                 }
                 placeholder="Deep, mysterious compositions crafted with rare woods and spices."
-                className="w-full rounded-none border border-ivory-border bg-ivory-bg px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/60 focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
+                className="w-full rounded-lg border border-ivory-border bg-ivory-bg px-3.5 py-2.5 text-sm text-ivory-ink placeholder:text-ivory-muted/60 focus-visible:border-gold-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-accent"
               />
               {formErrors.description ? (
                 <p className="mt-1 text-xs text-[#B91C1C]">
@@ -408,7 +408,7 @@ export function AdminCollectionsTab({
               ) : null}
             </div>
 
-            <div className="space-y-2 border border-ivory-border bg-ivory-surface/70 p-3">
+            <div className="space-y-2 rounded-xl border border-ivory-border bg-ivory-surface/70 p-3">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="collection-image-url"

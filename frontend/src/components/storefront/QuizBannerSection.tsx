@@ -49,7 +49,7 @@ export function QuizBannerSection({ content }: QuizBannerSectionProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-container px-5 md:px-8 lg:px-20">
-        <div className="border border-gold-primary/30 bg-obsidian-surface/80 p-8 backdrop-blur-md sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-14">
+        <div className="overflow-hidden rounded-2xl border border-gold-primary/30 bg-obsidian-surface/80 p-8 backdrop-blur-md sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-14">
           <div className="lg:col-span-7">
             <p className="eyebrow-label flex items-center gap-2 text-gold-primary">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function QuizBannerSection({ content }: QuizBannerSectionProps) {
             <div className="mt-8">
               <Link
                 to="/quiz"
-                className="inline-flex items-center gap-3 bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
+                className="inline-flex items-center gap-3 rounded-xl bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
               >
                 <span>{buttonLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function QuizBannerSection({ content }: QuizBannerSectionProps) {
             {QUIZ_PILLARS.map((pillar) => (
               <div
                 key={pillar.step}
-                className="border border-white/15 bg-obsidian-bg/85 p-4"
+                className="rounded-xl border border-white/15 bg-obsidian-bg/85 p-4"
               >
                 <span className="font-mono text-xs font-semibold text-gold-primary">
                   {pillar.step}

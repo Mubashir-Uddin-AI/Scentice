@@ -5,7 +5,7 @@ Switch databases by changing the DATABASE_URL environment variable.
 """
 
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 
@@ -58,6 +58,23 @@ def get_db():
         db.close()
 
 
+def ensure_perfumes_description_column() -> None:
+    """Safely add perfumes.description column on existing SQLite DBs if missing."""
+    try:
+        inspector = inspect(engine)
+        if not inspector.has_table("perfumes"):
+            return
+        columns = {col["name"] for col in inspector.get_columns("perfumes")}
+        if "description" not in columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE perfumes ADD COLUMN description TEXT"))
+    except Exception:
+        # Non-blocking for non-local/migrated engines handled via Alembic
+        pass
+
+
 def init_db():
-    """Create all tables if they don't exist."""
+    """Create all tables if they don't exist and apply lightweight dev column checks."""
     Base.metadata.create_all(bind=engine)
+    if DATABASE_URL.startswith("sqlite"):
+        ensure_perfumes_description_column()

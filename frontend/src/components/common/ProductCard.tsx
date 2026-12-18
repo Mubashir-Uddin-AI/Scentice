@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { ShoppingCart, Star } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { safeUrl } from '@/lib/api';
 import { getHoverImageUrl } from '@/lib/metadata';
@@ -40,7 +40,7 @@ export function ProductCard({
   const formattedPrice = formatPKR(perfume.price_pkr);
   const productHref = `/product/${perfume.id}`;
 
-  const handleAddToBag = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
     if (isOutOfStock) return;
@@ -58,7 +58,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        'group flex min-w-0 flex-col justify-between rounded-none border border-white/15 bg-obsidian-card transition-colors duration-300 hover:border-gold-primary/50',
+        'group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.06] bg-[#121216] transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-gold-primary/35',
         className
       )}
     >
@@ -67,17 +67,17 @@ export function ProductCard({
         <Link
           to={productHref}
           aria-label={`View ${perfume.name} fragrance details`}
-          className="relative block aspect-[4/5] w-full overflow-hidden border-b border-white/10 bg-obsidian-surface"
+          className="relative block aspect-[4/5] w-full overflow-hidden border-b border-white/[0.06] bg-obsidian-surface"
         >
           <img
             src={primaryImage}
             alt={`${perfume.name} 50ml bottle by Scentice`}
             loading={priorityImage ? 'eager' : 'lazy'}
             className={cn(
-              'h-full w-full object-cover transition-all duration-700',
+              'h-full w-full object-cover transition-[transform,opacity] duration-500',
               hasSecondarySwap
-                ? 'group-hover:opacity-0 group-hover:scale-105'
-                : 'group-hover:scale-105',
+                ? 'group-hover:scale-[1.03] group-hover:opacity-0'
+                : 'group-hover:scale-[1.03]',
               isOutOfStock && 'opacity-50 grayscale-[35%]'
             )}
           />
@@ -89,28 +89,28 @@ export function ProductCard({
               loading="lazy"
               onError={() => setSecondaryFailed(true)}
               className={cn(
-                'absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105',
+                'absolute inset-0 h-full w-full object-cover opacity-0 transition-[transform,opacity] duration-500 group-hover:scale-[1.03] group-hover:opacity-100',
                 isOutOfStock && 'grayscale-[35%]'
               )}
             />
           ) : null}
 
           {/* Top-Left Scent Group Badge */}
-          <span className="absolute left-2 top-2 z-10 rounded-pill border border-gold-primary/40 bg-obsidian-bg/85 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-primary backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
+          <span className="absolute left-2 top-2 z-10 rounded-full border border-gold-primary/40 bg-obsidian-bg/85 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-primary backdrop-blur-sm sm:left-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
             {perfume.scent_group}
           </span>
 
           {/* Stock Badge (bottom-left on narrow 2-col mobile, top-right on sm+) */}
           {isOutOfStock ? (
-            <span className="absolute bottom-2 left-2 z-10 rounded-pill border border-red-400/40 bg-obsidian-bg/90 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-400 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
+            <span className="absolute bottom-2 left-2 z-10 rounded-full border border-red-400/40 bg-obsidian-bg/90 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-400 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
               Out of Stock
             </span>
           ) : isLowStock ? (
-            <span className="absolute bottom-2 left-2 z-10 rounded-pill border border-amber-400/40 bg-obsidian-bg/90 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
+            <span className="absolute bottom-2 left-2 z-10 rounded-full border border-amber-400/40 bg-obsidian-bg/90 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
               Only {perfume.stock_quantity} Left
             </span>
           ) : (
-            <span className="absolute bottom-2 left-2 z-10 rounded-pill border border-emerald-400/30 bg-obsidian-bg/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
+            <span className="absolute bottom-2 left-2 z-10 rounded-full border border-emerald-400/30 bg-obsidian-bg/80 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
               In Stock
             </span>
           )}
@@ -118,7 +118,7 @@ export function ProductCard({
           {/* Out-of-Stock Overlay */}
           {isOutOfStock ? (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-obsidian-bg/40">
-              <span className="border border-white/25 bg-obsidian-bg/90 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-obsidian-text">
+              <span className="rounded-full border border-white/25 bg-obsidian-bg/90 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-obsidian-text">
                 Currently Sold Out
               </span>
             </div>
@@ -126,14 +126,14 @@ export function ProductCard({
         </Link>
 
         {/* Centered Typography & Olfactory Metadata */}
-        <div className="px-4 pb-5 pt-5 text-center sm:px-5">
+        <div className="px-3.5 pb-3 pt-4 text-center sm:px-5 sm:pb-4 sm:pt-5">
           <Link to={productHref} className="block">
-            <h3 className="font-serif text-xl font-normal tracking-tight text-obsidian-text transition-colors duration-300 group-hover:text-gold-primary sm:text-2xl">
+            <h3 className="font-serif text-lg font-normal tracking-tight text-obsidian-text transition-colors duration-200 group-hover:text-gold-primary sm:text-2xl">
               {perfume.name}
             </h3>
           </Link>
 
-          <p className="mt-1 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-obsidian-muted">
+          <p className="mt-1 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian-muted">
             <span>{perfume.intensity}</span>
             <span aria-hidden="true" className="text-gold-primary/60">
               •
@@ -142,7 +142,7 @@ export function ProductCard({
           </p>
 
           {/* Rating Summary */}
-          <div className="mt-2.5 flex min-h-[1.25rem] items-center justify-center gap-1.5">
+          <div className="mt-2.5 flex min-h-[1.25rem] items-center justify-center gap-1.5 tabular-nums">
             {reviewsCount > 0 ? (
               <>
                 <div
@@ -170,14 +170,14 @@ export function ProductCard({
                 </span>
               </>
             ) : (
-              <span className="text-[11px] italic text-obsidian-muted">
-                Signature Creation
+              <span className="text-[11px] text-obsidian-muted">
+                Signature Edition
               </span>
             )}
           </div>
 
           {/* Compact 3-Note Line */}
-          <div className="mt-4 border-t border-white/10 pt-3.5">
+          <div className="mt-3.5 border-t border-white/[0.06] pt-3">
             <p
               className="truncate text-[11px] tracking-wide text-obsidian-muted"
               title={`${perfume.top_note} • ${perfume.heart_note} • ${perfume.base_note}`}
@@ -196,30 +196,31 @@ export function ProductCard({
         </div>
       </div>
 
-      {/* Split Architectural CTA: ADD TO BAG | PKR X,XXX */}
-      <button
-        type="button"
-        onClick={handleAddToBag}
-        disabled={isOutOfStock}
-        aria-label={
-          isOutOfStock
-            ? `${perfume.name} is out of stock`
-            : `Add ${perfume.name} to bag for ${formattedPrice}`
-        }
-        className={cn(
-          'flex w-full items-stretch border-t border-white/15 text-[9.5px] font-semibold uppercase tracking-[0.08em] transition-colors duration-300 sm:text-[11px] sm:tracking-[0.18em]',
-          isOutOfStock
-            ? 'cursor-not-allowed bg-obsidian-surface text-obsidian-muted opacity-60'
-            : 'bg-obsidian-surface text-obsidian-text hover:bg-gold-primary hover:text-obsidian-bg group/btn'
-        )}
-      >
-        <span className="flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3 sm:px-3 sm:py-3.5">
-          {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
-        </span>
-        <span className="flex items-center justify-center whitespace-nowrap border-l border-white/15 px-2 py-3 font-mono text-[9.5px] tracking-[0.04em] transition-colors group-hover/btn:border-obsidian-bg/25 sm:px-3.5 sm:py-3.5 sm:text-[11px] sm:tracking-[0.08em]">
+      {/* Price & Single-Line Full-Width CTA */}
+      <div className="px-3.5 pb-4 pt-1 sm:px-5 sm:pb-5">
+        <p className="mb-3 text-center font-mono text-base font-semibold tabular-nums tracking-tight text-obsidian-text sm:text-lg">
           {formattedPrice}
-        </span>
-      </button>
+        </p>
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={isOutOfStock}
+          aria-label={
+            isOutOfStock
+              ? `${perfume.name} is out of stock`
+              : `Add ${perfume.name} to cart for ${formattedPrice}`
+          }
+          className={cn(
+            'flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-[11px] font-semibold tracking-wide transition-[background-color,border-color,color,transform] duration-200 sm:h-11 sm:px-4 sm:text-xs',
+            isOutOfStock
+              ? 'cursor-not-allowed border border-white/[0.08] bg-white/[0.03] text-obsidian-muted opacity-60'
+              : 'border border-gold-primary/35 bg-gold-primary/10 text-gold-primary hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg active:scale-[0.99]'
+          )}
+        >
+          <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
+        </button>
+      </div>
     </article>
   );
 }

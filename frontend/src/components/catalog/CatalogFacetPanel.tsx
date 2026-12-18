@@ -107,7 +107,7 @@ function FacetOptionRow({ label, hint, selected, onClick }: FacetOptionRowProps)
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'flex w-full items-center justify-between border px-3 py-2.5 text-left transition-colors duration-200',
+        'flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left transition-colors duration-200',
         selected
           ? 'border-gold-primary bg-obsidian-card text-obsidian-text'
           : 'border-white/10 bg-obsidian-surface/60 text-obsidian-muted hover:border-white/25 hover:text-obsidian-text'
@@ -126,7 +126,7 @@ function FacetOptionRow({ label, hint, selected, onClick }: FacetOptionRowProps)
       <span
         aria-hidden="true"
         className={cn(
-          'flex h-4 w-4 shrink-0 items-center justify-center border transition-colors',
+          'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors',
           selected
             ? 'border-gold-primary bg-gold-primary text-obsidian-bg'
             : 'border-white/25 bg-transparent'
@@ -179,7 +179,7 @@ export function CatalogFacetPanel({
       className={cn(
         embedded
           ? 'w-full'
-          : 'border border-white/15 bg-obsidian-surface p-5',
+          : 'rounded-2xl border border-white/15 bg-obsidian-surface p-5',
         className
       )}
     >

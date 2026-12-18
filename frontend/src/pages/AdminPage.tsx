@@ -12,7 +12,7 @@ import {
   Package,
   RotateCcw,
   ShieldCheck,
-  ShoppingBag,
+  ShoppingCart,
   Tag,
   type LucideIcon,
 } from 'lucide-react';
@@ -51,7 +51,7 @@ const ADMIN_MODULES: ReadonlyArray<AdminNavItem> = [
     id: 'orders',
     label: 'Orders',
     description: 'Decrypted PII & verification',
-    icon: ShoppingBag,
+    icon: ShoppingCart,
   },
   {
     id: 'inventory',
@@ -262,8 +262,8 @@ export function AdminPage() {
   if (isCheckingSession) {
     return (
       <section className="surface-ivory flex min-h-[75vh] items-center justify-center bg-ivory-bg px-5 py-16 text-ivory-ink">
-        <div className="w-full max-w-md border border-ivory-border bg-ivory-elevated p-8 text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center border border-ivory-border bg-ivory-surface">
+        <div className="w-full max-w-md rounded-2xl border border-ivory-border bg-ivory-elevated p-8 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-ivory-border bg-ivory-surface">
             <Lock
               className="h-4 w-4 animate-pulse text-gold-ink"
               aria-hidden="true"
@@ -289,7 +289,7 @@ export function AdminPage() {
   if (!session) {
     return (
       <section className="surface-ivory flex min-h-[75vh] items-center justify-center bg-ivory-bg px-5 py-16 text-ivory-ink md:px-8">
-        <div className="w-full max-w-md border border-ivory-border bg-ivory-elevated p-7 sm:p-10">
+        <div className="w-full max-w-md rounded-2xl border border-ivory-border bg-ivory-elevated p-7 sm:p-10">
           <div className="border-b border-ivory-border pb-5">
             <p className="eyebrow-label flex items-center gap-2 text-gold-ink">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,7 +458,7 @@ export function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 border border-ivory-border bg-ivory-surface px-3 py-1.5 text-xs">
+            <div className="flex items-center gap-2 rounded-full border border-ivory-border bg-ivory-surface px-3.5 py-1.5 text-xs">
               <span
                 className="h-2 w-2 rounded-full bg-[#15803D]"
                 aria-hidden="true"
@@ -505,7 +505,7 @@ export function AdminPage() {
                 onClick={() => setActiveTab(mod.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
                   isActive
                     ? 'border-ivory-ink bg-ivory-ink text-ivory-bg'
                     : 'border-ivory-border bg-ivory-elevated text-ivory-ink hover:border-gold-accent hover:text-gold-ink'
@@ -523,7 +523,7 @@ export function AdminPage() {
           <aside className="hidden lg:block">
             <nav
               aria-label="Admin Modules"
-              className="sticky top-28 border border-ivory-border bg-ivory-elevated"
+              className="sticky top-28 overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated"
             >
               <div className="border-b border-ivory-border bg-ivory-surface px-4 py-3">
                 <p className="eyebrow-label text-ivory-muted">Studio Modules</p>

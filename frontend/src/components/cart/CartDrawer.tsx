@@ -6,7 +6,7 @@ import {
   Loader2,
   Minus,
   Plus,
-  ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Tag,
   Trash2,
@@ -121,9 +121,9 @@ export function CartDrawer() {
   }, [subtotal, appliedPromo?.code]);
 
   const crossSellSuggestions = useMemo(() => {
-    const inBagIds = new Set(items.map((item) => item.id));
+    const inCartIds = new Set(items.map((item) => item.id));
     return catalog
-      .filter((perfume) => perfume.stock_quantity > 0 && !inBagIds.has(perfume.id))
+      .filter((perfume) => perfume.stock_quantity > 0 && !inCartIds.has(perfume.id))
       .slice(0, 3);
   }, [catalog, items]);
 
@@ -226,12 +226,12 @@ export function CartDrawer() {
                   return (
                     <div
                       key={perfume.id}
-                      className="border border-white/10 bg-obsidian-card p-3 transition-colors hover:border-gold-primary/40"
+                      className="overflow-hidden rounded-xl border border-white/10 bg-obsidian-card p-3 transition-colors hover:border-gold-primary/40"
                     >
                       <Link
                         to={`/product/${perfume.id}`}
                         onClick={closeDrawer}
-                        className="block aspect-[4/5] w-full overflow-hidden border border-white/10 bg-obsidian-surface"
+                        className="block aspect-[4/5] w-full overflow-hidden rounded-lg border border-white/10 bg-obsidian-surface"
                       >
                         <img
                           src={thumb}
@@ -251,14 +251,14 @@ export function CartDrawer() {
                           {perfume.name}
                         </Link>
                         <div className="mt-2 flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] text-obsidian-muted">
+                          <span className="font-mono text-[11px] tabular-nums text-obsidian-muted">
                             {formatPKR(perfume.price_pkr)}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleQuickPair(perfume)}
                             disabled={totalBottles >= MAX_CART_BOTTLES}
-                            className="border border-white/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-xl border border-white/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian-text transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             + Add
                           </button>
@@ -276,18 +276,18 @@ export function CartDrawer() {
             </div>
           </aside>
 
-          {/* Right Main Bag Pane */}
+          {/* Right Main Cart Pane */}
           <div className="flex min-h-0 flex-1 flex-col">
             <SheetHeader className="border-b border-white/10 px-6 pb-4 pt-6 text-left">
               <div className="flex items-center gap-2.5 pr-8">
-                <span className="inline-flex items-center gap-1 rounded-pill border border-gold-primary/40 bg-obsidian-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-gold-primary">
+                <span className="inline-flex items-center gap-1 rounded-full border border-gold-primary/40 bg-obsidian-bg px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-gold-primary">
                   <span aria-hidden="true">◆</span>
                   <span>
                     {totalBottles}/{MAX_CART_BOTTLES}
                   </span>
                 </span>
                 <SheetTitle className="font-serif text-2xl font-normal text-obsidian-text">
-                  Your Selection
+                  Your Cart
                 </SheetTitle>
               </div>
               <SheetDescription className="text-xs text-obsidian-muted">
@@ -326,7 +326,7 @@ export function CartDrawer() {
                 </span>
               </div>
               <div
-                className="h-1 w-full overflow-hidden rounded-pill bg-white/10"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
                 role="progressbar"
                 aria-valuenow={freeShippingProgress}
                 aria-valuemin={0}
@@ -343,18 +343,18 @@ export function CartDrawer() {
               </div>
             </div>
 
-            {/* Scrollable Bag Contents */}
+            {/* Scrollable Cart Contents */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center border border-gold-primary/30 bg-obsidian-card">
-                    <ShoppingBag
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-gold-primary/30 bg-obsidian-card">
+                    <ShoppingCart
                       className="h-6 w-6 text-gold-primary"
                       aria-hidden="true"
                     />
                   </div>
                   <h4 className="font-serif text-2xl font-normal text-obsidian-text">
-                    Your Bag Is Empty
+                    Your Cart Is Empty
                   </h4>
                   <p className="mt-2 max-w-xs text-xs leading-relaxed text-obsidian-muted">
                     Begin with a signature 50ml Extrait or let our 4-step Olfactory
@@ -364,14 +364,14 @@ export function CartDrawer() {
                     <Link
                       to="/collections"
                       onClick={closeDrawer}
-                      className="bg-gold-primary px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
+                      className="rounded-xl bg-gold-primary px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover"
                     >
                       Explore Catalog
                     </Link>
                     <Link
                       to="/quiz"
                       onClick={closeDrawer}
-                      className="border border-white/20 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
+                      className="rounded-xl border border-white/20 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary"
                     >
                       Take Scent Quiz
                     </Link>
@@ -387,14 +387,14 @@ export function CartDrawer() {
                     const atStockLimit =
                       item.stock_quantity !== undefined &&
                       item.qty >= item.stock_quantity;
-                    const atBagLimit = totalBottles >= MAX_CART_BOTTLES;
+                    const atCartLimit = totalBottles >= MAX_CART_BOTTLES;
 
                     return (
                       <li key={item.id} className="flex gap-4 py-4 first:pt-0">
                         <Link
                           to={`/product/${item.id}`}
                           onClick={closeDrawer}
-                          className="h-24 w-[72px] shrink-0 overflow-hidden border border-white/10 bg-obsidian-bg"
+                          className="h-24 w-[72px] shrink-0 overflow-hidden rounded-lg border border-white/10 bg-obsidian-bg"
                         >
                           <img
                             src={thumb}
@@ -424,7 +424,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => removeItem(item.id)}
-                              aria-label={`Remove ${item.name} from bag`}
+                              aria-label={`Remove ${item.name} from cart`}
                               className="p-1 text-obsidian-muted transition-colors hover:text-red-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -432,7 +432,7 @@ export function CartDrawer() {
                           </div>
 
                           <div className="mt-3 flex items-center justify-between gap-2">
-                            <div className="inline-flex items-center border border-white/15 bg-obsidian-bg">
+                            <div className="inline-flex items-center overflow-hidden rounded-lg border border-white/15 bg-obsidian-bg">
                               <button
                                 type="button"
                                 onClick={() => updateQty(item.id, item.qty - 1)}
@@ -442,7 +442,7 @@ export function CartDrawer() {
                                 <Minus className="h-3 w-3" aria-hidden="true" />
                               </button>
                               <span
-                                className="min-w-[2rem] text-center font-mono text-xs text-obsidian-text"
+                                className="min-w-[2rem] text-center font-mono text-xs tabular-nums text-obsidian-text"
                                 aria-live="polite"
                               >
                                 {item.qty}
@@ -450,7 +450,7 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => updateQty(item.id, item.qty + 1)}
-                                disabled={atStockLimit || atBagLimit}
+                                disabled={atStockLimit || atCartLimit}
                                 aria-label={`Increase quantity of ${item.name}`}
                                 className="flex h-7 w-7 items-center justify-center text-obsidian-text transition-colors hover:bg-obsidian-card hover:text-gold-primary disabled:cursor-not-allowed disabled:opacity-35"
                               >
@@ -458,7 +458,7 @@ export function CartDrawer() {
                               </button>
                             </div>
 
-                            <span className="font-mono text-xs font-medium text-obsidian-text">
+                            <span className="font-mono text-xs font-medium tabular-nums text-obsidian-text">
                               {formatPKR(item.price * item.qty)}
                             </span>
                           </div>
@@ -486,9 +486,9 @@ export function CartDrawer() {
                       return (
                         <div
                           key={perfume.id}
-                          className="w-36 shrink-0 border border-white/10 bg-obsidian-card p-2.5"
+                          className="w-36 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-obsidian-card p-2.5"
                         >
-                          <div className="aspect-[4/5] w-full overflow-hidden bg-obsidian-bg">
+                          <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-obsidian-bg">
                             <img
                               src={thumb}
                               alt={perfume.name}
@@ -506,7 +506,7 @@ export function CartDrawer() {
                               type="button"
                               onClick={() => handleQuickPair(perfume)}
                               disabled={totalBottles >= MAX_CART_BOTTLES}
-                              className="border border-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-primary hover:border-gold-primary disabled:opacity-40"
+                              className="rounded-lg border border-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-primary hover:border-gold-primary disabled:opacity-40"
                             >
                               + Add
                             </button>
@@ -524,7 +524,7 @@ export function CartDrawer() {
               {items.length > 0 ? (
                 <div className="mb-4 border-b border-white/10 pb-4">
                   {appliedPromo ? (
-                    <div className="flex items-center justify-between gap-2 border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs">
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs">
                       <div className="flex min-w-0 items-center gap-2">
                         <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
                         <div className="min-w-0">
@@ -566,13 +566,13 @@ export function CartDrawer() {
                           }}
                           maxLength={50}
                           placeholder="Promo code"
-                          className="h-9 w-full rounded-none border border-white/15 bg-obsidian-card pl-8 pr-3 font-mono text-xs uppercase tracking-wider text-obsidian-text placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-obsidian-muted focus:border-gold-primary focus:outline-none"
+                          className="h-9 w-full rounded-lg border border-white/15 bg-obsidian-card pl-8 pr-3 font-mono text-xs uppercase tracking-wider text-obsidian-text placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-obsidian-muted focus:border-gold-primary focus:outline-none"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={promoValidating || !promoInput.trim()}
-                        className="inline-flex h-9 items-center justify-center border border-gold-primary/40 bg-obsidian-card px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex h-9 items-center justify-center rounded-lg border border-gold-primary/40 bg-obsidian-card px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-primary transition-colors hover:border-gold-primary hover:bg-gold-primary hover:text-obsidian-bg disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         {promoValidating ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -596,7 +596,7 @@ export function CartDrawer() {
                   <span>
                     Subtotal ({totalBottles} {totalBottles === 1 ? 'bottle' : 'bottles'})
                   </span>
-                  <span className="font-mono text-obsidian-text">
+                  <span className="font-mono tabular-nums text-obsidian-text">
                     {formatPKR(subtotal)}
                   </span>
                 </div>
@@ -604,7 +604,7 @@ export function CartDrawer() {
                 {appliedPromo && discountAmount > 0 ? (
                   <div className="flex items-center justify-between text-emerald-300">
                     <span>Promo ({appliedPromo.code})</span>
-                    <span className="font-mono">-{formatPKR(discountAmount)}</span>
+                    <span className="font-mono tabular-nums">-{formatPKR(discountAmount)}</span>
                   </div>
                 ) : null}
 
@@ -612,7 +612,7 @@ export function CartDrawer() {
                   <span>Nationwide Shipping</span>
                   <span
                     className={cn(
-                      'font-mono',
+                      'font-mono tabular-nums',
                       items.length > 0 && qualifiesForFreeShipping
                         ? 'text-emerald-400'
                         : 'text-obsidian-text'
@@ -630,7 +630,7 @@ export function CartDrawer() {
                   <span className="text-xs uppercase tracking-[0.16em]">
                     Estimated Total
                   </span>
-                  <span className="font-mono text-base text-gold-primary">
+                  <span className="font-mono text-base tabular-nums text-gold-primary">
                     {formatPKR(estimatedTotal)}
                   </span>
                 </div>
@@ -640,14 +640,14 @@ export function CartDrawer() {
                 type="button"
                 onClick={handleCheckoutNavigate}
                 disabled={items.length === 0}
-                className="mt-4 flex w-full items-center justify-center gap-2 bg-gold-primary px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-45"
+                className="mt-4 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gold-primary px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <p className="mt-2.5 text-center text-[11px] text-obsidian-muted">
-                COD, EasyPaisa, JazzCash &amp; IBFT across Pakistan.
+                Cash on Delivery across Pakistan · Online payment via WhatsApp.
               </p>
             </div>
           </div>

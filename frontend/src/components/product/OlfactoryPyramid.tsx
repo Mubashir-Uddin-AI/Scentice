@@ -55,7 +55,7 @@ export function OlfactoryPyramid({ perfume, className }: OlfactoryPyramidProps) 
     <section
       aria-labelledby="olfactory-pyramid-heading"
       className={cn(
-        'rounded-none border border-ivory-border bg-ivory-elevated p-6 sm:p-8',
+        'overflow-hidden rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-8',
         className
       )}
     >
@@ -78,12 +78,12 @@ export function OlfactoryPyramid({ perfume, className }: OlfactoryPyramidProps) 
         {tiers.map((tier, idx) => (
           <div
             key={tier.index}
-            className="relative border border-ivory-border bg-ivory-surface/75 p-4 sm:p-5"
+            className="relative rounded-xl border border-ivory-border bg-ivory-surface/75 p-4 sm:p-5"
           >
             {/* Stepped architectural proportion bar representing pyramid tier width */}
             <div
               aria-hidden="true"
-              className="mb-3 h-[2px] w-full overflow-hidden rounded-pill bg-ivory-border"
+              className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-ivory-border"
             >
               <div
                 className={cn(
@@ -118,7 +118,7 @@ export function OlfactoryPyramid({ perfume, className }: OlfactoryPyramidProps) 
                 {tier.notes.map((note) => (
                   <span
                     key={`${tier.index}-${note}`}
-                    className="rounded-pill border border-ivory-border bg-ivory-elevated px-3 py-1 text-xs font-medium text-ivory-ink"
+                    className="rounded-full border border-ivory-border bg-ivory-elevated px-3 py-1 text-xs font-medium text-ivory-ink"
                   >
                     {note}
                   </span>

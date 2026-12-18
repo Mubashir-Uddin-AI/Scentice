@@ -63,19 +63,20 @@ def get_perfumes(
     return perfumes
 
 
-@router.get("/perfumes/search")
+@router.get("/perfumes/search", response_model=list[PerfumeResponse])
 @limiter.limit("30/minute")
 def search_perfumes(
     request: Request,
     q: str = Query(..., min_length=1, max_length=100, description="Search query"),
     db: Session = Depends(get_db)
 ):
-    """Search perfumes by name, scent group, intensity, or notes."""
+    """Search perfumes by name, scent group, intensity, description, or notes."""
     search_term = f"%{sanitize_input(q)}%"
     results = db.query(Perfume).options(joinedload(Perfume.reviews)).filter(
         (Perfume.name.ilike(search_term)) |
         (Perfume.scent_group.ilike(search_term)) |
         (Perfume.intensity.ilike(search_term)) |
+        (Perfume.description.ilike(search_term)) |
         (Perfume.top_note.ilike(search_term)) |
         (Perfume.heart_note.ilike(search_term)) |
         (Perfume.base_note.ilike(search_term))
@@ -132,11 +133,17 @@ def get_perfume_schema(id: int, db: Session = Depends(get_db)):
     avg_rating = perfume.average_rating
     review_count = perfume.reviews_count
     
+    description_text = (
+        perfume.description.strip()
+        if perfume.description and perfume.description.strip()
+        else f"{perfume.name} - {perfume.intensity} fragrance with notes of {perfume.top_note}, {perfume.heart_note}, and {perfume.base_note}."
+    )
+
     schema = {
         "@context": "https://schema.org",
         "@type": "Product",
         "name": perfume.name,
-        "description": f"{perfume.name} - {perfume.intensity} fragrance with notes of {perfume.top_note}, {perfume.heart_note}, and {perfume.base_note}.",
+        "description": description_text,
         "brand": {
             "@type": "Brand",
             "name": "Scentice"

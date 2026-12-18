@@ -2,7 +2,7 @@ export type ScentGroup = 'Woody' | 'Floral' | 'Spicy' | 'Citrus';
 
 export type PerfumeSortBy = 'price_asc' | 'price_desc' | 'name' | 'newest' | 'rating';
 
-export type PaymentMethod = 'COD' | 'EasyPaisa' | 'JazzCash' | 'IBFT';
+export type PaymentMethod = 'COD';
 
 export type OrderStatus =
   | 'Pending_Verify'
@@ -29,6 +29,7 @@ export interface PerfumeResponse {
   scent_group: string;
   intensity: string;
   price_pkr: number;
+  description?: string | null;
   top_note: string;
   heart_note: string;
   base_note: string;
@@ -296,6 +297,7 @@ export interface PerfumeAdminCreate {
   scent_group: string;
   intensity: string;
   price_pkr: number;
+  description?: string | null;
   top_note: string;
   heart_note: string;
   base_note: string;

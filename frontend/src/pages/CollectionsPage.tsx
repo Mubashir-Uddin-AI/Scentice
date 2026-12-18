@@ -656,7 +656,7 @@ export function CollectionsPage() {
                 {isDesktopSidebarOpen ? 'Hide Filters' : 'Toggle Filters'}
               </span>
               {activeFacetCount > 0 ? (
-                <span className="ml-0.5 rounded-pill bg-gold-primary px-1.5 py-0.5 font-mono text-[10px] leading-none text-obsidian-bg">
+                <span className="ml-0.5 rounded-full bg-gold-primary px-1.5 py-0.5 font-mono text-[10px] leading-none text-obsidian-bg">
                   {activeFacetCount}
                 </span>
               ) : null}
@@ -759,7 +759,7 @@ export function CollectionsPage() {
                 key={chip.key}
                 type="button"
                 onClick={chip.onRemove}
-                className="inline-flex items-center gap-1.5 rounded-pill border border-gold-primary/40 bg-obsidian-card px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-primary transition-colors hover:border-gold-primary hover:bg-gold-primary/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-gold-primary/40 bg-obsidian-card px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-primary transition-colors hover:border-gold-primary hover:bg-gold-primary/10"
               >
                 <span>{chip.label}</span>
                 <X className="h-3 w-3" aria-hidden="true" />
@@ -805,27 +805,27 @@ export function CollectionsPage() {
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div
                     key={index}
-                    className="flex flex-col justify-between border border-white/10 bg-obsidian-card animate-pulse"
+                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-obsidian-card animate-pulse"
                   >
                     <div>
                       <div className="aspect-[4/5] w-full border-b border-white/10 bg-obsidian-surface" />
                       <div className="px-4 py-5 text-center sm:px-5">
-                        <div className="mx-auto h-6 w-32 bg-white/10" />
-                        <div className="mx-auto mt-2 h-3 w-24 bg-white/5" />
-                        <div className="mx-auto mt-3 h-3 w-20 bg-white/5" />
+                        <div className="mx-auto h-6 w-32 rounded bg-white/10" />
+                        <div className="mx-auto mt-2 h-3 w-24 rounded bg-white/5" />
+                        <div className="mx-auto mt-3 h-3 w-20 rounded bg-white/5" />
                         <div className="mt-4 border-t border-white/10 pt-3.5">
-                          <div className="mx-auto h-3 w-40 bg-white/5" />
+                          <div className="mx-auto h-3 w-40 rounded bg-white/5" />
                         </div>
                       </div>
                     </div>
-                    <div className="h-11 w-full border-t border-white/10 bg-obsidian-surface" />
+                    <div className="m-3 mt-0 h-11 rounded-lg border border-white/10 bg-obsidian-surface" />
                   </div>
                 ))}
               </div>
             ) : errorMessage ? (
               <div
                 role="alert"
-                className="border border-red-400/30 bg-obsidian-surface px-6 py-14 text-center"
+                className="rounded-2xl border border-red-400/30 bg-obsidian-surface px-6 py-14 text-center"
               >
                 <span className="eyebrow-label text-status-error">
                   Catalog Unavailable
@@ -846,7 +846,7 @@ export function CollectionsPage() {
                 </Button>
               </div>
             ) : displayedPerfumes.length === 0 ? (
-              <div className="border border-obsidian-gold bg-obsidian-surface px-6 py-16 text-center">
+              <div className="rounded-2xl border border-obsidian-gold bg-obsidian-surface px-6 py-16 text-center">
                 <Sparkles
                   className="mx-auto h-6 w-6 text-gold-primary"
                   aria-hidden="true"

@@ -6,7 +6,6 @@ import { CuratedDuosSection } from '@/components/storefront/CuratedDuosSection';
 import { HeroSection } from '@/components/storefront/HeroSection';
 import { QuizBannerSection } from '@/components/storefront/QuizBannerSection';
 import { StorySection } from '@/components/storefront/StorySection';
-import { TrackOrderSection } from '@/components/storefront/TrackOrderSection';
 import { useCart } from '@/context/CartContext';
 import { ApiError, fetchLayout, fetchPerfumes, safeUrl } from '@/lib/api';
 import type { CmsComponentInstance, LayoutResponse, PerfumeResponse } from '@/types/api';
@@ -98,10 +97,6 @@ export function HomePage() {
     () => findComponent(layout?.components, 'STORY'),
     [layout]
   );
-  const trackOrderComponent = useMemo(
-    () => findComponent(layout?.components, 'TRACK_ORDER'),
-    [layout]
-  );
 
   const bannerImageUrl =
     safeUrl(
@@ -143,7 +138,7 @@ export function HomePage() {
         <div className="mx-auto max-w-container px-5 md:px-8 lg:px-20">
           <Link
             to={bannerTarget}
-            className="group relative block overflow-hidden border border-white/15 bg-obsidian-surface"
+            className="group relative block overflow-hidden rounded-2xl border border-white/15 bg-obsidian-surface"
           >
             <div className="relative aspect-[21/9] min-h-[200px] w-full overflow-hidden">
               <img
@@ -174,8 +169,6 @@ export function HomePage() {
       </section>
 
       <StorySection content={storyComponent?.content} />
-
-      <TrackOrderSection content={trackOrderComponent?.content} />
     </div>
   );
 }

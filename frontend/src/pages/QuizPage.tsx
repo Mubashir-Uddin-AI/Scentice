@@ -243,7 +243,7 @@ export function QuizPage() {
             <div className="mb-8 border-b border-white/10 pb-6 sm:mb-10">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-pill border border-gold-primary/40 bg-gold-primary/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-primary">
+                  <span className="rounded-full border border-gold-primary/40 bg-gold-primary/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-primary">
                     Step {currentStep.stepNumber} of {QUIZ_STEPS.length}
                   </span>
                   <span className="eyebrow-label text-obsidian-muted">
@@ -263,7 +263,7 @@ export function QuizPage() {
                 aria-valuemin={1}
                 aria-valuemax={QUIZ_STEPS.length}
                 aria-label={`Diagnostic progress: Step ${currentStep.stepNumber} of ${QUIZ_STEPS.length}`}
-                className="mt-4 h-[2px] w-full overflow-hidden rounded-pill bg-white/10"
+                className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-white/10"
               >
                 <div
                   className="h-full bg-gold-primary transition-all duration-500 ease-out"
@@ -407,7 +407,7 @@ export function QuizPage() {
         ) : loading ? (
           <QuizResultSkeleton />
         ) : error ? (
-          <div className="mx-auto max-w-2xl border border-red-400/30 bg-obsidian-card p-8 text-center">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-red-400/30 bg-obsidian-card p-8 text-center">
             <AlertCircle
               className="mx-auto h-8 w-8 text-status-error"
               aria-hidden="true"
@@ -432,7 +432,7 @@ export function QuizPage() {
             onRetake={handleRetake}
           />
         ) : (
-          <div className="mx-auto max-w-2xl border border-white/15 bg-obsidian-card p-8 text-center">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-white/15 bg-obsidian-card p-8 text-center">
             <h2 className="font-serif text-2xl text-obsidian-text">
               Catalog Temporarily Unavailable
             </h2>

@@ -45,7 +45,7 @@ const DEFAULT_ABOUT_DATA: ResolvedAboutData = {
       image_url: '/static/images/sassy_studio.png',
     },
     {
-      title: 'Millioms — Bold Spiced Reserve',
+      title: 'Millions — Bold Spiced Reserve',
       subtitle: 'Intense Woody Spicy',
       description:
         'Sun-ripened blood mandarin, warm Ceylon cinnamon, clove, and supple burnished leather tailored for festive nights.',
@@ -233,7 +233,7 @@ export function AboutPage() {
                 {aboutData.stats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="flex items-baseline justify-between border border-white/15 bg-obsidian-card px-6 py-5"
+                    className="flex items-baseline justify-between rounded-2xl border border-white/15 bg-obsidian-card px-6 py-5"
                   >
                     <span className="font-serif text-4xl font-normal text-gold-primary">
                       {stat.number}
@@ -246,7 +246,7 @@ export function AboutPage() {
               </div>
 
               {/* Founder Quote Block */}
-              <blockquote className="border border-gold-primary/30 bg-obsidian-card p-6 sm:p-8">
+              <blockquote className="rounded-2xl border border-gold-primary/30 bg-obsidian-card p-6 sm:p-8">
                 <Quote
                   className="mb-3 h-5 w-5 text-gold-primary"
                   aria-hidden="true"
@@ -290,7 +290,7 @@ export function AboutPage() {
               return (
                 <article
                   key={item.title}
-                  className="group flex flex-col border border-white/15 bg-obsidian-card transition-colors duration-300 hover:border-gold-primary/50"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-obsidian-card transition-colors duration-300 hover:border-gold-primary/50"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-obsidian-surface">
                     <img
@@ -324,14 +324,14 @@ export function AboutPage() {
           <div className="mt-14 flex flex-col items-center justify-center gap-4 border-t border-white/10 pt-12 sm:flex-row">
             <Link
               to="/collections"
-              className="inline-flex w-full items-center justify-center gap-2.5 bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-gold-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-bg transition-colors hover:bg-gold-hover sm:w-auto"
             >
               <span>Explore Full Collection</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/quiz"
-              className="inline-flex w-full items-center justify-center gap-2.5 border border-white/25 bg-obsidian-surface px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-white/25 bg-obsidian-surface px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-obsidian-text transition-colors hover:border-gold-primary hover:text-gold-primary sm:w-auto"
             >
               <Compass className="h-4 w-4 text-gold-primary" aria-hidden="true" />
               <span>Take the Scent Quiz</span>

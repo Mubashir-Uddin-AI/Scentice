@@ -30,10 +30,10 @@ export const PERFUME_METADATA_BY_NAME: Record<string, PerfumeOlfactoryMetadata> 
     studioImage: '/static/images/aura_oud_studio.png',
     lifestyleImage: '/static/images/aura_oud_lifestyle.png',
   },
-  millioms: {
+  millions: {
     subtitle: 'Spiced Mandarin & Burnished Leather Accord',
     description:
-      'Bold, theatrical, and unapologetically warm, Millioms strikes with sun-ripened blood mandarin and crushed Ceylon cinnamon. A spiced rose and clove heart deepens into supple leather, ambergris, and smooth cashmeran that commands late-night rooms.',
+      'Bold, theatrical, and unapologetically warm, Millions strikes with sun-ripened blood mandarin and crushed Ceylon cinnamon. A spiced rose and clove heart deepens into supple leather, ambergris, and smooth cashmeran that commands late-night rooms.',
     season: 'Autumn / Winter',
     occasion: 'Date Night & Celebrations',
     studioImage: '/static/images/millions_studio.png',
@@ -97,7 +97,7 @@ export const PERFUME_METADATA_BY_NAME: Record<string, PerfumeOlfactoryMetadata> 
 
 export const PERFUME_METADATA_BY_ID: Record<number, PerfumeOlfactoryMetadata> = {
   1: PERFUME_METADATA_BY_NAME['aura oud'],
-  2: PERFUME_METADATA_BY_NAME['millioms'],
+  2: PERFUME_METADATA_BY_NAME['millions'],
   3: PERFUME_METADATA_BY_NAME['sassy'],
   4: PERFUME_METADATA_BY_NAME['flora'],
   5: PERFUME_METADATA_BY_NAME['destination'],
@@ -121,7 +121,11 @@ export function getPerfumeMetadata(
     'id' | 'name' | 'scent_group' | 'top_note' | 'heart_note' | 'base_note' | 'image_url_2' | 'image_url_3'
   >
 ): PerfumeOlfactoryMetadata {
-  const byName = PERFUME_METADATA_BY_NAME[perfume.name.trim().toLowerCase()];
+  const normalizedName = perfume.name.trim().toLowerCase();
+  const byName =
+    normalizedName === 'millioms'
+      ? PERFUME_METADATA_BY_NAME['millions']
+      : PERFUME_METADATA_BY_NAME[normalizedName];
   if (byName) return byName;
 
   const byId = PERFUME_METADATA_BY_ID[perfume.id];
@@ -197,9 +201,9 @@ export const STATIC_IMAGE_ASSETS: ReadonlyArray<{ label: string; url: string }> 
   { label: 'Aura Oud — Primary', url: '/static/images/aura_oud.png' },
   { label: 'Aura Oud — Studio', url: '/static/images/aura_oud_studio.png' },
   { label: 'Aura Oud — Lifestyle', url: '/static/images/aura_oud_lifestyle.png' },
-  { label: 'Millioms — Primary', url: '/static/images/millions.png' },
-  { label: 'Millioms — Studio', url: '/static/images/millions_studio.png' },
-  { label: 'Millioms — Lifestyle', url: '/static/images/millions_lifestyle.png' },
+  { label: 'Millions — Primary', url: '/static/images/millions.png' },
+  { label: 'Millions — Studio', url: '/static/images/millions_studio.png' },
+  { label: 'Millions — Lifestyle', url: '/static/images/millions_lifestyle.png' },
   { label: 'Sassy — Primary', url: '/static/images/sassy.png' },
   { label: 'Sassy — Studio', url: '/static/images/sassy_studio.png' },
   { label: 'Sassy — Lifestyle', url: '/static/images/sassy_lifestyle.png' },
