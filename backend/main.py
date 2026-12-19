@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from typing import Optional
 from contextlib import asynccontextmanager
+from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +29,7 @@ load_dotenv()
 # Add backend dir to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 
-from database import init_db
+from database import init_db, IS_PRODUCTION as _DB_IS_PRODUCTION, SCENTICE_ENV
 from routes.perfumes import router as perfumes_router
 from routes.orders import router as orders_router
 from routes.admin import router as admin_router
@@ -48,7 +49,7 @@ PORT = int(os.getenv("PORT", 8080))
 # ---------------------------------------------------------------------------
 # Environment Detection
 # ---------------------------------------------------------------------------
-IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
+IS_PRODUCTION = _DB_IS_PRODUCTION
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +58,7 @@ IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database and seed data on startup in local SQLite dev only."""
-    env = os.getenv("SCENTICE_ENV", "development").lower()
+    env = SCENTICE_ENV
     if env == "testing":
         print("[Scentice] Skipping database initialization and seeding (testing mode)")
     elif not IS_PRODUCTION and os.getenv("DATABASE_URL", "sqlite:///./scentice.db").startswith("sqlite"):
@@ -91,23 +92,57 @@ app.add_middleware(SlowAPIMiddleware)
 
 
 # ---------------------------------------------------------------------------
-# CORS Middleware
+# CORS Middleware (fail closed in production)
 # ---------------------------------------------------------------------------
-ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000"
-    ).split(",")
-    if origin.strip()
-]
+_DEFAULT_DEV_ORIGINS = (
+    "http://localhost:5173,http://127.0.0.1:5173,"
+    "http://localhost:8080,http://127.0.0.1:8080,"
+    "http://localhost:8000,http://127.0.0.1:8000"
+)
+
+
+def resolve_allowed_origins(raw_origins: Optional[str], is_production: bool) -> list[str]:
+    """Parse and validate CORS allowed origins, failing closed on unsafe configs."""
+    cleaned = (raw_origins or "").strip()
+    if is_production:
+        if not cleaned:
+            raise RuntimeError(
+                "[SECURITY] ALLOWED_ORIGINS must be explicitly set when SCENTICE_ENV=production."
+            )
+        origins = [o.strip() for o in cleaned.split(",") if o.strip()]
+        if not origins:
+            raise RuntimeError(
+                "[SECURITY] ALLOWED_ORIGINS must contain at least one HTTPS origin in production."
+            )
+        for origin in origins:
+            if "*" in origin:
+                raise RuntimeError(
+                    "[SECURITY] Wildcard '*' is forbidden in ALLOWED_ORIGINS when credentials are enabled."
+                )
+            if not origin.lower().startswith("https://"):
+                raise RuntimeError(
+                    f"[SECURITY] Non-HTTPS origin '{origin}' is forbidden in ALLOWED_ORIGINS in production."
+                )
+        return origins
+
+    source = cleaned or _DEFAULT_DEV_ORIGINS
+    origins = [o.strip() for o in source.split(",") if o.strip()]
+    for origin in origins:
+        if "*" in origin:
+            raise RuntimeError(
+                "[SECURITY] Wildcard '*' is forbidden in ALLOWED_ORIGINS when credentials are enabled."
+            )
+    return origins
+
+
+ALLOWED_ORIGINS = resolve_allowed_origins(os.getenv("ALLOWED_ORIGINS"), IS_PRODUCTION)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Accept", "Authorization"],
+    allow_headers=["Content-Type", "Accept"],
     max_age=3600,
 )
 
@@ -143,6 +178,21 @@ import logging
 logger = logging.getLogger("scentice")
 logger.setLevel(logging.INFO)
 
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Return a generic 500 response without leaking tracebacks or request PII."""
+    logger.error(
+        "Unhandled exception on %s %s: %s",
+        request.method,
+        request.url.path,
+        type(exc).__name__,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error."},
+    )
+
 @app.middleware("http")
 async def log_request_timing(request: Request, call_next):
     """Log request processing time for performance monitoring."""
@@ -175,11 +225,24 @@ MAX_BODY_SIZE = 1 * 1024 * 1024  # 1 MB
 @app.middleware("http")
 async def limit_request_body(request: Request, call_next):
     content_length = request.headers.get("content-length")
-    if content_length and int(content_length) > MAX_BODY_SIZE:
-        return JSONResponse(
-            status_code=413,
-            content={"detail": "Request body too large. Maximum size is 1 MB."}
-        )
+    if content_length is not None:
+        try:
+            content_length_int = int(content_length)
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "Invalid Content-Length header."}
+            )
+        if content_length_int < 0:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "Invalid Content-Length header."}
+            )
+        if content_length_int > MAX_BODY_SIZE:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": "Request body too large. Maximum size is 1 MB."}
+            )
     
     original_receive = request._receive
     bytes_received = 0
@@ -219,11 +282,11 @@ async def security_headers_middleware(request: Request, call_next):
     # Content-Security-Policy — blocks unauthorized scripts/styles/media
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; "
+        "script-src 'self'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
-        "img-src 'self' data: https://res.cloudinary.com https://www.googletagmanager.com; "
-        "connect-src 'self' https://www.google-analytics.com https://wa.me; "
+        "img-src 'self' data: https://res.cloudinary.com; "
+        "connect-src 'self' https://wa.me; "
         "frame-src 'self' https://www.google.com https://maps.google.com; "
         "frame-ancestors 'none'; "
         "base-uri 'self'; "
@@ -497,9 +560,11 @@ async def sitemap():
             '<url><loc>https://scentice.pk/collections</loc><priority>0.8</priority></url>',
         ]
         for p in perfumes:
-            urls.append(f'<url><loc>https://scentice.pk/product/{p.id}</loc><priority>0.7</priority></url>')
+            product_loc = xml_escape(f"https://scentice.pk/product/{p.id}")
+            urls.append(f"<url><loc>{product_loc}</loc><priority>0.7</priority></url>")
         for page in pages:
-            urls.append(f'<url><loc>https://scentice.pk{page.route}</loc><priority>0.6</priority></url>')
+            page_loc = xml_escape(f"https://scentice.pk{page.route}")
+            urls.append(f"<url><loc>{page_loc}</loc><priority>0.6</priority></url>")
         
         xml = '<?xml version="1.0" encoding="UTF-8"?>'
         xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

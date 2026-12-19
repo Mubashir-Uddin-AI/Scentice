@@ -38,6 +38,12 @@ RUN sed -i 's/\r$//' /app/backend/entrypoint.sh && chmod +x /app/backend/entrypo
 COPY frontend/images/ ./frontend/images/
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
+RUN groupadd --system --gid 10001 scentice \
+    && useradd --system --uid 10001 --gid scentice --home-dir /app --shell /usr/sbin/nologin scentice \
+    && chown -R scentice:scentice /app
+
+USER scentice
+
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

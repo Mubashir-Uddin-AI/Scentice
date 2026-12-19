@@ -8,13 +8,13 @@ PUT /api/layout — Updates layout transactionally.
 import json
 import logging
 from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
 from database import get_db
 from models import Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
-from routes.admin import require_admin
+from routes.admin import ADMIN_COOKIE_NAME, require_admin, verify_and_decode_token
 from security import sanitize_input
 
 logger = logging.getLogger("scentice.cms")
@@ -40,7 +40,7 @@ class ComponentInput(BaseModel):
 
 
 class LayoutUpdateInput(BaseModel):
-    route: str = Field(..., min_length=1, max_length=255)
+    route: str = Field(..., min_length=1, max_length=255, pattern=r'^/[a-zA-Z0-9/_-]*$')
     page: PageMetadataInput
     components: List[ComponentInput] = Field(default_factory=list)
 
@@ -63,16 +63,33 @@ def sanitize_content(val: Any) -> Any:
 
 def save_layout_internal(payload: LayoutUpdateInput, db: Session) -> Page:
     """Executes the core layout update logic. Transaction management is handled by callers."""
+    clean_title = sanitize_input(payload.page.title)
+    if not clean_title:
+        raise HTTPException(
+            status_code=422,
+            detail="Page title cannot be empty."
+        )
+    clean_seo_desc = (
+        sanitize_input(payload.page.seo_description)
+        if payload.page.seo_description is not None
+        else None
+    )
+    clean_seo_keywords = (
+        sanitize_input(payload.page.seo_keywords)
+        if payload.page.seo_keywords is not None
+        else None
+    )
+
     # 1. Fetch or create Page
     page = db.query(Page).filter(Page.route == payload.route).first()
     if not page:
-        page = Page(route=payload.route, title=payload.page.title)
+        page = Page(route=payload.route, title=clean_title)
         db.add(page)
 
     # 2. Update Page Metadata
-    page.title = payload.page.title
-    page.seo_description = payload.page.seo_description
-    page.seo_keywords = payload.page.seo_keywords
+    page.title = clean_title
+    page.seo_description = clean_seo_desc
+    page.seo_keywords = clean_seo_keywords
     page.is_published = payload.page.is_published
     db.flush()
 
@@ -110,14 +127,21 @@ def save_layout_internal(payload: LayoutUpdateInput, db: Session) -> Page:
 # ---------------------------------------------------------------------------
 
 @router.get("/layout")
-def get_layout(route: str = Query(..., description="Route to fetch layout for"), db: Session = Depends(get_db)):
+def get_layout(
+    route: str = Query(..., description="Route to fetch layout for"),
+    session_token: Optional[str] = Cookie(None, alias=ADMIN_COOKIE_NAME),
+    db: Session = Depends(get_db),
+):
     """
     Retrieve layout configuration for a given route.
     Includes page details, sorted components, navigation links, and design tokens.
+    Unpublished drafts are visible only to authenticated admins.
     """
+    is_admin = bool(session_token and verify_and_decode_token(session_token))
+
     # 1. Fetch page
     page = db.query(Page).filter(Page.route == route).first()
-    if not page:
+    if not page or (not page.is_published and not is_admin):
         raise HTTPException(status_code=404, detail="Page not found")
 
     # 2. Fetch active sorted page components
@@ -177,7 +201,8 @@ def get_layout(route: str = Query(..., description="Route to fetch layout for"),
             "route": page.route,
             "title": page.title,
             "seo_description": page.seo_description,
-            "seo_keywords": page.seo_keywords
+            "seo_keywords": page.seo_keywords,
+            "is_published": page.is_published,
         },
         "components": components_list,
         "navigation": nav_list,
@@ -247,9 +272,12 @@ def update_layout_put(
 
 
 @router.get("/cms/components")
-def get_cms_components(db: Session = Depends(get_db)):
+def get_cms_components(
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
     """
-    Retrieve all registered components and their schemas.
+    Retrieve all registered components and their schemas (admin only).
     """
     components = db.query(ComponentRegistry).all()
     return [

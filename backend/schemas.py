@@ -7,6 +7,8 @@ import re
 from typing import List, Optional
 from pydantic import BaseModel, Field, field_validator
 
+from security import sanitize_input
+
 
 # ---------------------------------------------------------------------------
 # Perfume Schemas
@@ -74,6 +76,13 @@ class ReviewCreate(BaseModel):
     rating: int = Field(..., ge=1, le=5)
     comment: str = Field(..., min_length=5, max_length=1000)
 
+    @field_validator("customer_name", "comment", mode="before")
+    @classmethod
+    def sanitize_review_text(cls, v):
+        if isinstance(v, str):
+            return sanitize_input(v)
+        return v
+
 
 class PageContentResponse(BaseModel):
     """Response model for page content settings."""
@@ -110,6 +119,23 @@ class OrderCreate(BaseModel):
     payment_txid: Optional[str] = Field(None, max_length=100)
     discount_code: Optional[str] = Field(None, max_length=50)
     items: List[OrderItemCreate] = Field(..., min_length=1)
+
+    @field_validator("customer_name", "address", "province", "city", mode="before")
+    @classmethod
+    def sanitize_order_text(cls, v):
+        if isinstance(v, str):
+            return sanitize_input(v)
+        return v
+
+    @field_validator("discount_code", mode="before")
+    @classmethod
+    def normalize_discount_code(cls, v):
+        if v is None:
+            return None
+        if isinstance(v, str):
+            cleaned = sanitize_input(v).strip()
+            return cleaned if cleaned else None
+        return v
 
     @field_validator('phone')
     @classmethod

@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 SCENTICE_ENV = os.getenv("SCENTICE_ENV", "development").strip().lower()
+IS_PRODUCTION = SCENTICE_ENV == "production"
 _raw_database_url = os.getenv("DATABASE_URL", "").strip()
 
 if SCENTICE_ENV == "production":

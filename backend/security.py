@@ -13,13 +13,15 @@ from dotenv import load_dotenv
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
+from database import SCENTICE_ENV
+
 load_dotenv()
 
 # Initialize global rate limiter to prevent circular dependencies
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=["1000/minute"],
-    enabled=os.getenv("SCENTICE_ENV") != "testing"
+    enabled=SCENTICE_ENV != "testing"
 )
 
 # ---------------------------------------------------------------------------

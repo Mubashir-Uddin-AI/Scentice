@@ -97,8 +97,8 @@ export function safeUrl(
     return trimmed;
   }
 
-  // Relative same-origin path (disallow protocol-relative //evil.com)
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+  // Relative same-origin path (disallow protocol-relative //evil.com and /\evil.com)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
     return trimmed;
   }
 

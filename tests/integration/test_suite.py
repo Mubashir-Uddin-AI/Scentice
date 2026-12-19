@@ -451,7 +451,11 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertIn("Request body too large", response.json()["detail"])
 
     def test_get_cms_components_registry(self):
-        """Test retrieving all registered components and their schemas."""
+        """Test retrieving all registered components and their schemas requires admin auth."""
+        unauth_response = self.client.get("/api/cms/components")
+        self.assertEqual(unauth_response.status_code, 401)
+
+        self.login_as_admin()
         response = self.client.get("/api/cms/components")
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -524,9 +528,9 @@ class ScenticeTestSuite(unittest.TestCase):
         )
         self.assertEqual(res_bearer.status_code, 401)
 
-        # Public GET endpoints remain accessible without auth
+        # Public GET layout remains accessible while admin-only component registry requires auth
         self.assertEqual(self.client.get("/api/layout?route=/").status_code, 200)
-        self.assertEqual(self.client.get("/api/cms/components").status_code, 200)
+        self.assertEqual(self.client.get("/api/cms/components").status_code, 401)
 
     def test_post_layout_create_and_update(self):
         """Test creating and updating layout transactionally via POST/PUT with admin cookie."""
@@ -676,6 +680,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertIn(f"{admin_routes.ADMIN_COOKIE_NAME}=", set_cookie)
         self.assertIn("httponly", set_cookie_lower)
         self.assertIn("samesite=lax", set_cookie_lower)
+        self.assertIn("path=/api", set_cookie_lower)
         self.assertNotIn("secure", set_cookie_lower)
 
     def test_admin_login_sets_secure_cookie_in_production(self):
@@ -690,6 +695,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertIn(f"{admin_routes.ADMIN_COOKIE_NAME}=", set_cookie_lower)
         self.assertIn("httponly", set_cookie_lower)
         self.assertIn("samesite=lax", set_cookie_lower)
+        self.assertIn("path=/api", set_cookie_lower)
         self.assertIn("secure", set_cookie_lower)
 
     def test_admin_me_verify_and_logout_lifecycle(self):
@@ -724,6 +730,7 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertEqual(logout_res.json()["message"], "Logged out successfully")
         set_cookie_lower = logout_res.headers.get("set-cookie", "").lower()
         self.assertIn(f"{admin_routes.ADMIN_COOKIE_NAME}=", set_cookie_lower)
+        self.assertIn("path=/api", set_cookie_lower)
         self.assertIn("max-age=0", set_cookie_lower)
 
         self.assertEqual(self.client.get("/api/admin/me").status_code, 401)
@@ -949,6 +956,345 @@ class ScenticeTestSuite(unittest.TestCase):
             )
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("SQLite is not supported in production", res.stderr)
+
+    # -----------------------------------------------------------------------
+    # 7. Pre-Launch Security Remediation Tests
+    # -----------------------------------------------------------------------
+
+    def test_admin_login_rate_limit_5_per_minute(self):
+        """POST /api/admin/login enforces a 5/minute per-IP rate limit."""
+        import security as security_module
+
+        prev_enabled = security_module.limiter.enabled
+        security_module.limiter.enabled = True
+        try:
+            security_module.limiter.reset()
+            for attempt in range(5):
+                res = self.client.post(
+                    "/api/admin/login",
+                    json={"username": TEST_ADMIN_USERNAME, "password": "WrongPassword!"},
+                )
+                self.assertEqual(res.status_code, 401, f"Expected 401 on attempt {attempt + 1}")
+            blocked = self.client.post(
+                "/api/admin/login",
+                json={"username": TEST_ADMIN_USERNAME, "password": "WrongPassword!"},
+            )
+            self.assertEqual(blocked.status_code, 429)
+        finally:
+            security_module.limiter.reset()
+            security_module.limiter.enabled = prev_enabled
+
+    def test_admin_login_password_max_length_rejected(self):
+        """POST /api/admin/login rejects passwords exceeding 128 chars with 422."""
+        res = self.client.post(
+            "/api/admin/login",
+            json={"username": TEST_ADMIN_USERNAME, "password": "A" * 129},
+        )
+        self.assertEqual(res.status_code, 422)
+
+    def test_order_cancel_restores_stock_without_double_restore(self):
+        """Cancelling an order restores stock once, reopening re-deducts stock, re-cancelling restores."""
+        create_res = self.client.post(
+            "/api/orders",
+            json={
+                "customer_name": "Cancel Test",
+                "phone": "03001234567",
+                "province": "Punjab",
+                "city": "Lahore",
+                "address": "House 5, DHA Phase 2",
+                "payment_method": "COD",
+                "items": [{"perfume_id": 1, "qty": 3}],
+            },
+        )
+        self.assertEqual(create_res.status_code, 200)
+        order_ref = create_res.json()["order_ref"]
+        db_order = self.db.query(Order).filter(Order.order_ref == order_ref).first()
+        self.assertIsNotNone(db_order)
+        order_id = db_order.id
+
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 47)
+
+        self.login_as_admin()
+
+        # First cancel -> restores 3 (47 -> 50)
+        res1 = self.client.put(f"/api/admin/orders/{order_id}/status", json={"status": "Cancelled"})
+        self.assertEqual(res1.status_code, 200)
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 50)
+
+        # Second cancel -> idempotent, must NOT double-restore
+        res2 = self.client.put(f"/api/admin/orders/{order_id}/status", json={"status": "Cancelled"})
+        self.assertEqual(res2.status_code, 200)
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 50)
+
+        # Reopen to Verified -> re-deducts 3 (50 -> 47)
+        res3 = self.client.put(f"/api/admin/orders/{order_id}/status", json={"status": "Verified"})
+        self.assertEqual(res3.status_code, 200)
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 47)
+
+        # Cancel again -> restores 3 (47 -> 50)
+        res4 = self.client.put(f"/api/admin/orders/{order_id}/status", json={"status": "Cancelled"})
+        self.assertEqual(res4.status_code, 200)
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 50)
+
+    def test_order_rejects_invalid_expired_exhausted_ineligible_coupons_with_422(self):
+        """Checkout rejects invalid/inactive/exhausted/expired/ineligible coupons with 422 and rolls back stock."""
+        from datetime import datetime, timedelta
+
+        self.db.add_all([
+            Coupon(
+                code="INACTIVE10",
+                discount_type="percentage",
+                discount_value=Decimal("10.00"),
+                min_order_amount=Decimal("0"),
+                max_uses=10,
+                current_uses=0,
+                is_active=False,
+            ),
+            Coupon(
+                code="USEDUP10",
+                discount_type="percentage",
+                discount_value=Decimal("10.00"),
+                min_order_amount=Decimal("0"),
+                max_uses=1,
+                current_uses=1,
+                is_active=True,
+            ),
+            Coupon(
+                code="EXPIRED10",
+                discount_type="percentage",
+                discount_value=Decimal("10.00"),
+                min_order_amount=Decimal("0"),
+                max_uses=10,
+                current_uses=0,
+                is_active=True,
+                expires_at=datetime.utcnow() - timedelta(days=1),
+            ),
+            Coupon(
+                code="BIGORDER500",
+                discount_type="fixed",
+                discount_value=Decimal("500.00"),
+                min_order_amount=Decimal("10000.00"),
+                max_uses=10,
+                current_uses=0,
+                is_active=True,
+            ),
+            Coupon(
+                code="VALID10",
+                discount_type="percentage",
+                discount_value=Decimal("10.00"),
+                min_order_amount=Decimal("1000.00"),
+                max_uses=5,
+                current_uses=0,
+                is_active=True,
+            ),
+        ])
+        self.db.commit()
+
+        base_payload = {
+            "customer_name": "Coupon Tester",
+            "phone": "03001234567",
+            "province": "Punjab",
+            "city": "Lahore",
+            "address": "House 9, Gulberg II",
+            "payment_method": "COD",
+            "items": [{"perfume_id": 1, "qty": 1}],
+        }
+
+        for bad_code in ("NOPE123", "INACTIVE10", "USEDUP10", "EXPIRED10", "BIGORDER500"):
+            payload = {**base_payload, "discount_code": bad_code}
+            res = self.client.post("/api/orders", json=payload)
+            self.assertEqual(res.status_code, 422, f"Expected 422 for coupon {bad_code}, got {res.status_code}")
+
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 50)
+        self.assertEqual(self.db.query(Order).count(), 0)
+
+        # Valid coupon succeeds and persists discount_code
+        ok_res = self.client.post("/api/orders", json={**base_payload, "discount_code": "valid10"})
+        self.assertEqual(ok_res.status_code, 200)
+        ok_order = self.db.query(Order).filter(Order.order_ref == ok_res.json()["order_ref"]).first()
+        self.assertEqual(ok_order.discount_code, "VALID10")
+        self.assertEqual(float(ok_order.discount_amount), 350.0)
+
+        # No coupon persists None
+        plain_res = self.client.post("/api/orders", json=base_payload)
+        self.assertEqual(plain_res.status_code, 200)
+        plain_order = self.db.query(Order).filter(Order.order_ref == plain_res.json()["order_ref"]).first()
+        self.assertIsNone(plain_order.discount_code)
+
+    def test_strict_csp_and_production_cors_guardrails(self):
+        """CSP uses strict script-src 'self' with Maps frame-src intact; prod CORS fails closed."""
+        res = self.client.get("/api/perfumes")
+        self.assertEqual(res.status_code, 200)
+        csp = res.headers.get("Content-Security-Policy", "")
+        self.assertIn("script-src 'self';", csp)
+        script_directive = next(
+            (part.strip() for part in csp.split(";") if part.strip().startswith("script-src")),
+            "",
+        )
+        self.assertNotIn("'unsafe-inline'", script_directive)
+        self.assertNotIn("'unsafe-eval'", script_directive)
+        self.assertIn("frame-src 'self' https://www.google.com https://maps.google.com;", csp)
+
+        # Production CORS must reject empty, wildcard, and non-HTTPS origins
+        for bad_origins in (None, "", "   ", "*", "https://scentice.pk,*", "http://scentice.pk"):
+            with self.assertRaises(RuntimeError, msg=f"Expected RuntimeError for {bad_origins!r}"):
+                main_module.resolve_allowed_origins(bad_origins, is_production=True)
+
+        self.assertEqual(
+            main_module.resolve_allowed_origins("https://scentice.pk, https://www.scentice.pk", is_production=True),
+            ["https://scentice.pk", "https://www.scentice.pk"],
+        )
+
+    def test_post_sanitization_empty_inputs_rejected(self):
+        """Whitespace-only or HTML-only inputs fail Pydantic min_length after sanitization."""
+        order_base = {
+            "customer_name": "Valid Name",
+            "phone": "03001234567",
+            "province": "Punjab",
+            "city": "Lahore",
+            "address": "House 12, Model Town",
+            "payment_method": "COD",
+            "items": [{"perfume_id": 1, "qty": 1}],
+        }
+        self.assertEqual(
+            self.client.post("/api/orders", json={**order_base, "customer_name": "   "}).status_code,
+            422,
+        )
+        self.assertEqual(
+            self.client.post("/api/orders", json={**order_base, "customer_name": "<b></b>"}).status_code,
+            422,
+        )
+        self.assertEqual(
+            self.client.post("/api/orders", json={**order_base, "address": "<script>x</script>   "}).status_code,
+            422,
+        )
+
+        self.assertEqual(
+            self.client.post(
+                "/api/perfumes/1/reviews",
+                json={"customer_name": "<b></b>", "rating": 5, "comment": "Great scent!"},
+            ).status_code,
+            422,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/perfumes/1/reviews",
+                json={"customer_name": "Hamza", "rating": 5, "comment": "     "},
+            ).status_code,
+            422,
+        )
+
+    def test_cms_route_validation_draft_visibility_and_sitemap_escaping(self):
+        """Invalid CMS routes return 422, drafts are hidden publicly, and sitemap is valid escaped XML."""
+        import xml.etree.ElementTree as ET
+
+        self.login_as_admin()
+
+        # Invalid route with XSS characters rejected
+        bad_res = self.client.post(
+            "/api/layout",
+            json={"route": "/<script>", "page": {"title": "Bad"}, "components": []},
+        )
+        self.assertEqual(bad_res.status_code, 422)
+
+        # Create unpublished draft
+        draft_res = self.client.post(
+            "/api/layout",
+            json={
+                "route": "/draft-campaign",
+                "page": {"title": "Draft <b>Title</b>", "is_published": False},
+                "components": [],
+            },
+        )
+        self.assertEqual(draft_res.status_code, 200)
+
+        # Admin can view draft and title is sanitized
+        admin_get = self.client.get("/api/layout?route=/draft-campaign")
+        self.assertEqual(admin_get.status_code, 200)
+        self.assertEqual(admin_get.json()["page"]["title"], "Draft Title")
+        self.assertFalse(admin_get.json()["page"]["is_published"])
+
+        # Public client gets 404 on draft
+        self.client.cookies.clear()
+        pub_get = self.client.get("/api/layout?route=/draft-campaign")
+        self.assertEqual(pub_get.status_code, 404)
+
+        # Sitemap XML parses cleanly and omits unpublished drafts
+        sitemap_res = self.client.get("/sitemap.xml")
+        self.assertEqual(sitemap_res.status_code, 200)
+        ET.fromstring(sitemap_res.text)
+        self.assertNotIn("/draft-campaign", sitemap_res.text)
+
+    def test_invalid_content_length_returns_400_and_coupon_pct_cap_and_duplicate_409(self):
+        """Malformed Content-Length returns 400, >100% coupon returns 422, duplicate coupon returns 409."""
+        bad_cl = self.client.post("/api/orders", content=b"{}", headers={"Content-Length": "abc"})
+        self.assertEqual(bad_cl.status_code, 400)
+
+        neg_cl = self.client.post("/api/orders", content=b"{}", headers={"Content-Length": "-5"})
+        self.assertEqual(neg_cl.status_code, 400)
+
+        self.login_as_admin()
+        over_pct = self.client.post(
+            "/api/admin/coupons",
+            json={
+                "code": "OVER150",
+                "discount_type": "percentage",
+                "discount_value": 150,
+                "min_order_amount": 0,
+                "max_uses": 10,
+                "is_active": True,
+            },
+        )
+        self.assertEqual(over_pct.status_code, 422)
+
+        first = self.client.post(
+            "/api/admin/coupons",
+            json={
+                "code": "DUPTEST",
+                "discount_type": "percentage",
+                "discount_value": 15,
+                "min_order_amount": 0,
+                "max_uses": 10,
+                "is_active": True,
+            },
+        )
+        self.assertEqual(first.status_code, 200)
+        dup = self.client.post(
+            "/api/admin/coupons",
+            json={
+                "code": "DUPTEST",
+                "discount_type": "percentage",
+                "discount_value": 15,
+                "min_order_amount": 0,
+                "max_uses": 10,
+                "is_active": True,
+            },
+        )
+        self.assertEqual(dup.status_code, 409)
+
+        # Wildcard search escapes '%' instead of matching all perfumes
+        self.assertEqual(self.client.get("/api/perfumes/search?q=%").json(), [])
+
+        # Review pagination and SQL aggregation work cleanly
+        for i in range(3):
+            r = self.client.post(
+                "/api/perfumes/1/reviews",
+                json={"customer_name": f"User {i}", "rating": 5 if i < 2 else 2, "comment": "Lovely fragrance notes."},
+            )
+            self.assertEqual(r.status_code, 200)
+        paged = self.client.get("/api/perfumes/1/reviews?page=1&limit=2")
+        self.assertEqual(paged.status_code, 200)
+        self.assertEqual(len(paged.json()), 2)
+        catalog = self.client.get("/api/perfumes").json()
+        aura = next(p for p in catalog if p["id"] == 1)
+        self.assertEqual(aura["reviews_count"], 3)
+        self.assertEqual(aura["average_rating"], 4.0)
 
 
 if __name__ == "__main__":

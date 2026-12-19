@@ -88,7 +88,9 @@ def create_order(
 
     subtotal = Decimal("0.00")
     order_items_data = []
-    discount_code = sanitize_input(order_data.discount_code).upper() if order_data.discount_code else None
+    discount_code_input = sanitize_input(order_data.discount_code).upper() if order_data.discount_code else None
+    if discount_code_input == "":
+        discount_code_input = None
 
     try:
         # Lock requested perfume rows in deterministic sorted ID order to prevent deadlocks and stock races
@@ -133,24 +135,43 @@ def create_order(
         # Calculate shipping
         shipping = Decimal("0.00") if subtotal >= FREE_SHIPPING_THRESHOLD else SHIPPING_FEE
 
-        # --- Step 5b: Apply discount code if provided (row-locked) ---
+        # --- Step 5b: Apply discount code if provided (strict rejection + row-locked) ---
         discount_amount = Decimal("0.00")
-        if discount_code:
+        applied_discount_code = None
+        if discount_code_input:
             coupon = (
                 db.query(Coupon)
-                .filter(Coupon.code == discount_code, Coupon.is_active == True)
+                .filter(Coupon.code == discount_code_input)
                 .with_for_update()
                 .first()
             )
-            if coupon and coupon.current_uses < coupon.max_uses:
-                if not (coupon.expires_at and datetime.utcnow() > coupon.expires_at):
-                    if subtotal >= Decimal(str(coupon.min_order_amount)):
-                        if coupon.discount_type == 'percentage':
-                            discount_amount = subtotal * Decimal(str(coupon.discount_value)) / Decimal("100")
-                        else:
-                            discount_amount = Decimal(str(coupon.discount_value))
-                        discount_amount = min(discount_amount, subtotal)
-                        coupon.current_uses += 1
+            if not coupon or not coupon.is_active:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Invalid or inactive coupon code."
+                )
+            if coupon.current_uses >= coupon.max_uses:
+                raise HTTPException(
+                    status_code=422,
+                    detail="This coupon has been fully redeemed."
+                )
+            if coupon.expires_at and datetime.utcnow() > coupon.expires_at:
+                raise HTTPException(
+                    status_code=422,
+                    detail="This coupon has expired."
+                )
+            if subtotal < Decimal(str(coupon.min_order_amount)):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Minimum order of PKR {int(coupon.min_order_amount)} required for this coupon."
+                )
+            if coupon.discount_type == 'percentage':
+                discount_amount = subtotal * Decimal(str(coupon.discount_value)) / Decimal("100")
+            else:
+                discount_amount = Decimal(str(coupon.discount_value))
+            discount_amount = min(discount_amount, subtotal)
+            coupon.current_uses += 1
+            applied_discount_code = coupon.code
 
         total_payable = subtotal + shipping - discount_amount
 
@@ -175,7 +196,7 @@ def create_order(
             payment_txid=payment_txid,
             total_payable=float(total_payable),
             discount_amount=float(discount_amount),
-            discount_code=discount_code,
+            discount_code=applied_discount_code,
             status="Pending_Verify"
         )
         db.add(new_order)

@@ -13,9 +13,10 @@ from typing import Optional, List
 from decimal import Decimal
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status, Query
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
+from pydantic import BaseModel, Field, model_validator
 
-from database import get_db
+from database import get_db, IS_PRODUCTION as _DB_IS_PRODUCTION
 from models import Perfume, Collection, Order, OrderItem, Review, PageContent, Coupon
 from security import decrypt_pii, sanitize_input, verify_password, limiter
 
@@ -57,7 +58,7 @@ ADMIN_PASSWORD_HASH = _admin_password_hash
 # Token validity: 2 hours (reduced from 12h for tighter session control)
 TOKEN_EXPIRY_SECONDS = 2 * 3600
 ADMIN_COOKIE_NAME = "scentice_admin_session"
-IS_PRODUCTION = os.getenv("SCENTICE_ENV", "development").lower() == "production"
+IS_PRODUCTION = _DB_IS_PRODUCTION
 
 def generate_token(username: str) -> str:
     expiry = int(time.time()) + TOKEN_EXPIRY_SECONDS
@@ -125,8 +126,8 @@ def require_admin(session_token: Optional[str] = Cookie(None, alias=ADMIN_COOKIE
 # Schemas
 # ---------------------------------------------------------------------------
 class AdminLogin(BaseModel):
-    username: str
-    password: str
+    username: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=1, max_length=128)
 
 class PerfumeAdminCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
@@ -161,13 +162,15 @@ class OrderStatusUpdate(BaseModel):
 # Authentication endpoints
 # ---------------------------------------------------------------------------
 @router.post("/login")
-@limiter.limit("100/minute")
+@limiter.limit("5/minute")
 def login(login_data: AdminLogin, request: Request, response: Response):
     """Authenticate admin credentials and set an HttpOnly signed session cookie."""
     username = sanitize_input(login_data.username)
     password = login_data.password
-    
-    if not (username == ADMIN_USERNAME and verify_password(password, ADMIN_PASSWORD_HASH)):
+
+    username_ok = hmac.compare_digest(username, ADMIN_USERNAME)
+    password_ok = verify_password(password, ADMIN_PASSWORD_HASH)
+    if not (username_ok and password_ok):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password"
@@ -181,7 +184,7 @@ def login(login_data: AdminLogin, request: Request, response: Response):
         secure=IS_PRODUCTION,
         samesite="lax",
         max_age=TOKEN_EXPIRY_SECONDS,
-        path="/",
+        path="/api",
     )
     return {"message": "Authenticated successfully", "username": username}
 
@@ -190,7 +193,7 @@ def logout(response: Response):
     """Clear the HttpOnly admin session cookie."""
     response.delete_cookie(
         key=ADMIN_COOKIE_NAME,
-        path="/",
+        path="/api",
         httponly=True,
         secure=IS_PRODUCTION,
         samesite="lax",
@@ -310,8 +313,15 @@ def admin_delete_perfume(id: int, db: Session = Depends(get_db), admin: dict = D
     perfume = db.query(Perfume).filter(Perfume.id == id).first()
     if not perfume:
         raise HTTPException(status_code=404, detail="Perfume not found")
-    db.delete(perfume)
-    db.commit()
+    try:
+        db.delete(perfume)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete perfume referenced by existing orders."
+        )
     return {"message": f"Successfully deleted perfume {id}"}
 
 # ---------------------------------------------------------------------------
@@ -334,7 +344,11 @@ def admin_create_collection(data: CollectionAdminCreate, db: Session = Depends(g
         image_url=sanitize_input(data.image_url) if data.image_url else None
     )
     db.add(collection)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Collection with this name already exists")
     db.refresh(collection)
     return collection
 
@@ -348,7 +362,11 @@ def admin_update_collection(id: int, data: CollectionAdminCreate, db: Session = 
     collection.description = sanitize_input(data.description)
     collection.image_url = sanitize_input(data.image_url) if data.image_url else None
     
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Collection with this name already exists")
     db.refresh(collection)
     return collection
 
@@ -373,19 +391,25 @@ def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depe
     page_key = sanitize_input(page_key)
     if page_key not in ('about', 'contact', 'policies'):
         raise HTTPException(status_code=400, detail="Invalid page key")
-        
-    # Validate content_json as valid JSON
+
+    sanitized_title = sanitize_input(data.title)
+    if len(sanitized_title) < 2:
+        raise HTTPException(status_code=422, detail="Page title must be at least 2 characters.")
+
+    # Validate content_json as a valid JSON object (do not run nh3 on JSON strings to preserve '&' and URLs)
     try:
-        json.loads(data.content_json)
+        parsed_content = json.loads(data.content_json)
     except ValueError:
         raise HTTPException(status_code=400, detail="content_json must be valid JSON")
-        
+    if not isinstance(parsed_content, dict):
+        raise HTTPException(status_code=400, detail="content_json must be a JSON object")
+
     page = db.query(PageContent).filter(PageContent.page_key == page_key).first()
     if not page:
-        page = PageContent(page_key=page_key, title=data.title, content_json=data.content_json)
+        page = PageContent(page_key=page_key, title=sanitized_title, content_json=data.content_json)
         db.add(page)
     else:
-        page.title = sanitize_input(data.title)
+        page.title = sanitized_title
         page.content_json = data.content_json
         
     db.commit()
@@ -402,6 +426,12 @@ class CouponCreate(BaseModel):
     min_order_amount: float = Field(0, ge=0)
     max_uses: int = Field(100, ge=1)
     is_active: bool = True
+
+    @model_validator(mode="after")
+    def validate_percentage_cap(self):
+        if self.discount_type == "percentage" and self.discount_value > 100:
+            raise ValueError("Percentage discount cannot exceed 100.")
+        return self
 
 @router.get("/coupons")
 def admin_list_coupons(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
@@ -427,7 +457,11 @@ def admin_create_coupon(data: CouponCreate, db: Session = Depends(get_db), admin
         is_active=data.is_active
     )
     db.add(coupon)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=f"Coupon '{coupon.code}' already exists.")
     db.refresh(coupon)
     return {"message": f"Coupon '{coupon.code}' created.", "id": coupon.id}
 
@@ -495,14 +529,66 @@ def admin_list_orders(
 
 @router.put("/orders/{id}/status")
 def admin_update_order_status(id: int, data: OrderStatusUpdate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
-    order = db.query(Order).filter(Order.id == id).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-        
-    order.status = data.status
-    db.commit()
-    db.refresh(order)
-    return {"message": f"Order status updated to {data.status}"}
+    try:
+        order = db.query(Order).filter(Order.id == id).with_for_update().first()
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+        previous_status = order.status
+        next_status = data.status
+
+        # Aggregate line-item quantities by perfume_id
+        qty_by_id: dict[int, int] = {}
+        for item in order.items:
+            qty_by_id[item.perfume_id] = qty_by_id.get(item.perfume_id, 0) + item.qty
+
+        if previous_status != "Cancelled" and next_status == "Cancelled" and qty_by_id:
+            sorted_ids = sorted(qty_by_id.keys())
+            perfumes = (
+                db.query(Perfume)
+                .filter(Perfume.id.in_(sorted_ids))
+                .order_by(Perfume.id.asc())
+                .with_for_update()
+                .all()
+            )
+            for perfume in perfumes:
+                perfume.stock_quantity += qty_by_id[perfume.id]
+        elif previous_status == "Cancelled" and next_status != "Cancelled" and qty_by_id:
+            sorted_ids = sorted(qty_by_id.keys())
+            perfumes = (
+                db.query(Perfume)
+                .filter(Perfume.id.in_(sorted_ids))
+                .order_by(Perfume.id.asc())
+                .with_for_update()
+                .all()
+            )
+            perfume_map = {p.id: p for p in perfumes}
+            for pid in sorted_ids:
+                perfume = perfume_map.get(pid)
+                if not perfume:
+                    raise HTTPException(
+                        status_code=422,
+                        detail=f"Cannot reopen order: perfume with ID {pid} no longer exists."
+                    )
+                if perfume.stock_quantity < qty_by_id[pid]:
+                    raise HTTPException(
+                        status_code=422,
+                        detail=f"Cannot reopen order: insufficient stock for \"{perfume.name}\". Available: {perfume.stock_quantity}"
+                    )
+            for pid in sorted_ids:
+                perfume_map[pid].stock_quantity -= qty_by_id[pid]
+
+        order.status = next_status
+        db.commit()
+        db.refresh(order)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+    return {"message": f"Order status updated to {next_status}"}
 
 @router.delete("/orders/{id}")
 def admin_delete_order(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
