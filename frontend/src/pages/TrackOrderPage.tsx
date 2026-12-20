@@ -405,7 +405,9 @@ export function TrackOrderPage() {
                     Payment Method
                   </p>
                   <p className="mt-1 text-sm font-semibold text-ivory-ink">
-                    {orderResult.payment_method}
+                    {orderResult.payment_method === 'WHATSAPP_ONLINE'
+                      ? 'Online Payment (WhatsApp)'
+                      : orderResult.payment_method}
                   </p>
                 </div>
 
@@ -447,7 +449,7 @@ export function TrackOrderPage() {
                 Need Dispatch Assistance?
               </p>
               <p className="mt-1 text-xs text-ivory-muted">
-                Reach our Lahore concierge desk at{' '}
+                Reach our concierge desk at{' '}
                 <span className="font-mono text-ivory-ink">
                   {PAYMENT_CONFIG.supportPhone}
                 </span>{' '}
@@ -469,7 +471,7 @@ export function TrackOrderPage() {
                 to="/contact"
                 className="inline-flex items-center gap-2 rounded-lg border border-ivory-border bg-ivory-bg px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink transition-colors hover:border-gold-accent hover:text-gold-ink"
               >
-                <span>Contact &amp; Showroom</span>
+                <span>Contact Concierge</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>

@@ -4,7 +4,8 @@ POST /api/orders — Process checkout with server-side price calculation.
 GET /api/orders/verify/{reference_id} — Order status lookup.
 """
 
-from datetime import datetime
+import hashlib
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -14,7 +15,7 @@ from database import get_db
 from models import Perfume, Order, OrderItem, Coupon
 from schemas import OrderCreate, OrderResponse, OrderVerifyResponse
 from security import (
-    encrypt_pii, sanitize_input, generate_order_ref,
+    encrypt_pii, sanitize_input, generate_order_ref, hash_phone,
     validate_phone, validate_province_city, limiter
 )
 
@@ -26,7 +27,7 @@ FREE_SHIPPING_THRESHOLD = Decimal("5000.00")
 
 
 @router.post("/orders", response_model=OrderResponse)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute;10/hour")
 def create_order(
     order_data: OrderCreate,
     request: Request,
@@ -67,7 +68,7 @@ def create_order(
         )
 
     # --- Step 4: Validate payment method requirements ---
-    valid_methods = {"COD"}
+    valid_methods = {"COD", "WHATSAPP_ONLINE"}
     if payment_method not in valid_methods:
         raise HTTPException(
             status_code=422,
@@ -85,6 +86,53 @@ def create_order(
     qty_by_id = {}
     for item in order_data.items:
         qty_by_id[item.perfume_id] = qty_by_id.get(item.perfume_id, 0) + item.qty
+
+    # --- Step 5a: Compute keyed phone hash & canonical order fingerprint ---
+    phone_hash = hash_phone(phone_raw)
+    canonical_items = ",".join(
+        f"{pid}:{qty_by_id[pid]}" for pid in sorted(qty_by_id.keys())
+    )
+    order_fingerprint = hashlib.sha256(
+        f"{phone_hash}|{canonical_items}".encode("utf-8")
+    ).hexdigest()
+
+    # Duplicate guard: reject identical non-Cancelled order within 10 minutes (HTTP 409)
+    duplicate_cutoff = (datetime.utcnow() - timedelta(minutes=10)).replace(microsecond=0)
+    recent_duplicate = (
+        db.query(Order)
+        .filter(
+            Order.order_fingerprint == order_fingerprint,
+            Order.status != "Cancelled",
+            Order.created_at >= duplicate_cutoff,
+        )
+        .first()
+    )
+    if recent_duplicate:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"A matching order ({recent_duplicate.order_ref}) was already submitted within the last 10 minutes. "
+                "Please wait before ordering again or message us on WhatsApp for assistance."
+            ),
+        )
+
+    # Active order cap: reject if phone already has >= 2 active pending orders (HTTP 429)
+    active_pending_count = (
+        db.query(Order)
+        .filter(
+            Order.phone_hash == phone_hash,
+            Order.status.in_(("Pending", "Pending_Verify")),
+        )
+        .count()
+    )
+    if active_pending_count >= 2:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                "You already have 2 pending orders awaiting verification. "
+                "Please wait for confirmation or reach out to us on WhatsApp for bulk orders."
+            ),
+        )
 
     subtotal = Decimal("0.00")
     order_items_data = []
@@ -197,6 +245,8 @@ def create_order(
             total_payable=float(total_payable),
             discount_amount=float(discount_amount),
             discount_code=applied_discount_code,
+            phone_hash=phone_hash,
+            order_fingerprint=order_fingerprint,
             status="Pending_Verify"
         )
         db.add(new_order)

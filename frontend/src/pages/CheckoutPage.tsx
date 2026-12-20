@@ -38,6 +38,7 @@ import {
 import { cn, formatPKR } from '@/lib/utils';
 import type {
   OrderResponse,
+  PaymentMethod,
   ProvinceCityMap,
 } from '@/types/api';
 
@@ -47,6 +48,85 @@ interface AppliedCouponState {
   code: string;
   discountAmount: number;
   message: string;
+}
+
+interface ConfirmedOrderLineItem {
+  name: string;
+  qty: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+interface ConfirmedOrderSnapshot {
+  order: OrderResponse;
+  customerName: string;
+  phone: string;
+  province: string;
+  city: string;
+  address: string;
+  paymentMethod: PaymentMethod;
+  items: ConfirmedOrderLineItem[];
+  shippingFee: number;
+  discountAmount: number;
+  discountCode: string | null;
+  totalPayable: number;
+  whatsappUrl: string;
+}
+
+function buildOrderWhatsAppUrl(params: {
+  whatsappDigits: string;
+  orderRef: string;
+  paymentMethod: PaymentMethod;
+  customerName: string;
+  phone: string;
+  city: string;
+  province: string;
+  address: string;
+  items: ConfirmedOrderLineItem[];
+  discountAmount: number;
+  discountCode: string | null;
+  shippingFee: number;
+  totalPayable: number;
+}): string {
+  const isOnline = params.paymentMethod === 'WHATSAPP_ONLINE';
+  const header = isOnline
+    ? 'SCENTICE — Online Payment Order'
+    : 'SCENTICE — COD Order Confirmation';
+  const footer = isOnline
+    ? 'Please share your Bank / EasyPaisa / SadaPay details so I can send the payment screenshot.'
+    : 'Please confirm my Cash on Delivery order.';
+
+  const itemLines = params.items.map(
+    (item) => `• ${item.name} (50ml) × ${item.qty} — ${formatPKR(item.lineTotal)}`
+  );
+
+  const lines: string[] = [
+    header,
+    `Order Ref: ${params.orderRef}`,
+    '',
+    `Name: ${params.customerName}`,
+    `Phone: ${params.phone}`,
+    `City: ${params.city}${params.province ? `, ${params.province}` : ''}`,
+    `Address: ${params.address}`,
+    '',
+    'Items:',
+    ...itemLines,
+    '',
+  ];
+
+  if (params.discountAmount > 0) {
+    const codeSuffix = params.discountCode ? ` (${params.discountCode})` : '';
+    lines.push(`Discount${codeSuffix}: -${formatPKR(params.discountAmount)}`);
+  }
+
+  lines.push(
+    `Delivery Fee: ${params.shippingFee <= 0 ? 'FREE' : formatPKR(params.shippingFee)}`
+  );
+  lines.push(`Grand Total: ${formatPKR(params.totalPayable)}`);
+  lines.push('');
+  lines.push(footer);
+
+  return `https://wa.me/${params.whatsappDigits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 function normalizePakistaniPhone(raw: string): string {
@@ -84,6 +164,7 @@ export function CheckoutPage() {
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
 
   // Promo code state
   const initialQueryCoupon = useMemo(
@@ -99,8 +180,11 @@ export function CheckoutPage() {
   // Submission & Confirmation state
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitErrorStatus, setSubmitErrorStatus] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderResponse | null>(null);
+  const [confirmedSnapshot, setConfirmedSnapshot] = useState<ConfirmedOrderSnapshot | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const loadProvinces = useCallback(async () => {
@@ -362,7 +446,10 @@ export function CheckoutPage() {
 
   const handleSubmitOrder = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingRef.current || isSubmitting) return;
+
     setSubmitError(null);
+    setSubmitErrorStatus(null);
 
     if (!validateForm()) {
       toast.error('Please review the highlighted delivery & payment fields.');
@@ -370,57 +457,117 @@ export function CheckoutPage() {
     }
 
     const normalizedPhone = normalizePakistaniPhone(phone);
+    const trimmedName = customerName.trim();
+    const trimmedAddress = address.trim();
+    const selectedMethod: PaymentMethod = paymentMethod;
+    const itemSnapshot: ConfirmedOrderLineItem[] = items.map((item) => ({
+      name: item.name,
+      qty: item.qty,
+      unitPrice: item.price,
+      lineTotal: item.price * item.qty,
+    }));
+    const shippingSnapshot = shippingFee;
+    const discountCodeSnapshot = appliedCoupon?.code ?? null;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     try {
       const response = await createOrder({
-        customer_name: customerName.trim(),
+        customer_name: trimmedName,
         phone: normalizedPhone,
         province,
         city,
-        address: address.trim(),
-        payment_method: 'COD',
+        address: trimmedAddress,
+        payment_method: selectedMethod,
         payment_txid: null,
-        discount_code: appliedCoupon?.code ?? null,
+        discount_code: discountCodeSnapshot,
         items: items.map((item) => ({
           perfume_id: item.id,
           qty: item.qty,
         })),
       });
 
+      const waDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '') || '923161744253';
+      const whatsappUrl = buildOrderWhatsAppUrl({
+        whatsappDigits: waDigits,
+        orderRef: response.order_ref,
+        paymentMethod: selectedMethod,
+        customerName: trimmedName,
+        phone: normalizedPhone,
+        city,
+        province,
+        address: trimmedAddress,
+        items: itemSnapshot,
+        discountAmount: response.discount_amount,
+        discountCode: discountCodeSnapshot,
+        shippingFee: shippingSnapshot,
+        totalPayable: response.total_payable,
+      });
+
+      const snapshot: ConfirmedOrderSnapshot = {
+        order: response,
+        customerName: trimmedName,
+        phone: normalizedPhone,
+        province,
+        city,
+        address: trimmedAddress,
+        paymentMethod: selectedMethod,
+        items: itemSnapshot,
+        shippingFee: shippingSnapshot,
+        discountAmount: response.discount_amount,
+        discountCode: discountCodeSnapshot,
+        totalPayable: response.total_payable,
+        whatsappUrl,
+      };
+
       setConfirmedOrder(response);
+      setConfirmedSnapshot(snapshot);
       clearCart();
       toast.success(`Order ${response.order_ref} confirmed!`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (selectedMethod === 'WHATSAPP_ONLINE') {
+        const openedUrl = safeUrl(whatsappUrl);
+        if (openedUrl) {
+          window.open(openedUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
     } catch (err) {
+      const status = err instanceof ApiError ? err.status : null;
       const message =
         err instanceof ApiError
           ? err.message
           : 'Unable to complete your order right now. Please try again.';
+      setSubmitErrorStatus(status);
       setSubmitError(message);
       toast.error(message);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const whatsappDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '');
+  const whatsappDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '') || '923161744253';
   const whatsappHref =
     safeUrl(`https://wa.me/${whatsappDigits}`, { fallback: '#' }) || '#';
-  const onlinePaymentWhatsappHref =
-    safeUrl(PAYMENT_CONFIG.onlinePaymentWhatsappUrl, { fallback: '#' }) || '#';
 
   // -------------------------------------------------------------------------
   // State 1: Order Confirmation Dossier
   // -------------------------------------------------------------------------
   if (confirmedOrder) {
+    const isOnlinePayment = confirmedOrder.payment_method === 'WHATSAPP_ONLINE';
+    const orderWhatsappHref =
+      safeUrl(confirmedSnapshot?.whatsappUrl, { fallback: whatsappHref }) ||
+      whatsappHref;
+
     return (
       <section className="surface-ivory min-h-[75vh] bg-ivory-bg px-5 py-16 text-ivory-ink md:px-8 lg:px-20">
         <div className="mx-auto max-w-3xl rounded-2xl border border-ivory-border bg-ivory-elevated p-6 sm:p-12">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-border pb-6">
             <p className="eyebrow-label flex items-center gap-2 text-gold-ink">
               <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              <span>Order Confirmed</span>
+              <span>{isOnlinePayment ? 'Order Reserved — Awaiting Payment' : 'Order Confirmed'}</span>
             </p>
             <span className="rounded-full border border-amber-700/30 bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">
               {confirmedOrder.status.replace('_', ' ')}
@@ -431,11 +578,35 @@ export function CheckoutPage() {
             Thank You, {confirmedOrder.customer_name}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ivory-muted">
-            {confirmedOrder.message}
+            {isOnlinePayment
+              ? `Your order and stock are reserved under ${confirmedOrder.order_ref}. Message us on WhatsApp below to receive our Bank / EasyPaisa / SadaPay details and send your payment screenshot.`
+              : confirmedOrder.message}
           </p>
 
+          {/* Primary WhatsApp CTA */}
+          <div className="mt-6">
+            <a
+              href={orderWhatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-[#15803D] px-6 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#166534]"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {isOnlinePayment
+                  ? 'Send Order & Get Payment Details on WhatsApp'
+                  : 'Confirm Order on WhatsApp'}
+              </span>
+            </a>
+            {isOnlinePayment ? (
+              <p className="mt-2 text-center text-[11px] text-ivory-muted">
+                If WhatsApp did not open automatically (e.g. popup blocker), tap the button above.
+              </p>
+            ) : null}
+          </div>
+
           {/* Highlighted Order Reference Card */}
-          <div className="mt-8 rounded-xl border border-gold-accent/45 bg-ivory-surface p-6">
+          <div className="mt-6 rounded-xl border border-gold-accent/45 bg-ivory-surface p-6">
             <p className="eyebrow-label text-gold-ink">
               Official Order Reference
             </p>
@@ -478,7 +649,7 @@ export function CheckoutPage() {
                 Payment Method
               </dt>
               <dd className="mt-1 font-medium text-ivory-ink">
-                {confirmedOrder.payment_method}
+                {isOnlinePayment ? 'Online Payment (WhatsApp)' : 'Cash on Delivery (COD)'}
               </dd>
             </div>
             <div>
@@ -514,9 +685,9 @@ export function CheckoutPage() {
               aria-hidden="true"
             />
             <p>
-              Our dispatch team verifies Cash on Delivery requests via call or
-              WhatsApp ({PAYMENT_CONFIG.supportPhone}) prior to courier handoff.
-              Major cities (Lahore, Karachi, Islamabad) deliver in 2–4 working days.
+              {isOnlinePayment
+                ? `Once you share your payment screenshot on WhatsApp (${PAYMENT_CONFIG.supportPhone}), our concierge verifies your transfer and marks your order for dispatch. Major cities deliver in 2–4 working days.`
+                : `Our dispatch team verifies Cash on Delivery requests via call or WhatsApp (${PAYMENT_CONFIG.supportPhone}) prior to courier handoff. Major cities (Karachi, Lahore, Islamabad) deliver in 2–4 working days.`}
             </p>
           </div>
 
@@ -645,12 +816,21 @@ export function CheckoutPage() {
             {submitError ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-xl border border-red-700/35 bg-red-50 p-4 text-xs leading-relaxed text-red-800"
+                className={cn(
+                  'flex items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed',
+                  submitErrorStatus === 409 || submitErrorStatus === 429
+                    ? 'border-amber-700/40 bg-amber-50 text-amber-900'
+                    : 'border-red-700/35 bg-red-50 text-red-800'
+                )}
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold uppercase tracking-[0.14em]">
-                    Order Could Not Be Placed
+                    {submitErrorStatus === 409
+                      ? 'Duplicate Order Detected'
+                      : submitErrorStatus === 429
+                        ? 'Order Limit Reached'
+                        : 'Order Could Not Be Placed'}
                   </p>
                   <p className="mt-1">{submitError}</p>
                 </div>
@@ -879,73 +1059,123 @@ export function CheckoutPage() {
                   2. Payment Method
                 </h2>
                 <p className="mt-1 text-xs text-ivory-muted">
-                  Cash on Delivery is selected for checkout. Prefer online
-                  payment? Reach our team directly on WhatsApp.
+                  Choose Cash on Delivery or reserve your order and complete
+                  online payment via WhatsApp.
                 </p>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {/* Selected COD Method */}
-                <div className="flex flex-col justify-between rounded-xl border border-gold-ink bg-ivory-surface p-5">
+              <div
+                role="radiogroup"
+                aria-label="Select payment method"
+                className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2"
+              >
+                {/* Cash on Delivery (COD) */}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={paymentMethod === 'COD'}
+                  onClick={() => setPaymentMethod('COD')}
+                  className={cn(
+                    'flex flex-col justify-between rounded-xl border p-5 text-left transition-colors',
+                    paymentMethod === 'COD'
+                      ? 'border-gold-ink bg-ivory-surface ring-1 ring-gold-ink/30'
+                      : 'border-ivory-border bg-ivory-bg hover:border-gold-accent'
+                  )}
+                >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-gold-ink bg-gold-ink text-white">
-                          <Check className="h-3 w-3" aria-hidden="true" />
+                        <span
+                          className={cn(
+                            'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                            paymentMethod === 'COD'
+                              ? 'border-gold-ink bg-gold-ink text-white'
+                              : 'border-ivory-muted/50 bg-ivory-elevated'
+                          )}
+                        >
+                          {paymentMethod === 'COD' ? (
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          ) : null}
                         </span>
-                        <Truck className="h-4 w-4 text-gold-ink" aria-hidden="true" />
+                        <Truck className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden="true" />
                         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
                           Cash on Delivery (COD)
                         </span>
                       </div>
-                      <span className="rounded-full border border-gold-ink/30 bg-ivory-elevated px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-ink">
-                        Selected
-                      </span>
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-ivory-muted">
                       Pay in cash to our courier partner upon arrival. No
                       advance payment required.
                     </p>
                   </div>
-                </div>
+                </button>
 
-                {/* Online Payment via WhatsApp Info Card */}
-                <div className="flex flex-col justify-between gap-4 rounded-xl border border-ivory-border bg-ivory-bg p-5">
+                {/* Online Payment (Bank / EasyPaisa / SadaPay via WhatsApp) */}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={paymentMethod === 'WHATSAPP_ONLINE'}
+                  onClick={() => setPaymentMethod('WHATSAPP_ONLINE')}
+                  className={cn(
+                    'flex flex-col justify-between rounded-xl border p-5 text-left transition-colors',
+                    paymentMethod === 'WHATSAPP_ONLINE'
+                      ? 'border-[#15803D] bg-emerald-50/50 ring-1 ring-[#15803D]/25'
+                      : 'border-ivory-border bg-ivory-bg hover:border-[#15803D]/60'
+                  )}
+                >
                   <div>
-                    <div className="flex items-center gap-2.5">
-                      <MessageCircle
-                        className="h-4 w-4 shrink-0 text-[#15803D]"
-                        aria-hidden="true"
-                      />
-                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
-                        Online Payment via WhatsApp
-                      </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={cn(
+                            'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                            paymentMethod === 'WHATSAPP_ONLINE'
+                              ? 'border-[#15803D] bg-[#15803D] text-white'
+                              : 'border-ivory-muted/50 bg-ivory-elevated'
+                          )}
+                        >
+                          {paymentMethod === 'WHATSAPP_ONLINE' ? (
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          ) : null}
+                        </span>
+                        <MessageCircle
+                          className="h-4 w-4 shrink-0 text-[#15803D]"
+                          aria-hidden="true"
+                        />
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
+                          Online Payment
+                        </span>
+                      </div>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-ivory-muted">
-                      Prefer to pay online? Contact our concierge on WhatsApp and
-                      we will assist you directly with online payment for your
-                      order.
+                    <p className="mt-3 text-xs leading-relaxed text-ivory-muted">
+                      Bank / EasyPaisa / SadaPay via WhatsApp. We reserve your
+                      order &amp; stock immediately and share account details in
+                      chat.
                     </p>
                   </div>
-
-                  <a
-                    href={onlinePaymentWhatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#15803D] px-4 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-[#166534]"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Pay Online on WhatsApp</span>
-                  </a>
-                </div>
+                </button>
               </div>
 
               <div className="mt-4 rounded-xl border border-ivory-border bg-ivory-surface/70 p-4 text-xs leading-relaxed text-ivory-muted">
-                <strong className="font-semibold text-ivory-ink">
-                  Cash on Delivery Protocol:
-                </strong>{' '}
-                Keep exact PKR change ready upon courier arrival; a quick
-                verification call or WhatsApp message may precede dispatch.
+                {paymentMethod === 'WHATSAPP_ONLINE' ? (
+                  <>
+                    <strong className="font-semibold text-ivory-ink">
+                      Online Payment Protocol:
+                    </strong>{' '}
+                    Submitting saves your order with an official reference and
+                    opens WhatsApp with your itemized cart so our concierge can
+                    share Bank / EasyPaisa / SadaPay details for your payment
+                    screenshot.
+                  </>
+                ) : (
+                  <>
+                    <strong className="font-semibold text-ivory-ink">
+                      Cash on Delivery Protocol:
+                    </strong>{' '}
+                    Keep exact PKR change ready upon courier arrival; a quick
+                    verification call or WhatsApp message may precede dispatch.
+                  </>
+                )}
               </div>
             </div>
 
@@ -957,16 +1187,30 @@ export function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || provincesLoading || totalBottles > MAX_CART_BOTTLES}
-                className="flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-ivory-ink px-6 text-xs font-semibold uppercase tracking-[0.2em] tabular-nums text-ivory-bg transition-colors hover:bg-gold-ink disabled:cursor-not-allowed disabled:opacity-50"
+                className={cn(
+                  'flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 text-xs font-semibold uppercase tracking-[0.2em] tabular-nums text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                  paymentMethod === 'WHATSAPP_ONLINE'
+                    ? 'bg-[#15803D] hover:bg-[#166534]'
+                    : 'bg-ivory-ink text-ivory-bg hover:bg-gold-ink'
+                )}
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Confirming Order...</span>
+                    <span>
+                      {paymentMethod === 'WHATSAPP_ONLINE'
+                        ? 'Reserving Order...'
+                        : 'Confirming Order...'}
+                    </span>
+                  </>
+                ) : paymentMethod === 'WHATSAPP_ONLINE' ? (
+                  <>
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Place Order &amp; Pay via WhatsApp &bull; {formatPKR(estimatedTotal)}</span>
                   </>
                 ) : (
                   <>
-                    <span>Place Order &bull; {formatPKR(estimatedTotal)}</span>
+                    <span>Place COD Order &bull; {formatPKR(estimatedTotal)}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </>
                 )}

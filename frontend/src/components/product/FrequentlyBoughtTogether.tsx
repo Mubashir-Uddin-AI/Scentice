@@ -59,7 +59,7 @@ export function FrequentlyBoughtTogether({
   const complementaryPerfume = useMemo(() => {
     const valid = candidates.filter((item) => item.id !== currentPerfume.id);
     if (valid.length === 0) return null;
-    return valid.find((item) => item.stock_quantity > 0) ?? valid[0];
+    return valid.find((item) => item.in_stock) ?? valid[0];
   }, [candidates, currentPerfume.id]);
 
   if (isLoading) {
@@ -97,7 +97,7 @@ export function FrequentlyBoughtTogether({
     Number(currentPerfume.price_pkr) + Number(complementaryPerfume.price_pkr);
   const qualifiesFreeShipping = combinedPrice >= freeShippingThreshold;
   const isDuoUnavailable =
-    currentPerfume.stock_quantity <= 0 || complementaryPerfume.stock_quantity <= 0;
+    !currentPerfume.in_stock || !complementaryPerfume.in_stock;
 
   const handleAddDuo = () => {
     if (isDuoUnavailable) return;
@@ -111,7 +111,7 @@ export function FrequentlyBoughtTogether({
             image_url: currentImage,
             scent_group: currentPerfume.scent_group,
             intensity: currentPerfume.intensity,
-            stock_quantity: currentPerfume.stock_quantity,
+            in_stock: currentPerfume.in_stock,
           },
           qty: 1,
         },
@@ -123,7 +123,7 @@ export function FrequentlyBoughtTogether({
             image_url: partnerImage,
             scent_group: complementaryPerfume.scent_group,
             intensity: complementaryPerfume.intensity,
-            stock_quantity: complementaryPerfume.stock_quantity,
+            in_stock: complementaryPerfume.in_stock,
           },
           qty: 1,
         },

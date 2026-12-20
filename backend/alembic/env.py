@@ -24,6 +24,7 @@ from models import (  # noqa: E402, F401
     PageComponent,
     NavigationLink,
     DesignToken,
+    ContactMessage,
 )
 
 # Alembic Config object providing access to values within alembic.ini

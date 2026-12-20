@@ -38,9 +38,9 @@ import {
 import { STATIC_IMAGE_ASSETS } from '@/lib/metadata';
 import { cn, formatPKR } from '@/lib/utils';
 import type {
+  AdminPerfumeResponse,
   CollectionResponse,
   PerfumeAdminCreate,
-  PerfumeResponse,
 } from '@/types/api';
 
 export interface AdminInventoryTabProps {
@@ -88,7 +88,7 @@ const INITIAL_FORM_STATE: PerfumeFormState = {
   image_url_3: '',
 };
 
-function toFormState(perfume: PerfumeResponse): PerfumeFormState {
+function toFormState(perfume: AdminPerfumeResponse): PerfumeFormState {
   return {
     name: perfume.name,
     scent_group: perfume.scent_group,
@@ -213,7 +213,7 @@ export function AdminInventoryTab({
   onSessionExpired,
 }: AdminInventoryTabProps) {
   const toast = useToast();
-  const [perfumes, setPerfumes] = useState<PerfumeResponse[]>([]);
+  const [perfumes, setPerfumes] = useState<AdminPerfumeResponse[]>([]);
   const [collections, setCollections] = useState<CollectionResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -222,14 +222,14 @@ export function AdminInventoryTab({
   const [scentFilter, setScentFilter] = useState('ALL');
 
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingPerfume, setEditingPerfume] = useState<PerfumeResponse | null>(
+  const [editingPerfume, setEditingPerfume] = useState<AdminPerfumeResponse | null>(
     null
   );
   const [formState, setFormState] = useState<PerfumeFormState>(INITIAL_FORM_STATE);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
-  const [deleteTarget, setDeleteTarget] = useState<PerfumeResponse | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminPerfumeResponse | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -296,7 +296,7 @@ export function AdminInventoryTab({
     setIsFormOpen(true);
   };
 
-  const openEditModal = (perfume: PerfumeResponse) => {
+  const openEditModal = (perfume: AdminPerfumeResponse) => {
     setEditingPerfume(perfume);
     setFormState(toFormState(perfume));
     setFormErrors({});

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Clock,
   Layers,
+  Mail,
   MessageSquare,
   Package,
   RefreshCw,
@@ -23,6 +24,7 @@ export type AdminModuleTab =
   | 'collections'
   | 'coupons'
   | 'reviews'
+  | 'messages'
   | 'cms';
 
 export interface AdminOverviewTabProps {
@@ -156,7 +158,7 @@ export function AdminOverviewTab({
               {stats?.orders_count ?? 0}
             </p>
             <p className="mt-2 text-xs text-ivory-muted">
-              Nationwide Cash on Delivery orders
+              Nationwide COD &amp; Online WhatsApp orders
             </p>
           </article>
 
@@ -290,7 +292,7 @@ export function AdminOverviewTab({
         </div>
 
         {/* Secondary Shortcuts */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <button
             type="button"
             onClick={() => onNavigateTab('collections')}
@@ -326,6 +328,18 @@ export function AdminOverviewTab({
                 aria-hidden="true"
               />
               Moderation
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 text-ivory-muted" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('messages')}
+            className="flex items-center justify-between rounded-xl border border-ivory-border bg-ivory-surface px-4 py-3 text-left transition-colors hover:border-gold-accent hover:bg-ivory-elevated"
+          >
+            <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-ink">
+              <Mail className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
+              Messages
             </span>
             <ArrowRight className="h-3.5 w-3.5 text-ivory-muted" aria-hidden="true" />
           </button>

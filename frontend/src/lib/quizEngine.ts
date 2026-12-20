@@ -561,7 +561,7 @@ function evaluatePerfume(
     projectionEval.points;
 
   // Prefer in-stock items on close/tied matches without overwhelming a genuine scent mismatch
-  const stockAdjustment = perfume.stock_quantity > 0 ? 3 : -3;
+  const stockAdjustment = perfume.in_stock ? 3 : -3;
   const rankingScore = fitScore + stockAdjustment;
 
   const rawReasons = [
@@ -592,8 +592,8 @@ function compareCandidates(a: EvaluatedCandidate, b: EvaluatedCandidate): number
   if (b.rankingScore !== a.rankingScore) {
     return b.rankingScore - a.rankingScore;
   }
-  const aInStock = a.perfume.stock_quantity > 0 ? 1 : 0;
-  const bInStock = b.perfume.stock_quantity > 0 ? 1 : 0;
+  const aInStock = a.perfume.in_stock ? 1 : 0;
+  const bInStock = b.perfume.in_stock ? 1 : 0;
   if (bInStock !== aInStock) {
     return bInStock - aInStock;
   }
@@ -606,9 +606,6 @@ function compareCandidates(a: EvaluatedCandidate, b: EvaluatedCandidate): number
   const bRating = Number(b.perfume.average_rating ?? 0);
   if (bRating !== aRating) {
     return bRating - aRating;
-  }
-  if (b.perfume.stock_quantity !== a.perfume.stock_quantity) {
-    return b.perfume.stock_quantity - a.perfume.stock_quantity;
   }
   return a.perfume.id - b.perfume.id;
 }
@@ -655,8 +652,8 @@ function buildComplementaryPair(
 
   // Companion 1: Best-scoring wardrobe runner-up (preferring in-stock and subtle scent variation if close)
   const sortedForCompanionOne = [...remaining].sort((a, b) => {
-    const aStock = a.perfume.stock_quantity > 0 ? 6 : -12;
-    const bStock = b.perfume.stock_quantity > 0 ? 6 : -12;
+    const aStock = a.perfume.in_stock ? 6 : -12;
+    const bStock = b.perfume.in_stock ? 6 : -12;
     const aDiversity = a.perfume.scent_group !== primary.perfume.scent_group ? 4 : 0;
     const bDiversity = b.perfume.scent_group !== primary.perfume.scent_group ? 4 : 0;
     const diff = b.fitScore + bStock + bDiversity - (a.fitScore + aStock + aDiversity);
@@ -708,8 +705,8 @@ function buildComplementaryPair(
       : isEveningOrWinterProfile(b)
         ? 30
         : 0;
-    const aStock = a.perfume.stock_quantity > 0 ? 8 : -15;
-    const bStock = b.perfume.stock_quantity > 0 ? 8 : -15;
+    const aStock = a.perfume.in_stock ? 8 : -15;
+    const bStock = b.perfume.in_stock ? 8 : -15;
     const aDistinctGroup =
       a.perfume.scent_group !== primary.perfume.scent_group &&
       a.perfume.scent_group !== companionOne.perfume.scent_group

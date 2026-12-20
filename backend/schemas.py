@@ -30,13 +30,18 @@ class PerfumeResponse(BaseModel):
     image_url_3: Optional[str] = None
     longevity_rating: int
     sillage_rating: int
-    stock_quantity: int = 50
+    in_stock: bool = True
     collection_id: Optional[int] = None
     average_rating: Optional[float] = 0.0
     reviews_count: Optional[int] = 0
 
     class Config:
         from_attributes = True
+
+
+class AdminPerfumeResponse(PerfumeResponse):
+    """Admin response model including exact inventory count."""
+    stock_quantity: int = 50
 
 
 class CollectionResponse(BaseModel):
@@ -115,7 +120,7 @@ class OrderCreate(BaseModel):
     province: str = Field(..., min_length=2, max_length=50)
     city: str = Field(..., min_length=2, max_length=50)
     address: str = Field(..., min_length=5, max_length=500)
-    payment_method: str = Field(..., pattern=r'^COD$')
+    payment_method: str = Field(..., pattern=r'^(COD|WHATSAPP_ONLINE)$')
     payment_txid: Optional[str] = Field(None, max_length=100)
     discount_code: Optional[str] = Field(None, max_length=50)
     items: List[OrderItemCreate] = Field(..., min_length=1)
@@ -221,3 +226,61 @@ class CouponValidateResponse(BaseModel):
     discount_value: Optional[float] = None
     discount_amount: Optional[float] = None
     message: str
+
+
+# ---------------------------------------------------------------------------
+# Contact Message Schemas
+# ---------------------------------------------------------------------------
+
+CONTACT_REASONS = (
+    "Order Inquiry",
+    "Bulk / Gift Order",
+    "Fragrance Recommendation",
+    "Return / Exchange",
+    "Other",
+)
+
+
+class ContactMessageCreate(BaseModel):
+    """Request payload for submitting a customer inquiry via POST /api/contact."""
+    name: str = Field(..., min_length=2, max_length=100)
+    contact_info: str = Field(..., min_length=5, max_length=150)
+    reason: str = Field(..., min_length=2, max_length=100)
+    message: str = Field(..., min_length=10, max_length=1000)
+
+    @field_validator("name", "contact_info", "reason", "message", mode="before")
+    @classmethod
+    def sanitize_contact_fields(cls, v):
+        if isinstance(v, str):
+            return sanitize_input(v)
+        return v
+
+    @field_validator("reason")
+    @classmethod
+    def validate_contact_reason(cls, v):
+        if v not in CONTACT_REASONS:
+            raise ValueError(
+                f"Invalid reason for contact. Must be one of: {', '.join(CONTACT_REASONS)}"
+            )
+        return v
+
+
+class ContactMessageResponse(BaseModel):
+    """Response model for saved customer contact messages."""
+    id: int
+    name: str
+    contact_info: str
+    reason: str
+    message: str
+    is_read: bool
+    created_at: str
+
+    class Config:
+        from_attributes = True
+
+    @field_validator("created_at", mode="before")
+    @classmethod
+    def serialize_datetime(cls, v):
+        if hasattr(v, "isoformat"):
+            return v.isoformat()
+        return str(v)

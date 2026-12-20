@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Mail,
   MessageSquare,
   Package,
   RotateCcw,
@@ -20,6 +21,7 @@ import { AdminCmsTab } from '@/components/admin/AdminCmsTab';
 import { AdminCollectionsTab } from '@/components/admin/AdminCollectionsTab';
 import { AdminCouponsTab } from '@/components/admin/AdminCouponsTab';
 import { AdminInventoryTab } from '@/components/admin/AdminInventoryTab';
+import { AdminMessagesTab } from '@/components/admin/AdminMessagesTab';
 import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
 import {
   AdminOverviewTab,
@@ -76,6 +78,12 @@ const ADMIN_MODULES: ReadonlyArray<AdminNavItem> = [
     label: 'Review Moderation',
     description: 'Customer ratings & cleanup',
     icon: MessageSquare,
+  },
+  {
+    id: 'messages',
+    label: 'Messages',
+    description: 'Customer contact inquiries',
+    icon: Mail,
   },
   {
     id: 'cms',
@@ -589,6 +597,9 @@ export function AdminPage() {
             ) : null}
             {activeTab === 'reviews' ? (
               <AdminReviewsTab onSessionExpired={handleSessionExpired} />
+            ) : null}
+            {activeTab === 'messages' ? (
+              <AdminMessagesTab onSessionExpired={handleSessionExpired} />
             ) : null}
             {activeTab === 'cms' ? (
               <AdminCmsTab onSessionExpired={handleSessionExpired} />

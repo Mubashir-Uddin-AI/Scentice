@@ -73,6 +73,10 @@ class Perfume(Base):
     def reviews_count(self):
         return len(self.reviews)
 
+    @property
+    def in_stock(self) -> bool:
+        return (self.stock_quantity or 0) > 0
+
 
 class Review(Base):
     """Product Reviews — customer ratings and feedback for specific perfumes."""
@@ -121,6 +125,8 @@ class Order(Base):
     total_payable = Column(DECIMAL(10, 2), nullable=False)
     discount_amount = Column(DECIMAL(10, 2), nullable=False, default=0)
     discount_code = Column(String(50), nullable=True)
+    phone_hash = Column(String(64), nullable=True, index=True)
+    order_fingerprint = Column(String(64), nullable=True, index=True)
     status = Column(String(50), nullable=False, default="Pending_Verify")
     created_at = Column(TIMESTAMP, server_default=func.now())
 
@@ -256,3 +262,19 @@ class DesignToken(Base):
 
     def __repr__(self):
         return f"<DesignToken(id={self.id}, key='{self.token_key}', value='{self.token_value}')>"
+
+
+class ContactMessage(Base):
+    """Customer Contact Inquiries submitted via POST /api/contact."""
+    __tablename__ = "contact_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(100), nullable=False)
+    contact_info = Column(String(150), nullable=False)
+    reason = Column(String(100), nullable=False)
+    message = Column(Text, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+    def __repr__(self):
+        return f"<ContactMessage(id={self.id}, name='{self.name}', is_read={self.is_read})>"

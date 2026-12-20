@@ -18,6 +18,9 @@ import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { QuizPage } from '@/pages/QuizPage';
 import { TrackOrderPage } from '@/pages/TrackOrderPage';
 
+const rawAdminPath = (import.meta.env.VITE_ADMIN_PATH || '/scentice-ops-7x9k').trim();
+const ADMIN_PATH = rawAdminPath.startsWith('/') ? rawAdminPath : `/${rawAdminPath}`;
+
 function ScrollManager() {
   const { pathname, hash } = useLocation();
 
@@ -69,7 +72,7 @@ function AppShell() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/policies" element={<PoliciesPage />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path={ADMIN_PATH} element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

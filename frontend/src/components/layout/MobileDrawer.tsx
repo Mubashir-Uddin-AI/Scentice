@@ -24,7 +24,7 @@ const MOBILE_NAV_LINKS: ReadonlyArray<MobileNavItem> = [
   { label: 'Our Story', to: '/#story', subtitle: 'Heritage & Craftsmanship' },
   { label: 'Track Order', to: '/track-order', subtitle: 'Live Dispatch Status' },
   { label: 'About House', to: '/about', subtitle: 'House Manifesto' },
-  { label: 'Contact', to: '/contact', subtitle: 'Lahore Showroom & Support' },
+  { label: 'Contact', to: '/contact', subtitle: 'Client Concierge & Support' },
 ];
 
 export interface MobileDrawerProps {

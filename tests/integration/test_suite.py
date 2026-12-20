@@ -50,7 +50,7 @@ import main as main_module
 from main import app
 from database import SessionLocal, Base, engine
 from models import (
-    Perfume, Collection, Review, Order, OrderItem, Coupon,
+    Perfume, Collection, Review, Order, OrderItem, Coupon, ContactMessage,
     Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken, PageContent
 )
 import routes.admin as admin_routes
@@ -83,7 +83,9 @@ class ScenticeTestSuite(unittest.TestCase):
 
     def setUp(self):
         self.client.cookies.clear()
+        admin_routes.reset_login_lockout()
         self.db = SessionLocal()
+        self.db.query(ContactMessage).delete()
         self.db.query(Review).delete()
         self.db.query(OrderItem).delete()
         self.db.query(Order).delete()
@@ -893,17 +895,23 @@ class ScenticeTestSuite(unittest.TestCase):
 
             expected_tables = {
                 "collections", "perfumes", "reviews", "page_contents",
-                "orders", "order_items", "coupons", "pages",
+                "orders", "order_items", "coupons", "contact_messages", "pages",
                 "components_registry", "page_components", "navigation_links",
                 "design_tokens", "alembic_version",
             }
             self.assertTrue(expected_tables.issubset(tables), f"Missing tables: {expected_tables - tables}")
-            self.assertEqual(version, "0002_add_perfume_description")
+            self.assertEqual(version, "0003_order_dedup_and_contact_messages")
 
             conn2 = sqlite3.connect(str(tmp_db))
             perfume_cols = {row[1] for row in conn2.execute("PRAGMA table_info(perfumes)").fetchall()}
+            order_cols = {row[1] for row in conn2.execute("PRAGMA table_info(orders)").fetchall()}
+            order_indexes = {row[1] for row in conn2.execute("PRAGMA index_list(orders)").fetchall()}
             conn2.close()
             self.assertIn("description", perfume_cols)
+            self.assertIn("phone_hash", order_cols)
+            self.assertIn("order_fingerprint", order_cols)
+            self.assertIn("ix_orders_phone_hash", order_indexes)
+            self.assertIn("ix_orders_order_fingerprint", order_indexes)
 
             # Run seed_database() twice and verify non-destructive idempotency
             seed_script = (
@@ -1121,14 +1129,14 @@ class ScenticeTestSuite(unittest.TestCase):
         self.assertEqual(ok_order.discount_code, "VALID10")
         self.assertEqual(float(ok_order.discount_amount), 350.0)
 
-        # No coupon persists None
-        plain_res = self.client.post("/api/orders", json=base_payload)
+        # No coupon persists None (distinct phone avoids 10-minute duplicate order guard)
+        plain_res = self.client.post("/api/orders", json={**base_payload, "phone": "03007654321"})
         self.assertEqual(plain_res.status_code, 200)
         plain_order = self.db.query(Order).filter(Order.order_ref == plain_res.json()["order_ref"]).first()
         self.assertIsNone(plain_order.discount_code)
 
     def test_strict_csp_and_production_cors_guardrails(self):
-        """CSP uses strict script-src 'self' with Maps frame-src intact; prod CORS fails closed."""
+        """CSP uses strict script-src 'self' without Google Maps frame-src; prod CORS fails closed."""
         res = self.client.get("/api/perfumes")
         self.assertEqual(res.status_code, 200)
         csp = res.headers.get("Content-Security-Policy", "")
@@ -1139,7 +1147,9 @@ class ScenticeTestSuite(unittest.TestCase):
         )
         self.assertNotIn("'unsafe-inline'", script_directive)
         self.assertNotIn("'unsafe-eval'", script_directive)
-        self.assertIn("frame-src 'self' https://www.google.com https://maps.google.com;", csp)
+        self.assertIn("frame-src 'self';", csp)
+        self.assertNotIn("maps.google.com", csp)
+        self.assertNotIn("www.google.com", csp)
 
         # Production CORS must reject empty, wildcard, and non-HTTPS origins
         for bad_origins in (None, "", "   ", "*", "https://scentice.pk,*", "http://scentice.pk"):
@@ -1295,6 +1305,281 @@ class ScenticeTestSuite(unittest.TestCase):
         aura = next(p for p in catalog if p["id"] == 1)
         self.assertEqual(aura["reviews_count"], 3)
         self.assertEqual(aura["average_rating"], 4.0)
+
+    # -----------------------------------------------------------------------
+    # 8. Security, Stock Hiding, Lockout, Dedup, Online Payment & Contact Tests
+    # -----------------------------------------------------------------------
+
+    def test_public_catalog_hides_stock_quantity_and_admin_exposes_it(self):
+        """Public perfume APIs expose in_stock (no stock_quantity/low_stock); admin API exposes stock_quantity."""
+        p2 = self.db.query(Perfume).filter(Perfume.id == 2).first()
+        p2.stock_quantity = 0
+        self.db.commit()
+
+        catalog_res = self.client.get("/api/perfumes")
+        self.assertEqual(catalog_res.status_code, 200)
+        by_id = {p["id"]: p for p in catalog_res.json()}
+        for item in by_id.values():
+            self.assertNotIn("stock_quantity", item)
+            self.assertNotIn("low_stock", item)
+            self.assertIn("in_stock", item)
+        self.assertIs(by_id[1]["in_stock"], True)
+        self.assertIs(by_id[2]["in_stock"], False)
+
+        search_res = self.client.get("/api/perfumes/search?q=Aura")
+        self.assertEqual(search_res.status_code, 200)
+        self.assertEqual(len(search_res.json()), 1)
+        self.assertNotIn("stock_quantity", search_res.json()[0])
+        self.assertNotIn("low_stock", search_res.json()[0])
+        self.assertIs(search_res.json()[0]["in_stock"], True)
+
+        related_res = self.client.get("/api/perfumes/1/related")
+        self.assertEqual(related_res.status_code, 200)
+        for item in related_res.json():
+            self.assertNotIn("stock_quantity", item)
+            self.assertNotIn("low_stock", item)
+            self.assertIn("in_stock", item)
+
+        self.login_as_admin()
+        admin_res = self.client.get("/api/admin/perfumes")
+        self.assertEqual(admin_res.status_code, 200)
+        admin_by_id = {p["id"]: p for p in admin_res.json()}
+        self.assertEqual(admin_by_id[1]["stock_quantity"], 50)
+        self.assertIs(admin_by_id[1]["in_stock"], True)
+        self.assertEqual(admin_by_id[2]["stock_quantity"], 0)
+        self.assertIs(admin_by_id[2]["in_stock"], False)
+
+    def test_admin_login_lockout_after_5_failures_and_reset(self):
+        """5 consecutive failed logins trigger a 15-minute 429 lockout with Retry-After; /admin returns 404."""
+        for attempt in range(5):
+            res = self.client.post(
+                "/api/admin/login",
+                json={"username": TEST_ADMIN_USERNAME, "password": "WrongPassword!"},
+            )
+            self.assertEqual(res.status_code, 401, f"Expected 401 on attempt {attempt + 1}")
+
+        # 6th attempt must be blocked even with the correct password
+        locked = self.client.post(
+            "/api/admin/login",
+            json={"username": TEST_ADMIN_USERNAME, "password": TEST_ADMIN_PASSWORD},
+        )
+        self.assertEqual(locked.status_code, 429)
+        retry_after = locked.headers.get("Retry-After")
+        self.assertIsNotNone(retry_after)
+        self.assertGreater(int(retry_after), 0)
+
+        # Successful login resets failure streak
+        admin_routes.reset_login_lockout()
+        for _ in range(2):
+            self.assertEqual(
+                self.client.post(
+                    "/api/admin/login",
+                    json={"username": TEST_ADMIN_USERNAME, "password": "WrongPassword!"},
+                ).status_code,
+                401,
+            )
+        self.login_as_admin()
+        for _ in range(4):
+            self.assertEqual(
+                self.client.post(
+                    "/api/admin/login",
+                    json={"username": TEST_ADMIN_USERNAME, "password": "WrongPassword!"},
+                ).status_code,
+                401,
+            )
+
+        # Obscured admin route behavior
+        self.assertEqual(self.client.get("/admin").status_code, 404)
+        self.assertEqual(self.client.get("/scentice-ops-7x9k").status_code, 200)
+
+    def test_duplicate_order_within_10_minutes_returns_409(self):
+        """Identical orders within 10 minutes return 409; cancelled or older orders are allowed."""
+        from datetime import datetime, timedelta
+
+        payload = {
+            "customer_name": "Dedup Customer",
+            "phone": "03001112233",
+            "province": "Sindh",
+            "city": "Hyderabad",
+            "address": "House 12, Unit 7, Latifabad",
+            "payment_method": "COD",
+            "items": [{"perfume_id": 1, "qty": 2}],
+        }
+        first = self.client.post("/api/orders", json=payload)
+        self.assertEqual(first.status_code, 200)
+        first_ref = first.json()["order_ref"]
+
+        db_order = self.db.query(Order).filter(Order.order_ref == first_ref).first()
+        self.assertIsNotNone(db_order.phone_hash)
+        self.assertEqual(len(db_order.phone_hash), 64)
+        self.assertIsNotNone(db_order.order_fingerprint)
+        self.assertEqual(len(db_order.order_fingerprint), 64)
+
+        # Exact duplicate within 10 minutes -> 409
+        dup = self.client.post("/api/orders", json=payload)
+        self.assertEqual(dup.status_code, 409)
+
+        # Equivalent split line items summing to same qty -> 409
+        split_dup = {
+            **payload,
+            "items": [{"perfume_id": 1, "qty": 1}, {"perfume_id": 1, "qty": 1}],
+        }
+        self.assertEqual(self.client.post("/api/orders", json=split_dup).status_code, 409)
+
+        # Cancel original order -> resubmitting succeeds
+        self.login_as_admin()
+        self.assertEqual(
+            self.client.put(f"/api/admin/orders/{db_order.id}/status", json={"status": "Cancelled"}).status_code,
+            200,
+        )
+        second = self.client.post("/api/orders", json=payload)
+        self.assertEqual(second.status_code, 200)
+        second_ref = second.json()["order_ref"]
+
+        # Backdate second order by 11 minutes -> resubmitting succeeds
+        second_order = self.db.query(Order).filter(Order.order_ref == second_ref).first()
+        second_order.created_at = datetime.utcnow() - timedelta(minutes=11)
+        self.db.commit()
+
+        third = self.client.post("/api/orders", json=payload)
+        self.assertEqual(third.status_code, 200)
+
+    def test_active_pending_order_cap_returns_429(self):
+        """A phone number with >= 2 active pending orders is blocked with 429 until one is confirmed."""
+        base = {
+            "customer_name": "Repeat Buyer",
+            "phone": "03005556677",
+            "province": "Sindh",
+            "city": "Hyderabad",
+            "address": "House 8, Unit 6, Latifabad",
+            "payment_method": "COD",
+        }
+        o1 = self.client.post("/api/orders", json={**base, "items": [{"perfume_id": 1, "qty": 1}]})
+        self.assertEqual(o1.status_code, 200)
+        o2 = self.client.post("/api/orders", json={**base, "items": [{"perfume_id": 2, "qty": 1}]})
+        self.assertEqual(o2.status_code, 200)
+
+        o3 = self.client.post(
+            "/api/orders",
+            json={**base, "items": [{"perfume_id": 1, "qty": 1}, {"perfume_id": 2, "qty": 1}]},
+        )
+        self.assertEqual(o3.status_code, 429)
+        self.assertIn("WhatsApp", o3.json()["detail"])
+
+        # Mark first order Verified -> third distinct order is now accepted
+        self.login_as_admin()
+        db_o1 = self.db.query(Order).filter(Order.order_ref == o1.json()["order_ref"]).first()
+        self.assertEqual(
+            self.client.put(f"/api/admin/orders/{db_o1.id}/status", json={"status": "Verified"}).status_code,
+            200,
+        )
+        o3_retry = self.client.post(
+            "/api/orders",
+            json={**base, "items": [{"perfume_id": 1, "qty": 1}, {"perfume_id": 2, "qty": 1}]},
+        )
+        self.assertEqual(o3_retry.status_code, 200)
+
+    def test_whatsapp_online_payment_accepted_and_invalid_rejected(self):
+        """WHATSAPP_ONLINE orders succeed with stock reservation; unsupported methods return 422."""
+        base = {
+            "customer_name": "Online Buyer",
+            "phone": "03009998877",
+            "province": "Sindh",
+            "city": "Karachi",
+            "address": "House 14, Clifton Block 5",
+            "items": [{"perfume_id": 1, "qty": 2}],
+        }
+        ok_res = self.client.post("/api/orders", json={**base, "payment_method": "WHATSAPP_ONLINE"})
+        self.assertEqual(ok_res.status_code, 200)
+        data = ok_res.json()
+        self.assertEqual(data["payment_method"], "WHATSAPP_ONLINE")
+        self.assertEqual(data["status"], "Pending_Verify")
+        self.assertEqual(data["total_payable"], 7000.00)  # 2 * 3500, free shipping
+
+        self.db.expire_all()
+        self.assertEqual(self.db.query(Perfume).filter(Perfume.id == 1).first().stock_quantity, 48)
+
+        for bad_method in ("CARD", "IBFT", "EasyPaisa", "JazzCash"):
+            bad_res = self.client.post("/api/orders", json={**base, "payment_method": bad_method})
+            self.assertEqual(bad_res.status_code, 422)
+
+    def test_contact_message_submission_and_admin_lifecycle(self):
+        """POST /api/contact validates & sanitizes; admin endpoints require auth and support list/read/delete."""
+        # Validation failures
+        self.assertEqual(
+            self.client.post(
+                "/api/contact",
+                json={
+                    "name": "Ali",
+                    "contact_info": "03001234567",
+                    "reason": "Order Inquiry",
+                    "message": "Short",
+                },
+            ).status_code,
+            422,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/contact",
+                json={
+                    "name": "<b></b>",
+                    "contact_info": "03001234567",
+                    "reason": "Order Inquiry",
+                    "message": "This is a valid length message.",
+                },
+            ).status_code,
+            422,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/contact",
+                json={
+                    "name": "Ali Raza",
+                    "contact_info": "03001234567",
+                    "reason": "Invalid Reason",
+                    "message": "This is a valid length message.",
+                },
+            ).status_code,
+            422,
+        )
+
+        # Valid sanitized submission
+        create_res = self.client.post(
+            "/api/contact",
+            json={
+                "name": "<b>Ali Raza</b>",
+                "contact_info": "03001234567",
+                "reason": "Bulk / Gift Order",
+                "message": "Interested in 20 gift sets.<script>alert(1)</script>",
+            },
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created = create_res.json()
+        msg_id = created["id"]
+        self.assertEqual(created["name"], "Ali Raza")
+        self.assertNotIn("<script>", created["message"])
+        self.assertIs(created["is_read"], False)
+
+        # Unauthenticated admin calls rejected
+        self.assertEqual(self.client.get("/api/admin/messages").status_code, 401)
+        self.assertEqual(self.client.put(f"/api/admin/messages/{msg_id}/read").status_code, 401)
+        self.assertEqual(self.client.delete(f"/api/admin/messages/{msg_id}").status_code, 401)
+
+        # Authenticated admin lifecycle
+        self.login_as_admin()
+        list_res = self.client.get("/api/admin/messages")
+        self.assertEqual(list_res.status_code, 200)
+        self.assertEqual(len(list_res.json()), 1)
+        self.assertEqual(list_res.json()[0]["id"], msg_id)
+
+        read_res = self.client.put(f"/api/admin/messages/{msg_id}/read", json={"is_read": True})
+        self.assertEqual(read_res.status_code, 200)
+        self.assertIs(read_res.json()["is_read"], True)
+
+        del_res = self.client.delete(f"/api/admin/messages/{msg_id}")
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/admin/messages/{msg_id}").status_code, 404)
+        self.assertEqual(self.client.get("/api/admin/messages").json(), [])
 
 
 if __name__ == "__main__":

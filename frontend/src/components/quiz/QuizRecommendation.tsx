@@ -29,18 +29,11 @@ export interface QuizRecommendationProps {
 }
 
 function getStockStatus(perfume: PerfumeResponse) {
-  if (perfume.stock_quantity <= 0) {
+  if (!perfume.in_stock) {
     return {
       label: 'Out of Stock',
       isOut: true,
       badgeClass: 'border-red-400/40 bg-obsidian-bg/90 text-red-400',
-    };
-  }
-  if (perfume.stock_quantity <= 5) {
-    return {
-      label: `Only ${perfume.stock_quantity} Left`,
-      isOut: false,
-      badgeClass: 'border-amber-400/40 bg-obsidian-bg/90 text-amber-300',
     };
   }
   return {
@@ -114,7 +107,7 @@ function PrimarySpotlightCard({ match }: { match: QuizScoredMatch }) {
       image: primaryImage,
       scent_group: perfume.scent_group,
       intensity: perfume.intensity,
-      stock_quantity: perfume.stock_quantity,
+      in_stock: perfume.in_stock,
     });
   };
 
@@ -356,7 +349,7 @@ function ComplementaryMatchCard({ match }: { match: QuizScoredMatch }) {
       image: primaryImage,
       scent_group: perfume.scent_group,
       intensity: perfume.intensity,
-      stock_quantity: perfume.stock_quantity,
+      in_stock: perfume.in_stock,
     });
   };
 

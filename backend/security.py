@@ -5,6 +5,7 @@ AES-256 Fernet encryption for PII, input sanitization, and order reference gener
 
 import os
 import re
+import hmac
 import secrets
 import hashlib
 import nh3
@@ -84,6 +85,22 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return secrets.compare_digest(dk.hex(), hash_hex)
     except (ValueError, TypeError):
         return False
+
+
+def hash_phone(phone: str) -> str:
+    """Return a 64-char hex HMAC-SHA256 digest of the phone number keyed with ADMIN_SECRET_KEY."""
+    secret = os.getenv("ADMIN_SECRET_KEY")
+    if not secret:
+        raise RuntimeError(
+            "[SECURITY] ADMIN_SECRET_KEY is missing from environment. "
+            "Set it in .env before starting the server."
+        )
+    normalized = re.sub(r"\s+", "", (phone or "").strip())
+    return hmac.new(
+        secret.encode("utf-8"),
+        normalized.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 # ---------------------------------------------------------------------------

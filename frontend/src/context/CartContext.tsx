@@ -27,7 +27,7 @@ export interface CartItem {
   scent_group: string;
   intensity?: string;
   qty: number;
-  stock_quantity?: number;
+  in_stock?: boolean;
 }
 
 export interface CartProductInput {
@@ -39,7 +39,7 @@ export interface CartProductInput {
   image_url?: string;
   scent_group: string;
   intensity?: string;
-  stock_quantity?: number;
+  in_stock?: boolean;
 }
 
 export interface AddMultipleEntry {
@@ -74,8 +74,7 @@ export interface CartContextValue {
   ) => boolean;
   updateQty: (
     perfumeId: number,
-    nextQty: number,
-    maxStockOverride?: number
+    nextQty: number
   ) => boolean;
   removeItem: (perfumeId: number) => void;
   clearCart: () => void;
@@ -101,10 +100,8 @@ function normalizeCartProduct(product: CartProductInput): Omit<CartItem, 'qty'> 
     image: image || '/static/images/aura_oud.png',
     scent_group: product.scent_group || 'Signature',
     intensity: product.intensity,
-    stock_quantity:
-      typeof product.stock_quantity === 'number' && Number.isFinite(product.stock_quantity)
-        ? Math.max(0, Math.floor(product.stock_quantity))
-        : undefined,
+    in_stock:
+      typeof product.in_stock === 'boolean' ? product.in_stock : true,
   };
 }
 
@@ -135,11 +132,8 @@ function loadCartFromStorage(): CartItem[] {
           : 'Signature';
       const intensity =
         typeof candidate.intensity === 'string' ? candidate.intensity : undefined;
-      const stockQuantity =
-        typeof candidate.stock_quantity === 'number' &&
-        Number.isFinite(candidate.stock_quantity)
-          ? Math.max(0, Math.floor(candidate.stock_quantity))
-          : undefined;
+      const inStock =
+        typeof candidate.in_stock === 'boolean' ? candidate.in_stock : true;
 
       if (
         !Number.isInteger(id) ||
@@ -153,15 +147,12 @@ function loadCartFromStorage(): CartItem[] {
         continue;
       }
 
+      if (!inStock) continue;
+
       const remainingAllowance = MAX_CART_BOTTLES - runningBottles;
       if (remainingAllowance <= 0) break;
 
-      let clampedQty = Math.min(qty, remainingAllowance);
-      if (stockQuantity !== undefined) {
-        if (stockQuantity <= 0) continue;
-        clampedQty = Math.min(clampedQty, stockQuantity);
-      }
-
+      const clampedQty = Math.min(qty, remainingAllowance);
       if (clampedQty <= 0) continue;
 
       const existing = sanitized.find((item) => item.id === id);
@@ -176,7 +167,7 @@ function loadCartFromStorage(): CartItem[] {
           scent_group: scentGroup,
           intensity,
           qty: clampedQty,
-          stock_quantity: stockQuantity,
+          in_stock: inStock,
         });
       }
       runningBottles += clampedQty;
@@ -200,7 +191,7 @@ function saveCartToStorage(items: CartItem[]): void {
       scent_group: item.scent_group,
       intensity: item.intensity,
       qty: item.qty,
-      stock_quantity: item.stock_quantity,
+      in_stock: item.in_stock,
     }));
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -285,27 +276,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      // Check per-product stock across aggregated quantities (existing + newly added)
+      // Check per-product availability across added entries
       const nextItems = items.map((item) => ({ ...item }));
 
       for (const { item: incoming, qty } of normalizedEntries) {
         const existingIndex = nextItems.findIndex((i) => i.id === incoming.id);
         const existingQty = existingIndex >= 0 ? nextItems[existingIndex].qty : 0;
-        const effectiveStock =
-          incoming.stock_quantity ??
-          (existingIndex >= 0 ? nextItems[existingIndex].stock_quantity : undefined);
+        const effectiveInStock =
+          incoming.in_stock ??
+          (existingIndex >= 0 ? nextItems[existingIndex].in_stock : true);
 
-        if (effectiveStock !== undefined) {
-          if (effectiveStock <= 0) {
-            toast.error(`${incoming.name} is currently out of stock.`);
-            return false;
-          }
-          if (existingQty + qty > effectiveStock) {
-            toast.error(
-              `Only ${effectiveStock} bottle${effectiveStock === 1 ? '' : 's'} of ${incoming.name} available in stock.`
-            );
-            return false;
-          }
+        if (effectiveInStock === false) {
+          toast.error(`${incoming.name} is currently out of stock.`);
+          return false;
         }
 
         if (existingIndex >= 0) {
@@ -343,7 +326,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateQty = useCallback(
-    (perfumeId: number, nextQty: number, maxStockOverride?: number): boolean => {
+    (perfumeId: number, nextQty: number): boolean => {
       const targetQty = Math.floor(nextQty);
       if (targetQty <= 0) {
         setItems((prev) => prev.filter((item) => item.id !== perfumeId));
@@ -352,6 +335,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       const existing = items.find((item) => item.id === perfumeId);
       if (!existing) return false;
+
+      if (existing.in_stock === false) {
+        toast.error(`${existing.name} is currently out of stock.`);
+        return false;
+      }
 
       const otherBottles = items.reduce(
         (sum, item) => (item.id === perfumeId ? sum : sum + item.qty),
@@ -363,21 +351,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      const stockLimit = maxStockOverride ?? existing.stock_quantity;
-      if (stockLimit !== undefined && targetQty > stockLimit) {
-        toast.error(
-          `Only ${stockLimit} bottle${stockLimit === 1 ? '' : 's'} of ${existing.name} available in stock.`
-        );
-        return false;
-      }
-
       setItems((prev) =>
         prev.map((item) =>
           item.id === perfumeId
             ? {
                 ...item,
                 qty: targetQty,
-                stock_quantity: stockLimit ?? item.stock_quantity,
               }
             : item
         )
@@ -405,18 +384,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         .map((item) => {
           const live = byId.get(item.id);
           if (!live) return item;
-          const clampedQty =
-            live.stock_quantity > 0 ? Math.min(item.qty, live.stock_quantity) : 0;
+          if (!live.in_stock) {
+            changed = true;
+            return null;
+          }
           if (
             live.price_pkr !== item.price ||
-            live.stock_quantity !== item.stock_quantity ||
+            live.in_stock !== item.in_stock ||
             live.image_url !== item.image ||
-            live.name !== item.name ||
-            clampedQty !== item.qty
+            live.name !== item.name
           ) {
             changed = true;
           }
-          if (clampedQty <= 0) return null;
           return {
             ...item,
             name: live.name,
@@ -424,8 +403,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             image: live.image_url,
             scent_group: live.scent_group,
             intensity: live.intensity,
-            stock_quantity: live.stock_quantity,
-            qty: clampedQty,
+            in_stock: live.in_stock,
           };
         })
         .filter((item): item is CartItem => item !== null);

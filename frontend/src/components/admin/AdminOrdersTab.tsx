@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  CalendarDays,
   Eye,
   MapPin,
   Phone,
   RefreshCw,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useToast } from '@/components/common/ToastViewport';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +34,7 @@ import {
   adminListOrders,
   adminUpdateOrderStatus,
 } from '@/lib/api';
-import { cn, formatOrderDate, formatPKR } from '@/lib/utils';
+import { cn, formatOrderDate, formatPKR, parseOrderTimestamp } from '@/lib/utils';
 import type { AdminOrderResponse, OrderStatus } from '@/types/api';
 
 export interface AdminOrdersTabProps {
@@ -54,6 +56,54 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   Delivered: 'Delivered',
   Cancelled: 'Cancelled',
 };
+
+type DateFilterPreset = 'ALL' | 'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'CUSTOM';
+
+function toLocalDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatReadableDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+function parseDateInputLocal(dateKey: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const parsed = new Date(year, month, day);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function getPaymentMethodBadge(method: string) {
+  if (method === 'WHATSAPP_ONLINE') {
+    return (
+      <Badge
+        variant="outline"
+        className="border-[#15803D]/35 bg-emerald-50 text-[#15803D]"
+      >
+        Online (WhatsApp)
+      </Badge>
+    );
+  }
+  return (
+    <Badge
+      variant="outline"
+      className="border-ivory-border bg-ivory-surface text-ivory-ink"
+    >
+      {method}
+    </Badge>
+  );
+}
 
 function getStatusBadgeVariant(
   status: string
@@ -81,6 +131,8 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [datePreset, setDatePreset] = useState<DateFilterPreset>('ALL');
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
 
   const [detailOrder, setDetailOrder] = useState<AdminOrderResponse | null>(null);
@@ -114,20 +166,84 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
 
   const filteredOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const now = new Date();
+    const todayKey = toLocalDateKey(now);
+
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yesterdayKey = toLocalDateKey(yesterday);
+
+    const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
     return orders.filter((order) => {
       if (statusFilter !== 'ALL' && order.status !== statusFilter) {
         return false;
       }
+
+      if (datePreset !== 'ALL') {
+        const orderDate = parseOrderTimestamp(order.created_at);
+        if (!orderDate) return false;
+        const orderKey = toLocalDateKey(orderDate);
+
+        if (datePreset === 'TODAY' && orderKey !== todayKey) {
+          return false;
+        }
+        if (datePreset === 'YESTERDAY' && orderKey !== yesterdayKey) {
+          return false;
+        }
+        if (
+          datePreset === 'LAST_7_DAYS' &&
+          (orderDate.getTime() < sevenDaysAgo.getTime() ||
+            orderDate.getTime() > todayEnd.getTime())
+        ) {
+          return false;
+        }
+        if (datePreset === 'CUSTOM' && selectedDate && orderKey !== selectedDate) {
+          return false;
+        }
+      }
+
       if (!query) return true;
       return (
         order.order_ref.toLowerCase().includes(query) ||
         order.customer_name.toLowerCase().includes(query) ||
         order.phone.toLowerCase().includes(query) ||
         order.city.toLowerCase().includes(query) ||
+        order.payment_method.toLowerCase().includes(query) ||
         (order.payment_txid ?? '').toLowerCase().includes(query)
       );
     });
-  }, [orders, statusFilter, searchQuery]);
+  }, [orders, statusFilter, searchQuery, datePreset, selectedDate]);
+
+  const filteredRevenue = useMemo(
+    () =>
+      filteredOrders.reduce(
+        (sum, order) => sum + Number(order.total_payable || 0),
+        0
+      ),
+    [filteredOrders]
+  );
+
+  const activeDateSummaryLabel = useMemo(() => {
+    const countLabel = `${filteredOrders.length} ${filteredOrders.length === 1 ? 'order' : 'orders'}`;
+    if (datePreset === 'TODAY') {
+      return `Showing ${countLabel} on ${formatReadableDate(new Date())} (Today)`;
+    }
+    if (datePreset === 'YESTERDAY') {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      return `Showing ${countLabel} on ${formatReadableDate(y)} (Yesterday)`;
+    }
+    if (datePreset === 'LAST_7_DAYS') {
+      return `Showing ${countLabel} in the last 7 days`;
+    }
+    if (datePreset === 'CUSTOM' && selectedDate) {
+      const parsed = parseDateInputLocal(selectedDate);
+      return `Showing ${countLabel} on ${parsed ? formatReadableDate(parsed) : selectedDate}`;
+    }
+    return `Showing ${countLabel} of ${orders.length}`;
+  }, [filteredOrders.length, orders.length, datePreset, selectedDate]);
 
   const handleStatusChange = async (orderId: number, nextStatus: OrderStatus) => {
     setUpdatingOrderId(orderId);
@@ -212,39 +328,130 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-ivory-border bg-ivory-elevated p-4 sm:grid-cols-[1fr_220px]">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-muted"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by order ref (SCT-KHI-...), phone, name, city, or TxID..."
-            aria-label="Search orders"
-            className="border-ivory-border bg-ivory-bg pl-9 text-ivory-ink placeholder:text-ivory-muted/70"
-          />
+      <div className="space-y-3 rounded-2xl border border-ivory-border bg-ivory-elevated p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px]">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-muted"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by order ref (SCT-KHI-...), phone, name, city, or payment..."
+              aria-label="Search orders"
+              className="border-ivory-border bg-ivory-bg pl-9 text-ivory-ink placeholder:text-ivory-muted/70"
+            />
+          </div>
+
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger
+              aria-label="Filter by order status"
+              className="border-ivory-border bg-ivory-bg text-ivory-ink"
+            >
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent className="surface-ivory border-ivory-border bg-ivory-elevated text-ivory-ink">
+              <SelectItem value="ALL">All Statuses ({orders.length})</SelectItem>
+              {ORDER_STATUSES.map((st) => (
+                <SelectItem key={st} value={st}>
+                  {STATUS_LABELS[st]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger
-            aria-label="Filter by order status"
-            className="border-ivory-border bg-ivory-bg text-ivory-ink"
+        {/* Date Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ivory-border pt-3">
+          <div
+            role="group"
+            aria-label="Quick date filters"
+            className="flex flex-wrap items-center gap-2"
           >
-            <SelectValue placeholder="All Statuses" />
-          </SelectTrigger>
-          <SelectContent className="surface-ivory border-ivory-border bg-ivory-elevated text-ivory-ink">
-            <SelectItem value="ALL">All Statuses ({orders.length})</SelectItem>
-            {ORDER_STATUSES.map((st) => (
-              <SelectItem key={st} value={st}>
-                {STATUS_LABELS[st]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            {(
+              [
+                { id: 'ALL', label: 'All Dates' },
+                { id: 'TODAY', label: 'Today' },
+                { id: 'YESTERDAY', label: 'Yesterday' },
+                { id: 'LAST_7_DAYS', label: 'Last 7 Days' },
+              ] as const
+            ).map((preset) => {
+              const active = datePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setDatePreset(preset.id);
+                    setSelectedDate('');
+                  }}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
+                    active
+                      ? 'border-ivory-ink bg-ivory-ink text-ivory-bg'
+                      : 'border-ivory-border bg-ivory-bg text-ivory-ink hover:border-gold-accent hover:text-gold-ink'
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="orders-date-picker"
+              className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-muted"
+            >
+              <CalendarDays className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />
+              <span className="hidden sm:inline">Exact Date</span>
+            </label>
+            <input
+              id="orders-date-picker"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setSelectedDate(nextDate);
+                setDatePreset(nextDate ? 'CUSTOM' : 'ALL');
+              }}
+              aria-label="Filter orders by specific date"
+              className="h-9 rounded-lg border border-ivory-border bg-ivory-bg px-2.5 font-mono text-xs text-ivory-ink focus:border-gold-accent focus:outline-none focus:ring-1 focus:ring-gold-accent"
+            />
+            {selectedDate ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDate('');
+                  setDatePreset('ALL');
+                }}
+                aria-label="Clear selected date"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ivory-border bg-ivory-bg text-ivory-muted transition-colors hover:border-ivory-ink hover:text-ivory-ink"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        </div>
       </div>
+
+      {/* Live Summary Badge */}
+      {!isLoading ? (
+        <div
+          aria-live="polite"
+          className="inline-flex flex-wrap items-center gap-2 rounded-full border border-gold-accent/40 bg-ivory-surface px-4 py-2 text-xs text-ivory-ink"
+        >
+          <span className="font-medium">{activeDateSummaryLabel}</span>
+          <span aria-hidden="true" className="text-gold-ink">
+            &bull;
+          </span>
+          <span className="font-mono font-semibold tabular-nums text-gold-ink">
+            {formatPKR(filteredRevenue)}
+          </span>
+        </div>
+      ) : null}
 
       {error ? (
         <div
@@ -275,13 +482,6 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between text-xs text-ivory-muted">
-            <span>
-              Showing <strong className="text-ivory-ink">{filteredOrders.length}</strong>{' '}
-              of {orders.length} orders
-            </span>
-          </div>
-
           {/* Desktop Table */}
           <div className="hidden overflow-x-auto rounded-2xl border border-ivory-border bg-ivory-elevated lg:block">
             <table className="w-full border-collapse text-left text-xs">
@@ -343,18 +543,14 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
                         <p className="font-mono text-xs font-semibold text-ivory-ink">
                           {formatPKR(order.total_payable)}
                         </p>
-                        <p className="mt-1 text-[11px] font-medium text-ivory-ink">
-                          {order.payment_method}
-                        </p>
+                        <div className="mt-1.5">
+                          {getPaymentMethodBadge(order.payment_method)}
+                        </div>
                         {order.payment_txid ? (
-                          <p className="mt-0.5 font-mono text-[10px] text-gold-ink">
+                          <p className="mt-1 font-mono text-[10px] text-gold-ink">
                             TxID: {order.payment_txid}
                           </p>
-                        ) : (
-                          <p className="mt-0.5 text-[10px] text-ivory-muted">
-                            No TxID
-                          </p>
-                        )}
+                        ) : null}
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -484,11 +680,9 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
                   {/* Payment & Total */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ivory-border pt-2.5 text-xs">
                     <div>
-                      <span className="font-medium text-ivory-ink">
-                        {order.payment_method}
-                      </span>
+                      {getPaymentMethodBadge(order.payment_method)}
                       {order.payment_txid ? (
-                        <p className="font-mono text-[11px] text-gold-ink break-all">
+                        <p className="mt-1 font-mono text-[11px] text-gold-ink break-all">
                           TxID: {order.payment_txid}
                         </p>
                       ) : null}
@@ -595,13 +789,15 @@ export function AdminOrdersTab({ onSessionExpired }: AdminOrdersTabProps) {
                 </div>
                 <div>
                   <p className="eyebrow-label text-ivory-muted">Payment</p>
-                  <p className="mt-1 font-medium text-ivory-ink">
-                    {detailOrder.payment_method}
-                  </p>
-                  <p className="mt-0.5 font-mono text-xs text-ivory-muted break-all">
+                  <div className="mt-1.5">
+                    {getPaymentMethodBadge(detailOrder.payment_method)}
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-ivory-muted break-all">
                     {detailOrder.payment_txid
                       ? `TxID: ${detailOrder.payment_txid}`
-                      : 'No transaction reference'}
+                      : detailOrder.payment_method === 'WHATSAPP_ONLINE'
+                        ? 'Verify screenshot on WhatsApp'
+                        : 'Cash on Delivery'}
                   </p>
                 </div>
                 <div className="sm:col-span-2">

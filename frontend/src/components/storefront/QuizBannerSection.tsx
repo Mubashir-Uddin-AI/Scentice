@@ -26,7 +26,7 @@ export function QuizBannerSection({ content }: QuizBannerSectionProps) {
   const subtitle = readString(
     content,
     'subtitle',
-    'Answer four calibrated questions on occasion, mood, Pakistani climate, and projection to unlock your bespoke match in under 30 seconds.'
+    'Answer 4 simple questions on occasion, mood, Pakistani climate, and projection to unlock your bespoke match in under 30 seconds.'
   );
   const buttonLabel = readString(content, 'button_label', 'Start Scent Diagnostic');
 

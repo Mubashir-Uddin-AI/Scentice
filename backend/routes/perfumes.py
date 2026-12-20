@@ -52,7 +52,7 @@ def _serialize_perfume(
         image_url_3=perfume.image_url_3,
         longevity_rating=perfume.longevity_rating,
         sillage_rating=perfume.sillage_rating,
-        stock_quantity=perfume.stock_quantity,
+        in_stock=bool(perfume.stock_quantity > 0),
         collection_id=perfume.collection_id,
         average_rating=round(float(avg_rating), 1) if avg_rating is not None else 0.0,
         reviews_count=int(reviews_count) if reviews_count is not None else 0,

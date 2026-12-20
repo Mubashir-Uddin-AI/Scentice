@@ -300,8 +300,7 @@ export function ProductDetailPage() {
   const metadata = getPerfumeMetadata(perfume);
   const primaryImage =
     safeUrl(perfume.image_url, { fallback: FALLBACK_IMAGE }) || FALLBACK_IMAGE;
-  const isOutOfStock = perfume.stock_quantity <= 0;
-  const isLowStock = perfume.stock_quantity > 0 && perfume.stock_quantity <= 5;
+  const isOutOfStock = !perfume.in_stock;
   const formattedPrice = formatPKR(perfume.price_pkr);
 
   const ratingValue = liveRating?.average ?? Number(perfume.average_rating ?? 0);
@@ -323,7 +322,7 @@ export function ProductDetailPage() {
       image_url: primaryImage,
       scent_group: perfume.scent_group,
       intensity: perfume.intensity,
-      stock_quantity: perfume.stock_quantity,
+      in_stock: perfume.in_stock,
     });
   };
 
@@ -447,21 +446,12 @@ export function ProductDetailPage() {
                   aria-hidden="true"
                   className={cn(
                     'inline-block h-2 w-2 rounded-full',
-                    isOutOfStock
-                      ? 'bg-[#B91C1C]'
-                      : isLowStock
-                      ? 'bg-[#B45309]'
-                      : 'bg-[#15803D]'
+                    isOutOfStock ? 'bg-[#B91C1C]' : 'bg-[#15803D]'
                   )}
                 />
                 {isOutOfStock ? (
                   <span className="font-medium text-[#B91C1C]">
                     Currently Out of Stock
-                  </span>
-                ) : isLowStock ? (
-                  <span className="font-medium text-[#B45309]">
-                    Low Stock — Only {perfume.stock_quantity}{' '}
-                    {perfume.stock_quantity === 1 ? 'bottle' : 'bottles'} remaining
                   </span>
                 ) : (
                   <span className="font-medium text-[#15803D]">

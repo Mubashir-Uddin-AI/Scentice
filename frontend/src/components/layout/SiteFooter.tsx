@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { PAYMENT_CONFIG } from '@/config/payment';
-import { fetchLayout, safeUrl } from '@/lib/api';
+import { fetchLayout, fetchPageContent, safeUrl } from '@/lib/api';
 import type { NavigationLinkItem } from '@/types/api';
 
 interface FooterLinkItem {
@@ -40,6 +40,9 @@ function normalizeFooterUrl(rawUrl: string): string {
   return sanitized;
 }
 
+const rawAdminPath = (import.meta.env.VITE_ADMIN_PATH || '/scentice-ops-7x9k').trim();
+const ADMIN_PATH = rawAdminPath.startsWith('/') ? rawAdminPath : `/${rawAdminPath}`;
+
 function mapCmsLinks(
   items: NavigationLinkItem[] | undefined,
   fallback: FooterLinkItem[]
@@ -52,8 +55,17 @@ function mapCmsLinks(
       label: item.label,
       to: normalizeFooterUrl(item.url),
     }))
-    .filter((item) => !item.to.startsWith('/admin'));
+    .filter((item) => !item.to.startsWith('/admin') && !item.to.startsWith(ADMIN_PATH));
   return filtered.length > 0 ? filtered : fallback;
+}
+
+const DEFAULT_FOOTER_LOCATION = 'Hyderabad, Pakistan • Nationwide Delivery';
+
+function formatFooterLocation(rawAddress: string): string {
+  const cleaned = rawAddress.trim();
+  if (!cleaned) return DEFAULT_FOOTER_LOCATION;
+  if (/nationwide/i.test(cleaned)) return cleaned;
+  return `${cleaned} • Nationwide Delivery`;
 }
 
 export function SiteFooter() {
@@ -61,6 +73,9 @@ export function SiteFooter() {
     useState<FooterLinkItem[]>(FALLBACK_QUICK_LINKS);
   const [policyLinks, setPolicyLinks] =
     useState<FooterLinkItem[]>(FALLBACK_POLICY_LINKS);
+  const [locationLine, setLocationLine] = useState<string>(DEFAULT_FOOTER_LOCATION);
+  const [cmsWhatsapp, setCmsWhatsapp] = useState<string>(PAYMENT_CONFIG.supportWhatsapp);
+  const [cmsInstagram, setCmsInstagram] = useState<string>('scentice.shop');
 
   useEffect(() => {
     let active = true;
@@ -79,16 +94,58 @@ export function SiteFooter() {
         // Retain canonical fallback footer links if CMS layout API is unavailable
       });
 
+    async function hydrateContactMeta() {
+      const applyContactObj = (obj: Record<string, unknown>) => {
+        if (typeof obj.address === 'string' && obj.address.trim()) {
+          setLocationLine(formatFooterLocation(obj.address));
+        }
+        if (typeof obj.whatsapp === 'string' && obj.whatsapp.trim()) {
+          setCmsWhatsapp(obj.whatsapp.trim());
+        }
+        if (typeof obj.instagram === 'string' && obj.instagram.trim()) {
+          setCmsInstagram(obj.instagram.trim().replace(/^@+/, ''));
+        }
+      };
+
+      try {
+        const page = await fetchPageContent('contact');
+        if (!active || !page?.content_json) return;
+        const parsed: unknown = JSON.parse(page.content_json);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          applyContactObj(parsed as Record<string, unknown>);
+          return;
+        }
+      } catch {
+        // Fallback to /api/layout?route=/contact
+      }
+
+      try {
+        const layout = await fetchLayout('/contact');
+        if (!active) return;
+        const contactComp = layout.components?.find(
+          (comp) => comp.name.toUpperCase() === 'CONTACT'
+        );
+        if (contactComp?.content) {
+          applyContactObj(contactComp.content);
+        }
+      } catch {
+        // Keep defaults
+      }
+    }
+
+    void hydrateContactMeta();
+
     return () => {
       active = false;
     };
   }, []);
 
-  const whatsappDigits = PAYMENT_CONFIG.supportWhatsapp.replace(/[^0-9]/g, '');
+  const whatsappDigits = cmsWhatsapp.replace(/[^0-9]/g, '') || '923161744253';
   const whatsappHref =
     safeUrl(`https://wa.me/${whatsappDigits}`, { fallback: '#' }) || '#';
+  const cleanInsta = cmsInstagram.replace(/^@+/, '').trim() || 'scentice.shop';
   const instagramHref =
-    safeUrl('https://instagram.com/scentice.shop', { fallback: '#' }) || '#';
+    safeUrl(`https://instagram.com/${cleanInsta}`, { fallback: '#' }) || '#';
 
   return (
     <footer className="border-t border-white/15 bg-obsidian-surface text-obsidian-text">
@@ -113,7 +170,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-primary transition-colors hover:text-gold-hover"
               >
-                <span>@scentice.shop</span>
+                <span>@{cleanInsta}</span>
               </a>
             </div>
           </div>
@@ -176,10 +233,10 @@ export function SiteFooter() {
           <div className="space-y-5">
             <div>
               <h3 className="eyebrow-label mb-4 text-gold-primary">
-                Concierge &amp; Showroom
+                Client Concierge
               </h3>
               <p className="text-xs leading-relaxed text-obsidian-muted">
-                Gulberg III, Lahore • Nationwide Pakistan Dispatch
+                {locationLine}
               </p>
               <div className="mt-3">
                 <a

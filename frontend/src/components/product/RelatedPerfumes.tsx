@@ -124,7 +124,7 @@ export function RelatedPerfumes({
             hoverImage !== primaryImage &&
             !failedSecondary[item.id];
           const meta = getPerfumeMetadata(item);
-          const isOutOfStock = item.stock_quantity <= 0;
+          const isOutOfStock = !item.in_stock;
           const ratingVal = Number(item.average_rating ?? 0);
           const reviewsCount = Number(item.reviews_count ?? 0);
           const href = `/product/${item.id}`;

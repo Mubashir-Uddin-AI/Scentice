@@ -34,6 +34,7 @@ from routes.perfumes import router as perfumes_router
 from routes.orders import router as orders_router
 from routes.admin import router as admin_router
 from routes.cms import router as cms_router
+from routes.contact import router as contact_router
 from seed import seed_database
 
 
@@ -287,7 +288,7 @@ async def security_headers_middleware(request: Request, call_next):
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https://res.cloudinary.com; "
         "connect-src 'self' https://wa.me; "
-        "frame-src 'self' https://www.google.com https://maps.google.com; "
+        "frame-src 'self'; "
         "frame-ancestors 'none'; "
         "base-uri 'self'; "
         "form-action 'self';"
@@ -331,6 +332,7 @@ app.include_router(perfumes_router)
 app.include_router(orders_router)
 app.include_router(admin_router)
 app.include_router(cms_router)
+app.include_router(contact_router)
 
 
 # ---------------------------------------------------------------------------
@@ -492,9 +494,13 @@ async def serve_track_order():
     return _serve_spa_index()
 
 
-@app.get("/admin")
+_raw_admin_spa_path = os.getenv("ADMIN_SPA_PATH", "/scentice-ops-7x9k").strip() or "/scentice-ops-7x9k"
+ADMIN_SPA_PATH = _raw_admin_spa_path if _raw_admin_spa_path.startswith("/") else f"/{_raw_admin_spa_path}"
+
+
+@app.get(ADMIN_SPA_PATH)
 async def serve_admin():
-    """Serve the administrative dashboard SPA portal."""
+    """Serve the administrative dashboard SPA portal on the obscured route."""
     return _serve_spa_index(
         missing_message="Admin portal not found.",
         legacy_filename="admin.html",

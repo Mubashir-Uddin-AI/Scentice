@@ -74,8 +74,33 @@ def ensure_perfumes_description_column() -> None:
         pass
 
 
+def ensure_orders_dedup_columns() -> None:
+    """Safely add orders.phone_hash and orders.order_fingerprint columns/indexes on existing SQLite DBs."""
+    try:
+        inspector = inspect(engine)
+        if not inspector.has_table("orders"):
+            return
+        columns = {col["name"] for col in inspector.get_columns("orders")}
+        indexes = {idx["name"] for idx in inspector.get_indexes("orders")}
+        with engine.begin() as conn:
+            if "phone_hash" not in columns:
+                conn.execute(text("ALTER TABLE orders ADD COLUMN phone_hash VARCHAR(64)"))
+            if "order_fingerprint" not in columns:
+                conn.execute(text("ALTER TABLE orders ADD COLUMN order_fingerprint VARCHAR(64)"))
+            if "ix_orders_phone_hash" not in indexes:
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_orders_phone_hash ON orders (phone_hash)"))
+            if "ix_orders_order_fingerprint" not in indexes:
+                conn.execute(
+                    text("CREATE INDEX IF NOT EXISTS ix_orders_order_fingerprint ON orders (order_fingerprint)")
+                )
+    except Exception:
+        # Non-blocking for non-local/migrated engines handled via Alembic
+        pass
+
+
 def init_db():
     """Create all tables if they don't exist and apply lightweight dev column checks."""
     Base.metadata.create_all(bind=engine)
     if DATABASE_URL.startswith("sqlite"):
         ensure_perfumes_description_column()
+        ensure_orders_dedup_columns()

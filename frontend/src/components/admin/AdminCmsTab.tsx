@@ -8,7 +8,6 @@ import {
   Plus,
   RefreshCw,
   Save,
-  ShieldCheck,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
@@ -31,7 +30,6 @@ import {
   fetchCmsComponents,
   fetchLayout,
   fetchPageContent,
-  safeGoogleMapsEmbedUrl,
   safeUrl,
 } from '@/lib/api';
 import { STATIC_IMAGE_ASSETS } from '@/lib/metadata';
@@ -59,7 +57,7 @@ const CMS_ROUTES = [
 
 const PAGE_KEYS: ReadonlyArray<{ key: PageKey; label: string }> = [
   { key: 'about', label: 'About Page (about)' },
-  { key: 'contact', label: 'Contact & Showroom (contact)' },
+  { key: 'contact', label: 'Contact & Concierge (contact)' },
   { key: 'policies', label: 'Policies & Security (policies)' },
 ];
 
@@ -94,7 +92,6 @@ const DEFAULT_CONTACT_CONTENT: ContactPageContent = {
   email: '',
   address: '',
   timings: '',
-  map_embed: '',
 };
 
 const DEFAULT_POLICIES_CONTENT: PoliciesPageContent = {
@@ -459,7 +456,6 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
             email: typeof obj.email === 'string' ? obj.email : '',
             address: typeof obj.address === 'string' ? obj.address : '',
             timings: typeof obj.timings === 'string' ? obj.timings : '',
-            map_embed: typeof obj.map_embed === 'string' ? obj.map_embed : '',
           });
         } else {
           const shippingRec =
@@ -562,7 +558,6 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
         email: String(obj.email ?? ''),
         address: String(obj.address ?? ''),
         timings: String(obj.timings ?? ''),
-        map_embed: String(obj.map_embed ?? ''),
       });
     } else {
       const shipping =
@@ -641,10 +636,6 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
       setPageContentSaving(false);
     }
   };
-
-  const isMapEmbedValid =
-    !contactData.map_embed.trim() ||
-    Boolean(safeGoogleMapsEmbedUrl(contactData.map_embed));
 
   return (
     <div className="space-y-6">
@@ -1700,7 +1691,7 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                         htmlFor="contact-address"
                         className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink"
                       >
-                        Showroom Address
+                        Location / Dispatch Address
                       </label>
                       <Input
                         id="contact-address"
@@ -1733,46 +1724,6 @@ export function AdminCmsTab({ onSessionExpired }: AdminCmsTabProps) {
                         className="border-ivory-border bg-ivory-bg text-ivory-ink"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="contact-map-embed"
-                        className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-ink"
-                      >
-                        Google Maps Embed HTTPS URL
-                      </label>
-                      {contactData.map_embed.trim() ? (
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1 text-[11px] font-medium',
-                            isMapEmbedValid
-                              ? 'text-[#15803D]'
-                              : 'text-[#B91C1C]'
-                          )}
-                        >
-                          <ShieldCheck
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          {isMapEmbedValid
-                            ? 'Verified HTTPS Maps Embed'
-                            : 'Must start with https://www.google.com/maps/embed'}
-                        </span>
-                      ) : null}
-                    </div>
-                    <Input
-                      id="contact-map-embed"
-                      value={contactData.map_embed}
-                      onChange={(e) =>
-                        setContactData((prev) => ({
-                          ...prev,
-                          map_embed: e.target.value,
-                        }))
-                      }
-                      className="border-ivory-border bg-ivory-bg font-mono text-xs text-ivory-ink"
-                    />
                   </div>
                 </div>
               ) : (

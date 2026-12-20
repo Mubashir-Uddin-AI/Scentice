@@ -467,7 +467,7 @@ export function CollectionsPage() {
       }
 
       // Client-side Availability
-      if (localFilters.inStockOnly && perfume.stock_quantity <= 0) {
+      if (localFilters.inStockOnly && !perfume.in_stock) {
         return false;
       }
 

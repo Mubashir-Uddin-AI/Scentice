@@ -26,10 +26,26 @@ export function formatPKR(
   return prefix ? `${prefix} ${formatted}` : formatted;
 }
 
+export function parseOrderTimestamp(isoDate: string | null | undefined): Date | null {
+  if (!isoDate) return null;
+  const trimmed = isoDate.trim();
+  if (!trimmed) return null;
+  const hasTimezone = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed);
+  const normalized = trimmed.includes('T')
+    ? hasTimezone
+      ? trimmed
+      : `${trimmed}Z`
+    : trimmed.includes(' ')
+      ? `${trimmed.replace(' ', 'T')}${hasTimezone ? '' : 'Z'}`
+      : trimmed;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 export function formatOrderDate(isoDate: string | null | undefined): string {
   if (!isoDate) return '—';
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) return isoDate;
+  const parsed = parseOrderTimestamp(isoDate);
+  if (!parsed) return isoDate;
   return new Intl.DateTimeFormat('en-PK', {
     year: 'numeric',
     month: 'short',

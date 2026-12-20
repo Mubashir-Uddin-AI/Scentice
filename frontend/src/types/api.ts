@@ -2,7 +2,7 @@ export type ScentGroup = 'Woody' | 'Floral' | 'Spicy' | 'Citrus';
 
 export type PerfumeSortBy = 'price_asc' | 'price_desc' | 'name' | 'newest' | 'rating';
 
-export type PaymentMethod = 'COD';
+export type PaymentMethod = 'COD' | 'WHATSAPP_ONLINE';
 
 export type OrderStatus =
   | 'Pending_Verify'
@@ -38,10 +38,14 @@ export interface PerfumeResponse {
   image_url_3: string | null;
   longevity_rating: number;
   sillage_rating: number;
-  stock_quantity: number;
+  in_stock: boolean;
   collection_id: number | null;
   average_rating?: number | null;
   reviews_count?: number | null;
+}
+
+export interface AdminPerfumeResponse extends PerfumeResponse {
+  stock_quantity: number;
 }
 
 export interface PerfumeQueryParams {
@@ -97,7 +101,30 @@ export interface ContactPageContent {
   email: string;
   address: string;
   timings: string;
-  map_embed: string;
+}
+
+export type ContactReason =
+  | 'Order Inquiry'
+  | 'Bulk / Gift Order'
+  | 'Fragrance Recommendation'
+  | 'Return / Exchange'
+  | 'Other';
+
+export interface ContactMessageCreate {
+  name: string;
+  contact_info: string;
+  reason: ContactReason | string;
+  message: string;
+}
+
+export interface ContactMessageResponse {
+  id: number;
+  name: string;
+  contact_info: string;
+  reason: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
 }
 
 export interface PolicySection {

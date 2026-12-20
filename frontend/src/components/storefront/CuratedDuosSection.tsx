@@ -89,7 +89,7 @@ export function CuratedDuosSection({
         .filter((item): item is PerfumeResponse => Boolean(item));
 
       const isComplete = bottles.length === setItem.perfumeNames.length;
-      const outOfStockBottle = bottles.find((bottle) => bottle.stock_quantity <= 0);
+      const outOfStockBottle = bottles.find((bottle) => !bottle.in_stock);
       const exactTotalPkr = bottles.reduce(
         (sum, bottle) => sum + Number(bottle.price_pkr || 0),
         0
@@ -116,7 +116,7 @@ export function CuratedDuosSection({
           image: perfume.image_url,
           scent_group: perfume.scent_group,
           intensity: perfume.intensity,
-          stock_quantity: perfume.stock_quantity,
+          in_stock: perfume.in_stock,
         },
         qty: 1,
       })),

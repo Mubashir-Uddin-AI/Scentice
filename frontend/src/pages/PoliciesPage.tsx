@@ -327,7 +327,7 @@ export function PoliciesPage() {
           {/* Bottom Cross-Links */}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ivory-border bg-ivory-elevated p-6">
             <p className="text-xs text-ivory-muted sm:text-sm">
-              Ready to verify an existing dispatch or speak with our Lahore team?
+              Ready to verify an existing dispatch or speak with our concierge team?
             </p>
             <div className="flex flex-wrap gap-3">
               <Link

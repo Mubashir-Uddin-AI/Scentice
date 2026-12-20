@@ -26,7 +26,7 @@ import {
   fetchPerfumeReviews,
 } from '@/lib/api';
 import { cn, formatOrderDate } from '@/lib/utils';
-import type { PerfumeResponse, ReviewResponse } from '@/types/api';
+import type { AdminPerfumeResponse, ReviewResponse } from '@/types/api';
 
 export interface AdminReviewsTabProps {
   onSessionExpired: () => void;
@@ -39,7 +39,7 @@ interface AggregatedReview extends ReviewResponse {
 
 export function AdminReviewsTab({ onSessionExpired }: AdminReviewsTabProps) {
   const toast = useToast();
-  const [perfumes, setPerfumes] = useState<PerfumeResponse[]>([]);
+  const [perfumes, setPerfumes] = useState<AdminPerfumeResponse[]>([]);
   const [reviews, setReviews] = useState<AggregatedReview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

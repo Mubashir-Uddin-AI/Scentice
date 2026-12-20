@@ -33,8 +33,7 @@ export function ProductCard({
   const hasSecondarySwap =
     Boolean(hoverImage) && hoverImage !== primaryImage && !secondaryFailed;
 
-  const isOutOfStock = perfume.stock_quantity <= 0;
-  const isLowStock = perfume.stock_quantity > 0 && perfume.stock_quantity <= 5;
+  const isOutOfStock = !perfume.in_stock;
   const ratingVal = Number(perfume.average_rating ?? 0);
   const reviewsCount = Number(perfume.reviews_count ?? 0);
   const formattedPrice = formatPKR(perfume.price_pkr);
@@ -51,7 +50,7 @@ export function ProductCard({
       image: primaryImage,
       scent_group: perfume.scent_group,
       intensity: perfume.intensity,
-      stock_quantity: perfume.stock_quantity,
+      in_stock: perfume.in_stock,
     });
   };
 
@@ -104,10 +103,6 @@ export function ProductCard({
           {isOutOfStock ? (
             <span className="absolute bottom-2 left-2 z-10 rounded-full border border-red-400/40 bg-obsidian-bg/90 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-400 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
               Out of Stock
-            </span>
-          ) : isLowStock ? (
-            <span className="absolute bottom-2 left-2 z-10 rounded-full border border-amber-400/40 bg-obsidian-bg/90 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">
-              Only {perfume.stock_quantity} Left
             </span>
           ) : (
             <span className="absolute bottom-2 left-2 z-10 rounded-full border border-emerald-400/30 bg-obsidian-bg/80 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-300 backdrop-blur-sm sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.18em]">

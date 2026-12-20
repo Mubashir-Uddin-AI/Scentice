@@ -5,6 +5,8 @@ Handles admin authentication and full CRUD operations on perfumes, collections, 
 
 import hmac
 import hashlib
+import math
+import threading
 import time
 import os
 import base64
@@ -12,12 +14,17 @@ import json
 from typing import Optional, List
 from decimal import Decimal
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field, model_validator
+from slowapi.util import get_remote_address
 
 from database import get_db, IS_PRODUCTION as _DB_IS_PRODUCTION
-from models import Perfume, Collection, Order, OrderItem, Review, PageContent, Coupon
+from models import (
+    Perfume, Collection, Order, OrderItem, Review, PageContent, Coupon,
+    ContactMessage, Page, PageComponent, ComponentRegistry,
+)
+from schemas import AdminPerfumeResponse, ContactMessageResponse
 from security import decrypt_pii, sanitize_input, verify_password, limiter
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -159,23 +166,77 @@ class OrderStatusUpdate(BaseModel):
     status: str = Field(..., pattern=r'^(Pending_Verify|Verified|Shipped|Delivered|Cancelled)$')
 
 # ---------------------------------------------------------------------------
+# Progressive Per-IP Failed-Login Lockout (In-Memory)
+# ---------------------------------------------------------------------------
+MAX_FAILED_LOGIN_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 15 * 60  # 15 minutes
+
+_login_lockout_lock = threading.Lock()
+_failed_login_tracker: dict[str, dict[str, float | int]] = {}
+
+
+def reset_login_lockout() -> None:
+    """Clear in-memory failed login lockout state (used by tests for determinism)."""
+    with _login_lockout_lock:
+        _failed_login_tracker.clear()
+
+
+# ---------------------------------------------------------------------------
 # Authentication endpoints
 # ---------------------------------------------------------------------------
 @router.post("/login")
 @limiter.limit("5/minute")
 def login(login_data: AdminLogin, request: Request, response: Response):
     """Authenticate admin credentials and set an HttpOnly signed session cookie."""
+    client_ip = get_remote_address(request) or "unknown"
+    now = time.time()
+
+    with _login_lockout_lock:
+        if len(_failed_login_tracker) > 1000:
+            expired_ips = [
+                ip for ip, state in _failed_login_tracker.items()
+                if float(state.get("locked_until", 0.0)) > 0 and float(state["locked_until"]) <= now
+            ]
+            for ip in expired_ips:
+                _failed_login_tracker.pop(ip, None)
+
+        entry = _failed_login_tracker.get(client_ip)
+        if entry:
+            locked_until = float(entry.get("locked_until", 0.0))
+            if locked_until > now:
+                retry_after = max(1, int(math.ceil(locked_until - now)))
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=f"Too many failed login attempts. Try again in {retry_after} seconds.",
+                    headers={"Retry-After": str(retry_after)},
+                )
+            if locked_until > 0 and locked_until <= now:
+                _failed_login_tracker.pop(client_ip, None)
+
     username = sanitize_input(login_data.username)
     password = login_data.password
 
     username_ok = hmac.compare_digest(username, ADMIN_USERNAME)
     password_ok = verify_password(password, ADMIN_PASSWORD_HASH)
     if not (username_ok and password_ok):
+        with _login_lockout_lock:
+            current = _failed_login_tracker.get(client_ip)
+            failures = int(current.get("failures", 0)) + 1 if current else 1
+            locked_until = (
+                now + LOGIN_LOCKOUT_SECONDS if failures >= MAX_FAILED_LOGIN_ATTEMPTS else 0.0
+            )
+            _failed_login_tracker[client_ip] = {
+                "failures": failures,
+                "locked_until": locked_until,
+            }
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password"
         )
-    
+
+    with _login_lockout_lock:
+        _failed_login_tracker.pop(client_ip, None)
+
     token = generate_token(username)
     response.set_cookie(
         key=ADMIN_COOKIE_NAME,
@@ -239,11 +300,11 @@ def get_dashboard_stats(db: Session = Depends(get_db), admin: dict = Depends(req
 # ---------------------------------------------------------------------------
 # Perfume CRUD
 # ---------------------------------------------------------------------------
-@router.get("/perfumes")
+@router.get("/perfumes", response_model=List[AdminPerfumeResponse])
 def admin_list_perfumes(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
-    return db.query(Perfume).all()
+    return db.query(Perfume).options(selectinload(Perfume.reviews)).all()
 
-@router.post("/perfumes")
+@router.post("/perfumes", response_model=AdminPerfumeResponse)
 def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     # Check if collection exists if id is provided
     if data.collection_id:
@@ -273,7 +334,7 @@ def admin_create_perfume(data: PerfumeAdminCreate, db: Session = Depends(get_db)
     db.refresh(perfume)
     return perfume
 
-@router.put("/perfumes/{id}")
+@router.put("/perfumes/{id}", response_model=AdminPerfumeResponse)
 def admin_update_perfume(id: int, data: PerfumeAdminCreate, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
     perfume = db.query(Perfume).filter(Perfume.id == id).first()
     if not perfume:
@@ -404,14 +465,35 @@ def admin_update_page(page_key: str, data: PageContentUpdate, db: Session = Depe
     if not isinstance(parsed_content, dict):
         raise HTTPException(status_code=400, detail="content_json must be a JSON object")
 
+    # Remove legacy map_embed if present on contact content
+    if page_key == "contact":
+        parsed_content.pop("map_embed", None)
+    content_to_store = json.dumps(parsed_content)
+
     page = db.query(PageContent).filter(PageContent.page_key == page_key).first()
     if not page:
-        page = PageContent(page_key=page_key, title=sanitized_title, content_json=data.content_json)
+        page = PageContent(page_key=page_key, title=sanitized_title, content_json=content_to_store)
         db.add(page)
     else:
         page.title = sanitized_title
-        page.content_json = data.content_json
-        
+        page.content_json = content_to_store
+
+    # Keep /contact layout CONTACT component in sync with PageContent('contact')
+    if page_key == "contact":
+        contact_page = db.query(Page).filter(Page.route == "/contact").first()
+        contact_reg = db.query(ComponentRegistry).filter(ComponentRegistry.name == "CONTACT").first()
+        if contact_page and contact_reg:
+            contact_comp = (
+                db.query(PageComponent)
+                .filter(
+                    PageComponent.page_id == contact_page.id,
+                    PageComponent.component_id == contact_reg.id,
+                )
+                .first()
+            )
+            if contact_comp:
+                contact_comp.content_json = content_to_store
+
     db.commit()
     db.refresh(page)
     return page
@@ -612,3 +694,48 @@ def admin_delete_review(id: int, db: Session = Depends(get_db), admin: dict = De
     db.delete(review)
     db.commit()
     return {"message": f"Successfully deleted review {id}"}
+
+
+# ---------------------------------------------------------------------------
+# Contact Message Management
+# ---------------------------------------------------------------------------
+class MessageReadUpdate(BaseModel):
+    is_read: bool = True
+
+
+@router.get("/messages", response_model=List[ContactMessageResponse])
+def admin_list_messages(db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
+    """Retrieve all customer contact inquiries, newest first."""
+    return (
+        db.query(ContactMessage)
+        .order_by(ContactMessage.created_at.desc(), ContactMessage.id.desc())
+        .all()
+    )
+
+
+@router.put("/messages/{id}/read", response_model=ContactMessageResponse)
+def admin_mark_message_read(
+    id: int,
+    data: Optional[MessageReadUpdate] = None,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    """Mark a contact message as read (or unread when is_read=false)."""
+    msg = db.query(ContactMessage).filter(ContactMessage.id == id).first()
+    if not msg:
+        raise HTTPException(status_code=404, detail="Message not found")
+    msg.is_read = True if data is None else data.is_read
+    db.commit()
+    db.refresh(msg)
+    return msg
+
+
+@router.delete("/messages/{id}")
+def admin_delete_message(id: int, db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
+    """Permanently delete a customer contact inquiry."""
+    msg = db.query(ContactMessage).filter(ContactMessage.id == id).first()
+    if not msg:
+        raise HTTPException(status_code=404, detail="Message not found")
+    db.delete(msg)
+    db.commit()
+    return {"message": f"Successfully deleted message {id}"}

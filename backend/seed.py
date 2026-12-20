@@ -231,9 +231,8 @@ PAGES_DATA = [
             "whatsapp": "923161744253",
             "instagram": "scentice.shop",
             "email": "support@scentice.pk",
-            "address": "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan",
-            "timings": "Mon - Sat: 11:00 AM - 09:00 PM",
-            "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5544772186835!2d74.3487!3d31.5126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzQ1LjQiTiA3NMKwMjAnNTUuMyJF!5e0!3m2!1sen!2spk!4v1620000000000!5m2!1sen!2spk"
+            "address": "Latifabad, Hyderabad, Pakistan",
+            "timings": "Mon - Sat: 11:00 AM - 09:00 PM"
         })
     },
     {
@@ -321,7 +320,7 @@ COMPONENTS_REGISTRY_DATA = [
             "type": "object",
             "properties": {
                 "title": { "type": "string", "title": "Section Title", "default": "Find Your Signature Scent" },
-                "subtitle": { "type": "string", "title": "Section Subtitle", "default": "Answer 3 simple questions and we'll match you with your perfect fragrance." },
+                "subtitle": { "type": "string", "title": "Section Subtitle", "default": "Answer 4 simple questions and we'll match you with your perfect fragrance." },
                 "button_label": { "type": "string", "title": "Button Label", "default": "Start the Quiz" }
             },
             "required": ["title", "button_label"]
@@ -385,7 +384,7 @@ COMPONENTS_REGISTRY_DATA = [
     },
     {
         "name": "CONTACT",
-        "description": "Timings, map embed iframe, and links for phone, whatsapp, instagram, and email.",
+        "description": "Timings, dispatch location, and links for phone, whatsapp, instagram, and email.",
         "schema_json": json.dumps({
             "$schema": "http://json-schema.org/draft-07/schema#",
             "title": "Contact Section",
@@ -395,11 +394,10 @@ COMPONENTS_REGISTRY_DATA = [
                 "whatsapp": { "type": "string", "title": "WhatsApp Link", "default": "923161744253" },
                 "instagram": { "type": "string", "title": "Instagram Username", "default": "scentice.shop" },
                 "email": { "type": "string", "title": "Email Address", "default": "support@scentice.pk" },
-                "address": { "type": "string", "title": "Physical Address", "default": "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan" },
-                "timings": { "type": "string", "title": "Operating Timings", "default": "Mon - Sat: 11:00 AM - 09:00 PM" },
-                "map_embed": { "type": "string", "title": "Google Map Embed Iframe URL", "default": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5544772186835!2d74.3487!3d31.5126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzQ1LjQiTiA3NMKwMjAnNTUuMyJF!5e0!3m2!1sen!2spk!4v1620000000000!5m2!1sen!2spk" }
+                "address": { "type": "string", "title": "Location / Dispatch Address", "default": "Latifabad, Hyderabad, Pakistan" },
+                "timings": { "type": "string", "title": "Operating Timings", "default": "Mon - Sat: 11:00 AM - 09:00 PM" }
             },
-            "required": ["phone", "whatsapp", "address", "timings", "map_embed"]
+            "required": ["phone", "whatsapp", "address", "timings"]
         })
     },
     {
@@ -481,7 +479,7 @@ PAGES_RELATIONAL_DATA = [
                 "is_active": True,
                 "content": {
                     "title": "Find Your Signature Scent",
-                    "subtitle": "Answer 3 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.",
+                    "subtitle": "Answer 4 simple questions and we'll match you with your perfect fragrance. It takes less than 30 seconds.",
                     "button_label": "Start the Quiz"
                 }
             },
@@ -588,8 +586,8 @@ PAGES_RELATIONAL_DATA = [
     {
         "route": "/contact",
         "title": "Contact Scentice",
-        "seo_description": "Get in touch with Scentice support and store locations.",
-        "seo_keywords": "contact scentice, support, showroom, lahore, phone",
+        "seo_description": "Get in touch with Scentice concierge for fragrance advice, order inquiries, and nationwide delivery.",
+        "seo_keywords": "contact scentice, support, hyderabad, concierge, phone, whatsapp",
         "is_published": True,
         "components": [
             {
@@ -601,9 +599,8 @@ PAGES_RELATIONAL_DATA = [
                     "whatsapp": "923161744253",
                     "instagram": "scentice.shop",
                     "email": "support@scentice.pk",
-                    "address": "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan",
-                    "timings": "Mon - Sat: 11:00 AM - 09:00 PM",
-                    "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5544772186835!2d74.3487!3d31.5126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzQ1LjQiTiA3NMKwMjAnNTUuMyJF!5e0!3m2!1sen!2spk!4v1620000000000!5m2!1sen!2spk"
+                    "address": "Latifabad, Hyderabad, Pakistan",
+                    "timings": "Mon - Sat: 11:00 AM - 09:00 PM"
                 }
             }
         ]
@@ -721,13 +718,38 @@ def seed_database():
                 perfumes_map[perfume.name] = perfume.id
                 newly_seeded_perfumes.add(perfume.name)
 
-        # Clean up legacy typo in existing CMS JSON blobs
+        # Clean up legacy typo & outdated copy in existing CMS JSON blobs
+        _legacy_address = "Showroom 12, Premium Mall, Gulberg III, Lahore, Pakistan"
+        _new_address = "Latifabad, Hyderabad, Pakistan"
+
+        def _cleanup_legacy_json(raw_json: str) -> str:
+            updated = (
+                raw_json.replace("Millioms", "Millions")
+                .replace(_legacy_address, _new_address)
+                .replace("Answer 3 simple questions", "Answer 4 simple questions")
+            )
+            try:
+                parsed = json.loads(updated)
+                if isinstance(parsed, dict) and "map_embed" in parsed:
+                    parsed.pop("map_embed", None)
+                    updated = json.dumps(parsed)
+            except ValueError:
+                pass
+            return updated
+
         for pc in db.query(PageComponent).all():
-            if pc.content_json and "Millioms" in pc.content_json:
-                pc.content_json = pc.content_json.replace("Millioms", "Millions")
+            if pc.content_json:
+                pc.content_json = _cleanup_legacy_json(pc.content_json)
         for page_c in db.query(PageContent).all():
-            if page_c.content_json and "Millioms" in page_c.content_json:
-                page_c.content_json = page_c.content_json.replace("Millioms", "Millions")
+            if page_c.content_json:
+                page_c.content_json = _cleanup_legacy_json(page_c.content_json)
+        for reg in db.query(ComponentRegistry).all():
+            if reg.schema_json:
+                reg.schema_json = (
+                    reg.schema_json
+                    .replace(_legacy_address, _new_address)
+                    .replace("Answer 3 simple questions", "Answer 4 simple questions")
+                )
 
         # 3. Seed Reviews (only for newly seeded perfumes)
         for perf_name, reviews in REVIEWS_DATA.items():

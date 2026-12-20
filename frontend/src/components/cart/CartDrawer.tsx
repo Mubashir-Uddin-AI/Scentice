@@ -123,7 +123,7 @@ export function CartDrawer() {
   const crossSellSuggestions = useMemo(() => {
     const inCartIds = new Set(items.map((item) => item.id));
     return catalog
-      .filter((perfume) => perfume.stock_quantity > 0 && !inCartIds.has(perfume.id))
+      .filter((perfume) => perfume.in_stock && !inCartIds.has(perfume.id))
       .slice(0, 3);
   }, [catalog, items]);
 
@@ -192,7 +192,7 @@ export function CartDrawer() {
         image: perfume.image_url,
         scent_group: perfume.scent_group,
         intensity: perfume.intensity,
-        stock_quantity: perfume.stock_quantity,
+        in_stock: perfume.in_stock,
       },
       1,
       false
@@ -384,9 +384,7 @@ export function CartDrawer() {
                       safeUrl(item.image, {
                         fallback: '/static/images/aura_oud.png',
                       }) || '/static/images/aura_oud.png';
-                    const atStockLimit =
-                      item.stock_quantity !== undefined &&
-                      item.qty >= item.stock_quantity;
+                    const isOutOfStock = item.in_stock === false;
                     const atCartLimit = totalBottles >= MAX_CART_BOTTLES;
 
                     return (
@@ -450,7 +448,7 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => updateQty(item.id, item.qty + 1)}
-                                disabled={atStockLimit || atCartLimit}
+                                disabled={isOutOfStock || atCartLimit}
                                 aria-label={`Increase quantity of ${item.name}`}
                                 className="flex h-7 w-7 items-center justify-center text-obsidian-text transition-colors hover:bg-obsidian-card hover:text-gold-primary disabled:cursor-not-allowed disabled:opacity-35"
                               >

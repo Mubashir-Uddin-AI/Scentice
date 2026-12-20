@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
 from database import get_db
-from models import Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken
+from models import Page, ComponentRegistry, PageComponent, NavigationLink, DesignToken, PageContent
 from routes.admin import ADMIN_COOKIE_NAME, require_admin, verify_and_decode_token
 from security import sanitize_input
 
@@ -110,6 +110,8 @@ def save_layout_internal(payload: LayoutUpdateInput, db: Session) -> Page:
     # 5. Insert new sanitized components
     for comp in payload.components:
         sanitized_payload = sanitize_content(comp.content)
+        if comp.name == "CONTACT" and isinstance(sanitized_payload, dict):
+            sanitized_payload.pop("map_embed", None)
         page_comp = PageComponent(
             page_id=page.id,
             component_id=registry_map[comp.name],
@@ -118,6 +120,12 @@ def save_layout_internal(payload: LayoutUpdateInput, db: Session) -> Page:
             is_active=comp.is_active if comp.is_active is not None else True
         )
         db.add(page_comp)
+
+        # Keep PageContent('contact') in sync when /contact layout CONTACT block is updated
+        if payload.route == "/contact" and comp.name == "CONTACT":
+            contact_content = db.query(PageContent).filter(PageContent.page_key == "contact").first()
+            if contact_content:
+                contact_content.content_json = json.dumps(sanitized_payload)
 
     return page
 

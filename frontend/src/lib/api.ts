@@ -8,9 +8,12 @@ import type {
   AdminMeResponse,
   AdminMessageResponse,
   AdminOrderResponse,
+  AdminPerfumeResponse,
   CmsComponentRegistryItem,
   CollectionAdminCreate,
   CollectionResponse,
+  ContactMessageCreate,
+  ContactMessageResponse,
   CouponValidateRequest,
   CouponValidateResponse,
   LayoutResponse,
@@ -51,12 +54,6 @@ export interface SafeUrlOptions {
   allowTel?: boolean;
   fallback?: string;
 }
-
-const GOOGLE_MAPS_HOSTS = new Set([
-  'www.google.com',
-  'maps.google.com',
-  'google.com',
-]);
 
 /**
  * Validates URLs before rendering in href or src attributes.
@@ -116,29 +113,6 @@ export function safeUrl(
     return fallback;
   } catch {
     return fallback;
-  }
-}
-
-/**
- * Validates Google Maps iframe embed URLs strictly over HTTPS.
- */
-export function safeGoogleMapsEmbedUrl(rawUrl: string | null | undefined): string | null {
-  const verified = safeUrl(rawUrl);
-  if (!verified || verified.startsWith('/')) {
-    return null;
-  }
-  try {
-    const parsed = new URL(verified);
-    if (
-      parsed.protocol === 'https:' &&
-      GOOGLE_MAPS_HOSTS.has(parsed.hostname.toLowerCase()) &&
-      parsed.pathname.startsWith('/maps/embed')
-    ) {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
   }
 }
 
@@ -372,6 +346,15 @@ export function fetchProvinces(): Promise<ProvinceCityMap> {
   return cachedGet<ProvinceCityMap>('/api/provinces', DEFAULT_TTL.provinces);
 }
 
+export function submitContactMessage(
+  data: ContactMessageCreate
+): Promise<ContactMessageResponse> {
+  return apiFetch<ContactMessageResponse>('/api/contact', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Orders & Shipping Endpoints
 // ---------------------------------------------------------------------------
@@ -424,20 +407,20 @@ export function adminDashboard(): Promise<AdminDashboardResponse> {
   return apiFetch<AdminDashboardResponse>('/api/admin/dashboard', { method: 'GET' });
 }
 
-export function adminListPerfumes(): Promise<PerfumeResponse[]> {
-  return apiFetch<PerfumeResponse[]>('/api/admin/perfumes', { method: 'GET' });
+export function adminListPerfumes(): Promise<AdminPerfumeResponse[]> {
+  return apiFetch<AdminPerfumeResponse[]>('/api/admin/perfumes', { method: 'GET' });
 }
 
 export async function adminCreatePerfume(
   data: PerfumeAdminCreate
-): Promise<PerfumeResponse> {
+): Promise<AdminPerfumeResponse> {
   const payload: PerfumeAdminCreate = {
     ...data,
     description: normalizeOptionalText(data.description),
     image_url_2: normalizeOptionalImageUrl(data.image_url_2),
     image_url_3: normalizeOptionalImageUrl(data.image_url_3),
   };
-  const created = await apiFetch<PerfumeResponse>('/api/admin/perfumes', {
+  const created = await apiFetch<AdminPerfumeResponse>('/api/admin/perfumes', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -448,14 +431,14 @@ export async function adminCreatePerfume(
 export async function adminUpdatePerfume(
   id: number,
   data: PerfumeAdminCreate
-): Promise<PerfumeResponse> {
+): Promise<AdminPerfumeResponse> {
   const payload: PerfumeAdminCreate = {
     ...data,
     description: normalizeOptionalText(data.description),
     image_url_2: normalizeOptionalImageUrl(data.image_url_2),
     image_url_3: normalizeOptionalImageUrl(data.image_url_3),
   };
-  const updated = await apiFetch<PerfumeResponse>(`/api/admin/perfumes/${id}`, {
+  const updated = await apiFetch<AdminPerfumeResponse>(`/api/admin/perfumes/${id}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   });
@@ -588,5 +571,25 @@ export function adminSaveLayout(
   return apiFetch<LayoutUpdateResponse>('/api/layout', {
     method,
     body: JSON.stringify(payload),
+  });
+}
+
+export function adminListMessages(): Promise<ContactMessageResponse[]> {
+  return apiFetch<ContactMessageResponse[]>('/api/admin/messages', { method: 'GET' });
+}
+
+export function adminMarkMessageRead(
+  id: number,
+  isRead = true
+): Promise<ContactMessageResponse> {
+  return apiFetch<ContactMessageResponse>(`/api/admin/messages/${id}/read`, {
+    method: 'PUT',
+    body: JSON.stringify({ is_read: isRead }),
+  });
+}
+
+export function adminDeleteMessage(id: number): Promise<AdminMessageResponse> {
+  return apiFetch<AdminMessageResponse>(`/api/admin/messages/${id}`, {
+    method: 'DELETE',
   });
 }

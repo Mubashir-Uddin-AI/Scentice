@@ -246,7 +246,7 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                     safeUrl(perfume.image_url, {
                       fallback: '/static/images/aura_oud.png',
                     }) || '/static/images/aura_oud.png';
-                  const isOutOfStock = perfume.stock_quantity <= 0;
+                  const isOutOfStock = !perfume.in_stock;
 
                   return (
                     <li key={perfume.id}>

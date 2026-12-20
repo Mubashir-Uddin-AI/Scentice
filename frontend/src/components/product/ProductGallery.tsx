@@ -38,8 +38,7 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
     ? safeUrl(perfume.image_url, { fallback: FALLBACK_GALLERY_IMAGE }) || FALLBACK_GALLERY_IMAGE
     : currentRawUrl;
 
-  const isOutOfStock = perfume.stock_quantity <= 0;
-  const isLowStock = perfume.stock_quantity > 0 && perfume.stock_quantity <= 5;
+  const isOutOfStock = !perfume.in_stock;
   const hasMultipleImages = galleryImages.length > 1;
 
   const handlePrev = () => {
@@ -100,10 +99,6 @@ export function ProductGallery({ perfume, className }: ProductGalleryProps) {
         {isOutOfStock ? (
           <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-red-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B91C1C] backdrop-blur-sm">
             Out of Stock
-          </span>
-        ) : isLowStock ? (
-          <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-amber-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B45309] backdrop-blur-sm">
-            Low Stock · {perfume.stock_quantity} Left
           </span>
         ) : (
           <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-emerald-700/35 bg-ivory-bg/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#15803D] backdrop-blur-sm">
